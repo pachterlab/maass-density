@@ -58,7 +58,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.FirstMode},
-    {module := `Maass.HeckeParity}] {}
+    {module := `Maass.AxisInversion}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -405,3 +405,41 @@ def main : IO Unit := do
   check env firstNZ [firstH, `Maass.Kuz.Wave.parity.unique, `Maass.Kuz.levelCusp_iff_zero] seriesInputs
   check env `Maass.Kuz.CuspEigen.profile
     (firstNZ :: absolute :: law :: inverseEuler :: `Maass.Kuz.JointHecke.nonzero :: mean) seriesInputs
+  let primeAbs := `Maass.Kuz.PrimeLog.prime_absolute
+  let primeLog := `Maass.Kuz.PrimeLog.euler
+  check env primeAbs [`Maass.Kuz.PrimeLog.leading_sum, `Maass.Kuz.PrimeLog.shifted_sum,
+    `Maass.Kuz.PrimeLog.log_majorant] seriesInputs
+  check env primeLog [inverseEuler, `Maass.Kuz.PrimeLog.uniform_factors,
+    `Maass.Kuz.PrimeLog.atom_local_sum, `Maass.Kuz.PrimeLog.inverse_logDeriv] seriesInputs
+  let disk := `Maass.Kuz.Growth.completed_disk
+  check env disk [`Maass.Kuz.Growth.factor_lower, `Maass.Kuz.Growth.factor_upper,
+    `Maass.Kuz.Growth.strip_mass, `Maass.Kuz.Growth.inv_bound, `Maass.Kuz.bounded_mellin] seriesInputs
+  let localCount := `Maass.Kuz.Growth.local_bound
+  let localDer := `Maass.Kuz.Growth.local_derivative
+  check env localDer [localCount, `Maass.Kuz.Growth.remove_factors,
+    `Maass.Kuz.Growth.log_factors, `Maass.Kuz.Growth.local_log] seriesInputs
+  let heights := `Maass.Kuz.Growth.good_heights
+  check env heights [disk, localDer, `Maass.Kuz.Growth.avoid_grid] seriesInputs
+  let infinitelyMany := `Maass.Kuz.Growth.infinite_zeros
+  check env infinitelyMany [primeAbs, primeLog, disk, localDer, `Maass.Psi.uniform,
+    `Maass.Contour.Zeta23.Analytic.rectangleIntegral'_mul_logDeriv,
+    `Maass.Kuz.Growth.Control.contour_value, `Maass.Kuz.Growth.vertical_lower] seriesInputs
+  let zeroList := `Maass.Kuz.Growth.zero_list
+  check env zeroList [infinitelyMany, `Maass.Kuz.Growth.Control.cover,
+    `Maass.Kuz.Growth.Control.enumerate, `Maass.Kuz.Growth.fiber] seriesInputs
+  check env `Maass.Kuz.profile_zeros [heights, zeroList, primeLog, primeAbs]
+    (basis :: formula :: noExpansion)
+  check env `Maass.Kuz.profile_density
+    (firstKuz :: primePair :: pairing :: basis :: formula :: law :: firstNZ :: heights ::
+      zeroList :: primeLog :: primeAbs :: direct) noExpansion
+  let axisSeries := `Maass.Kuz.Axis.majorant
+  let axisRec := `Maass.Kuz.Axis.reconstruct
+  let axisProfile := `Maass.Kuz.Axis.profile
+  check env axisSeries [`Maass.Kuz.Axis.wave_major, `Maass.Kuz.Axis.mode_power] seriesInputs
+  check env axisRec [axisSeries, besselH, `Maass.Kuz.Axis.pair_mode,
+    `Maass.Kuz.Wave.parity.coeff, `Maass.Kuz.levelCusp_iff_zero] seriesInputs
+  check env axisProfile [axisRec, absolute, inverseEuler, `Maass.Kuz.Axis.decay,
+    `Maass.Kuz.Axis.axis_limit, `Maass.Kuz.Axis.modular, `Maass.Kuz.Axis.expansion] seriesInputs
+  check env `Maass.Kuz.mode_density
+    (firstKuz :: primePair :: pairing :: basis :: formula :: law :: firstNZ :: heights ::
+      zeroList :: primeLog :: primeAbs :: axisProfile :: absolute :: direct) noExpansion
