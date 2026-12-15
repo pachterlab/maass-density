@@ -58,7 +58,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.FirstMode},
-    {module := `Maass.RadialEnergy}, {module := `Maass.RadialGaussian}] {}
+    {module := `Maass.RadialConvolution}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -559,3 +559,12 @@ def main : IO Unit := do
   let horizontalGaussian := `Maass.Kuz.Radial.horizontal
   check env horizontalGaussian [`Maass.Kuz.Radial.gaussian_fourier, `Maass.Kuz.Radial.weight_eq,
     `Maass.Kuz.gaussian_phase] seriesInputs
+  let convergence := `Maass.Kuz.Radial.abs_integrable
+  let convolution := `Maass.Kuz.Radial.transform_convolution
+  check env convergence [`Maass.Kuz.Radial.integral_norm, `Maass.Kuz.Radial.mass_bound,
+    `Maass.Kuz.Radial.gaussian_mass, `Maass.Kuz.Radial.mean_integrable] seriesInputs
+  check env convolution [convergence, `Maass.Kuz.Radial.shift_period,
+    `Maass.Kuz.Radial.shift_mode, `Maass.Kuz.Radial.slice, horizontalGaussian] seriesInputs
+  check env `Maass.Kuz.Joint.Smoothing.of_gaussian [convolution,
+    `Maass.Kuz.Radial.eigen_convolution, `Maass.Kuz.Joint.Smoothing.of_transform,
+    admissible, decay, gap, firstODE, family] (spectral ++ separated)

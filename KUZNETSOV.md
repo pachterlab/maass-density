@@ -76,7 +76,15 @@ Lean derives the convergence needed here from square integrability on the modula
 
 Let $L_u=\partial_u^2-(2\pi e^u)^2$. The [symmetric kernel](Maass/RadialWeight.lean) satisfies $L_uP=L_vP$. [Differentiation under the integral](Maass/RadialIntegral.lean) transfers that equality to the transform. Choose $v$ with $\chi(v)\ne0$ by separation. The integral gives decay of $F$ at positive infinity. Symmetry in $u,v$ then gives the [same equation](Maass/RadialEquation.lean) $L_uF=qF$ throughout the eigenspace, with $q=\operatorname{Re}(L_v\chi(v)/\chi(v))$. The case $F=0$ also satisfies this equation.
 
-The candidate kernel for $S_v$ on the upper half-plane is $\sqrt{a}\exp[-\pi a(y/z+z/y+x^2/(yz))]$, where $a=e^v$, $y=e^u$, $z=e^w$ and $x$ is horizontal displacement. Its [horizontal Fourier integral](Maass/RadialGaussian.lean) at frequency one is $\sqrt y\sqrt z\, P(u,v,w)$. This local computation still has to be connected to operators on the cusp space with the compactness, commutation and separation properties above.
+The candidate kernel for $S_v$ on the upper half-plane is $\sqrt{a}\exp[-\pi a(y/z+z/y+x^2/(yz))]$, where $a=e^v$, $y=e^u$, $z=e^w$ and $x$ is horizontal displacement. Its [horizontal Fourier integral](Maass/RadialGaussian.lean) at frequency one is $\sqrt y\sqrt z\, P(u,v,w)$. For $G_a(y,z,x)$ equal to this Gaussian, define
+
+$$
+(C_v W)(u,b) = \int_{\mathbb R^2} G_{e^v}(e^u,e^w,x)W(e^w,b+x)\,e^{-w}\,dw\,dx.
+$$
+
+Here $e^{-w}\,dw\,dx$ is hyperbolic area. The [absolute convergence estimate](Maass/RadialCoefficient.lean) integrates also over $0<b\le 1$. Periodicity bounds the integral of $|W(e^w,b+x)|$ over $b$ by one plus the horizontal mean square, independently of $x$. Integrating the Gaussian over $x$ leaves the weight controlled by the strip estimate. Fubini now applies. At frequency one, translation contributes $e(x)$, so [the coefficient of the convolution](Maass/RadialConvolution.lean) is $\sqrt y\int P(u,v,w)F(w)\,dw$.
+
+**What remains.** [Joint.Smoothing.of_gaussian](Maass/RadialConvolution.lean) constructs a mode basis given a [smoothing family](Maass/JointSmoothing.lean) acting by $C_v$ on continuous cusp waves. It remains to construct this family on the whole cusp space. This requires a bounded symmetric action preserving cuspidality, commutation with the other scales, reflection and Hecke, and a separating sequence of compact members with continuous representatives in their ranges.
 
 ## The geometric calculation
 
