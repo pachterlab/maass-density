@@ -84,7 +84,33 @@ $$
 
 Here $e^{-w}\,dw\,dx$ is hyperbolic area. The [absolute convergence estimate](Maass/RadialCoefficient.lean) integrates also over $0<b\le 1$. Periodicity bounds the integral of $|W(e^w,b+x)|$ over $b$ by one plus the horizontal mean square, independently of $x$. Integrating the Gaussian over $x$ leaves the weight controlled by the strip estimate. Fubini now applies. At frequency one, translation contributes $e(x)$, so [the coefficient of the convolution](Maass/RadialConvolution.lean) is $\sqrt y\int P(u,v,w)F(w)\,dw$.
 
-**What remains.** [Joint.Smoothing.of_gaussian](Maass/RadialConvolution.lean) constructs a mode basis given a [smoothing family](Maass/JointSmoothing.lean) acting by $C_v$ on continuous cusp waves. It remains to construct this family on the whole cusp space. This requires a bounded symmetric action preserving cuspidality, commutation with the other scales, reflection and Hecke, and a separating sequence of compact members with continuous representatives in their ranges.
+[Joint.Smoothing.of_gaussian](Maass/RadialConvolution.lean) constructs a mode basis given a [smoothing family](Maass/JointSmoothing.lean) acting by $C_v$ on continuous cusp waves. The next step removes the compactness hypothesis.
+
+## Compactness in the cusp
+
+Let $A$ be a bounded symmetric operator on the cusp space with continuous automorphic representatives in its range. Suppose that $A$ acts by the Gaussian convolution at one fixed scale on continuous cusp waves.
+
+**Horizontal cancellation.** For a periodic $f$ with period one and mean zero, and an even nonnegative $k$ decreasing on the positive half-line, Lean proves
+
+$$
+\left|\int_{\mathbb R} k(x) f(x)\,dx\right|
+\le 2k(0)\int_0^1 |f(x)|\,dx
+$$
+
+when $kf$ is integrable. On $[n,n+1]$ for nonnegative $n$, [subtract the constant](Maass/PeriodCancellation.lean) $k(n+1)$ from $k(x)$. The bound on this interval costs $k(n)-k(n+1)$ times the integral of $|f|$ over a period. Both half-lines telescope. For the Gaussian this removes the growing horizontal width of the kernel high in the cusp.
+
+**Uniform evaluation bound.** For $y\ge 1/2$ and $z>0$,
+
+$$
+ e^{-\pi a(y/z+z/y)}(1+z^2)\le
+ \left(1+\frac{8}{(\pi a)^2}\right)z^2.
+$$
+
+The [strip estimate](Maass/CuspAverage.lean) now bounds the smoothed wave uniformly on this region in terms of the scale and the input norm. This applies to $A^2$ on the entire unit ball because $A$ already gives a continuous wave. The estimate holds at every point by continuity and periodicity.
+
+**Passing to compact operators.** Point evaluation of $A^2$ on continuous representatives gives a bounded linear functional at each point of the fundamental domain. [Bessel's inequality and integration](Maass/SquareCompact.lean) bound the sum of $\|A^2b_i\|^2$ over any finite subset of a Hilbert basis. Truncations therefore converge to $A^2$ in operator norm. Finally $\|A(x-y)\|^2\le \|A^2(x-y)\|\,\|x-y\|$ transfers finite covers of the image of the unit ball to the image under $A$. Thus [$A$ is compact](Maass/GaussianCompact.lean).
+
+**What remains.** [Joint.GaussianFamily.basis](Maass/GaussianCompact.lean) constructs the mode basis from bounded symmetric operators on the whole cusp space with the prescribed action. The outstanding construction must preserve cuspidality, commute across scales and with reflection and Hecke, and supply a separating sequence with continuous automorphic representatives in its ranges.
 
 ## The geometric calculation
 

@@ -58,7 +58,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.FirstMode},
-    {module := `Maass.RadialConvolution}] {}
+    {module := `Maass.GaussianCompact}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -568,3 +568,14 @@ def main : IO Unit := do
   check env `Maass.Kuz.Joint.Smoothing.of_gaussian [convolution,
     `Maass.Kuz.Radial.eigen_convolution, `Maass.Kuz.Joint.Smoothing.of_transform,
     admissible, decay, gap, firstODE, family] (spectral ++ separated)
+  let compactEval := `Maass.Kuz.SquareCompact.compact_of_eval
+  let waveBound := `Maass.Kuz.Cancellation.wave_bound
+  let gaussianCompact := `Maass.Kuz.Cancellation.compact
+  check env compactEval [`Maass.Kuz.SquareCompact.eval_bound,
+    `Maass.Kuz.SquareCompact.compact_of_summable, `Maass.Kuz.SquareCompact.norm_sum] seriesInputs
+  check env waveBound [`Maass.Kuz.Cancellation.strip_mean, `Maass.Kuz.Cancellation.point_bound,
+    `Maass.Kuz.Cancellation.symmetric_block, `Maass.Kuz.levelCusp_iff_zero, convergence] seriesInputs
+  check env gaussianCompact [compactEval, waveBound, `Maass.Kuz.Cancellation.compact_of_square,
+    `Maass.Kuz.Cancellation.compact_of_wave] seriesInputs
+  check env `Maass.Kuz.Joint.GaussianFamily.basis [gaussianCompact,
+    `Maass.Kuz.Joint.Smoothing.of_gaussian, convolution, decay, gap, family] (spectral ++ separated)
