@@ -2,7 +2,7 @@
 
 [Plancherel.kuznetsov](Maass/Plancherel.lean#L294) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for an orthonormal discrete spectrum from two inputs. One is the spectral decomposition of the modular surface with the Fourier coefficients of its waves. The other is a pair of height profiles realizing the specified window by three integral identities. **The result is conditional.** The formal proof of the geometric expansion on the standard fundamental region is independent of both inputs.
 
-[KernelModel.from_plancherel](Maass/Plancherel.lean#L316) applies the result in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for the completed $L$-functions remain separate.
+[KernelModel.from_inversion](Maass/FubiniK.lean#L223) uses the [single-profile calculation](#a-single-profile-for-the-window) to specialize [KernelModel.from_plancherel](Maass/Plancherel.lean#L316) in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for the completed $L$-functions remain separate.
 
 ## The geometric calculation
 
@@ -79,3 +79,55 @@ $$
 The last line defines $H_T$. Existence of such profiles, including the required bounds, still needs proof for the paper's windows. These conditions involve no arithmetic moduli, spectral enumeration or automorphic forms. A possible route is Kontorovich–Lebedev inversion followed by the local Bessel transform. For comparison of conventions see [Liu–Qi, Appendix A](https://arxiv.org/pdf/1908.06348v2#page=19) and [Streipel, Section 2.1](https://arxiv.org/pdf/2202.01911#page=5).
 
 The [dependency checker](CheckDependencies.lean) follows the compiled proof terms. It checks that the geometric theorems do not depend on spectral assumptions, the local approximation does not use the spectrum, and the final conditional result uses all three parts of the calculation. Logical axioms and mathematical hypotheses are checked separately by inspecting the axiom list and the theorem types.
+
+## A single profile for the window
+
+The assumption on the window gives an entire even function $g$ with $h=g^2$ and with real values on the real axis. Its values on the imaginary axis are real as well. Write $q(v)=\sinh(\pi v)/v$, continued at zero by $q(0)=\pi$. [signed_factor](Maass/WindowFactor.lean#L145) proves that the same $g$ works for every $T>0$. Take
+
+$$
+A(t)=\frac{\mathrm{Re}\,g(it/T)}
+ {\sqrt{q(t/T)\cosh(\pi t)}}.
+$$
+
+The sign inherited from $g$ preserves smoothness through its zeros. Lean proves that $A$ is smooth and even, $A^2=w(t/T)/\cosh(\pi t)$ at every real $t$, and $t\sinh(\pi t)A(t)^2$ is absolutely integrable. Lean also proves
+
+$$
+\frac{1}{\pi^2}\int_\mathbb R t\sinh(\pi t) A(t)^2\,dt =
+T^2\,\mathrm{diagonal}(w,T).
+$$
+
+To choose $G=F$ in the preceding argument, the candidate height function is specified by the adjoint integral
+
+$$
+\overline{F(y)}=\frac{\sqrt y}{\pi^2}
+\int_\mathbb R t\sinh(\pi t) A(t) K_{it}(2\pi y)\,dt,\qquad y>0.
+$$
+
+The [inversion conditions](Maass/WindowFactor.lean#L93) require this equation, $A_F=A$, and absolute integrability of the integrand after multiplication by $F(y)/y^2$ on the product of the positive height axis and the spectral line. [InversePair.parseval](Maass/WindowFactor.lean#L100) then proves the height-side diagonal by Fubini. The [separate convergence proof](#absolute-convergence-of-the-inverse-integral) supplies the two-dimensional bound for every profile with the prescribed growth.
+
+[one_profile](Maass/WindowFactor.lean#L165) combines these steps with the remaining orbital identity. In that identity one can use $t\sinh(\pi t)A(t)^2$ in the cosine transform. The theorem returns the precise local input accepted by the density proof.
+
+## Absolute convergence of the inverse integral
+
+[ShiftK](Maass/ShiftK.lean#L140) changes variables in the defining Schläfli integral by $s=\pi y e^u$. The resulting formula is
+
+$$
+K_{it}(2\pi y)=\frac12\int_{\mathbb R}
+\exp(-2\pi y\cosh u-itu)\,du.
+$$
+
+Reflection permits replacing $t$ by $|t|$. The contour moves down by $b$ with $0\le b<\pi/2$. A Gaussian majorant controls the horizontal integrals and the vertical edges. Lean proves
+
+$$
+|K_{it}(2\pi y)|\le e^{-b|t|}\,|K_0(2\pi y\cos b)|.
+$$
+
+For $T\ge1$ take $d=1/(4T)$ and $b=\pi/2-d$. The decay of $w$ gives $|\sinh(\pi t)A(t)|e^{-b|t|}\ll e^{-d|t|}$. Thus [the inverse integral converges absolutely](Maass/FubiniK.lean#L171) for every $y>0$. Multiplying its integrand by $F(y)/y^2$ and applying the profile bound gives a product majorant proportional to
+
+$$
+ |t|e^{-d|t|}\; y^{15/32-1}\,|K_0(2\pi y\cos b)|.
+$$
+
+The spectral factor is integrable for each fixed $T$. The height factor has finite integral by [absolute Mellin convergence](Maass/MellinK.lean#L173). This proves the [Fubini estimate](Maass/FubiniK.lean#L124) without assuming any inversion theorem.
+
+The remaining [local condition](Maass/FubiniK.lean#L181) asks whether that specific inverse integral defines a continuous height profile with the required bounds and weighted moment, whether its forward transform equals $A$, and whether its orbital pairing equals the cosine kernel. The proof of absolute convergence does not give the required cancellation as $y$ approaches zero.

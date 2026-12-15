@@ -45,7 +45,7 @@ private def check (env : Environment) (root : Name) (required excluded : List Na
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{module := `Maass.Plancherel}] {}
+  let env ← importModules #[{module := `Maass.FubiniK}] {}
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
     `Maass.Dirichlet.mean_square, `Maass.OneLine.reciprocal_bound,
     `Maass.Density.PaleyWiener.strip_bounds]
@@ -129,4 +129,27 @@ def main : IO Unit := do
   check env `Maass.Density.Cuspidal.KernelModel.from_plancherel
     (kuz :: basis :: formula :: `Maass.Density.Cuspidal.KernelModel.from_mellin ::
       assembly ++ cells ++ orbit ++ limits ++ approx ++ mellin ++ direct)
+    (`Maass.Density.LocalFactors :: oldRoute)
+  check env `Maass.Kuz.signed_factor
+    [`Maass.Kuz.signed_factor_eq, `Maass.Density.root_real, `Maass.Kuz.factor_smooth,
+      `Maass.Kuz.factor_even, `Maass.Kuz.scale_density, `Maass.Density.integrand_int]
+    (`Maass.Kuz.InversePair :: spectralInputs ++ spectral)
+  check env `Maass.Kuz.one_profile
+    [`Maass.Kuz.signed_factor, `Maass.Kuz.InversePair.parseval,
+      `Maass.Kuz.InversePair.transforms, `Maass.Kuz.cosineKernel_eq]
+    (`Maass.Kuz.Plancherel :: `Maass.Kuz.Resolution :: spectral)
+  let shift := [`Maass.Kuz.exp_change, `Maass.Kuz.schlafli, `Maass.Kuz.sch_integrable,
+    `Maass.Kuz.sch_tails, `Maass.Density.contour, `Maass.Kuz.wave_bound,
+    `Maass.Kuz.spectral_decay, `Maass.Kuz.wave_joint]
+  let fubini := [`Maass.Kuz.vertical_int, `Maass.Kuz.tail_integral, `Maass.Kuz.mixed_int]
+  check env `Maass.Kuz.inverse_converges
+    (`Maass.Kuz.signed_factor_eq :: `Maass.Kuz.synthesis_int :: shift)
+    (`Maass.Kuz.InversePair :: `Maass.Kuz.LocalInversion :: spectralInputs ++ spectral)
+  check env `Maass.Kuz.diagonal_of_inverse
+    (`Maass.Kuz.InversePair.parseval :: fubini ++ shift)
+    (`Maass.Kuz.LocalInversion :: spectralInputs ++ spectral)
+  check env `Maass.Density.Cuspidal.KernelModel.from_inversion
+    (`Maass.Density.Cuspidal.KernelModel.from_plancherel ::
+      `Maass.Kuz.transforms_of_inversion :: `Maass.Kuz.one_profile ::
+      `Maass.Kuz.signed_factor :: kuz :: basis :: formula :: fubini ++ shift)
     (`Maass.Density.LocalFactors :: oldRoute)
