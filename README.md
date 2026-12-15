@@ -2,7 +2,18 @@
 
 This project checks the proof in Levent Alpoge and Steven J. Miller, [*Low-lying zeroes of Maass form L-functions*, arXiv 1301.5702v2](https://arxiv.org/abs/1301.5702v2). Equation numbers refer to that version. The [journal article](https://doi.org/10.1093/imrn/rnu012) uses different numbering.
 
-**The proof as written fails.** Lean refutes three uniform estimates in Lemma 3.6 and the expansion in Lemma 3.7. It also checks the errors in Proposition 3.3 and several intermediate steps. The truth of Theorem 1.2 is a separate question. Its intended harmonic version and a proposed unconditional argument appear on pages 4–7 of the [mathematical review](review/Alpoge.pdf). The argument for Theorem 1.2 awaits formalization.
+**The proof as written fails.** Lean refutes three uniform estimates in Lemma 3.6 and the expansion in Lemma 3.7. It also checks the errors in Proposition 3.3 and several intermediate steps. Pages 4–7 of the [mathematical review](review/Alpoge.pdf) give a proposed replacement argument for the intended harmonic version of Theorem 1.2.
+
+## Progress on Theorem 1.2
+
+Lean verifies a **conditional reduction** to [explicit analytic hypotheses](Maass/Theorem12.lean#L261). The [final theorem](Maass/Theorem12.lean#L290) gives the orthogonal limit $\widehat\phi(0)+\phi(0)/2$ for odd $T$ throughout the requested support range. It allows zeros off the critical line. Establishing those hypotheses for the actual level-one Maass spectrum is still open in this formalization.
+
+The [proof guide](THEOREM12.md) separates the checked steps from the remaining work. The four new modules are independent of the counterexamples.
+
+* [Mertens](Maass/Mertens.lean) proves the log-weighted prime asymptotic and its smooth version from mathlib.
+* [Kernel](Maass/Kernel.lean) derives the oscillatory integral estimate from vanishing moments and an absolute moment bound.
+* [Density](Maass/Density.lean) controls both prime sums, the spectral mass and the weighted explicit formula.
+* [Theorem12](Maass/Theorem12.lean) proves the shifted test bound, identifies the prime-square constant and combines the estimates.
 
 ## Run the checks
 
@@ -13,9 +24,9 @@ lake exe cache get
 lake build
 ```
 
-The toolchain and dependency revisions are pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). The [checks in the library](Maass.lean#L1328) and [the separate sign check](Maass/Typo.lean) print the logical dependencies of the main checks. The expected set is `propext`, `Classical.choice` and `Quot.sound`. The proofs use no numerical input, Riemann hypothesis, project axioms or admitted lemmas.
+The toolchain and dependency revisions are pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). The [checks in the library](Maass.lean#L1328) and [the separate sign check](Maass/Typo.lean) print the logical dependencies of the main checks. The expected set is `propext`, `Classical.choice` and `Quot.sound`. The proofs use no numerical input, Riemann hypothesis, project axioms or admitted lemmas. The axiom report lists logical dependencies. It leaves all arguments of a conditional theorem, including its analytic hypotheses, in the type of the theorem.
 
-## What Lean proves
+## Checks of the printed proof
 
 | Paper | Formal result | Scope |
 |---|---|---|
