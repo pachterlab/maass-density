@@ -2,15 +2,16 @@ import Lean
 
 /-!
 Run with `lake env lean --run CheckDependencies.lean` after `lake build`.
-Follow project declarations in the compiled types and proof terms. Check
-the two direct reductions and the independent arithmetic limit separately.
+Follow project and Spectra declarations in the compiled types and proofs.
+Check each density reduction and the independent arithmetic limit separately.
 The kernel checks and #print axioms reports are part of the ordinary build.
 -/
 
 open Lean
 
 private def localName (n : Name) : Bool :=
-  (`Maass).isPrefixOf n || n.toString.startsWith "_private.Maass."
+  (`Maass).isPrefixOf n || n.toString.startsWith "_private.Maass." ||
+  (`Spectra).isPrefixOf n || n.toString.startsWith "_private.Spectra."
 
 private def dependencies (env : Environment) (root : Name) : IO NameSet := do
   let mut seen : NameSet := {}
@@ -37,7 +38,7 @@ private def check (env : Environment) (root : Name) (required excluded : List Na
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{module := `Maass.TracePowers}] {}
+  let env ← importModules #[{module := `Maass.Cuspidal}] {}
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
     `Maass.Dirichlet.mean_square, `Maass.OneLine.reciprocal_bound,
     `Maass.Density.PaleyWiener.strip_bounds]
@@ -45,7 +46,15 @@ def main : IO Unit := do
     `Maass.Density.FullZetaFormula, `Maass.Density.ShiftedFormulaBound]
   let spectral := [`Maass.Density.Spectrum, `Maass.Density.Discrete,
     `Maass.Density.PrimePowerKuznetsov, `Maass.Density.HeckeFormula]
-  check env `Maass.Density.arithmetic_side direct (oldRoute ++ spectral)
+  let kernel := `Spectra.CompactOperator.isCompactOperator_integralOperator
+  let basis := `Maass.Density.Cuspidal.KernelModel.basis
+  check env basis [kernel, `Maass.Density.Cuspidal.joint_dense, `Maass.Density.Cuspidal.enumerate,
+    `Maass.Density.Cuspidal.finite_large, `Maass.Density.Cuspidal.escapes,
+    `Maass.Density.Cuspidal.Realizes.discrete]
+    [`Maass.Density.PrimePowerKuznetsov, `Maass.Density.HeckeFormula]
+  check env `Maass.Density.Cuspidal.KernelModel.harmonic
+    (basis :: kernel :: `Maass.Density.harmonic_one_level :: direct) oldRoute
+  check env `Maass.Density.arithmetic_side direct (kernel :: oldRoute ++ spectral)
   check env `Maass.Density.harmonic_one_level (direct ++ spectral)
     (`Maass.Density.LocalFactors :: oldRoute)
   check env `Maass.Density.two_power_density

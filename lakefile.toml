@@ -10,6 +10,11 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.30.0-rc2"
 
+[[require]]
+name = "Spectra"
+git = "https://github.com/lakigigar/Spectra.git"
+rev = "1da99ee279352ee17ff60a1fc78da51fed58b772"
+
 [[lean_lib]]
 name = "Maass"
-roots = ["Maass", "Maass.Typo", "Maass.TracePowers"]
+roots = ["Maass", "Maass.Typo", "Maass.TracePowers", "Maass.Cuspidal"]

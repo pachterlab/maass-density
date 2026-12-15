@@ -36,9 +36,20 @@ The quantities here are given by explicit sums and integrals. This arithmetic re
 
 | Input | Work that remains |
 |---|---|
-| [`Spectrum`](Maass/Density.lean#L588), [`Discrete`](Maass/Weyl.lean#L13) | Construct a complete level-one Hecke basis of both parities with nonnegative parameters tending to infinity, positive squared norms and bounded eigenvalues at each fixed index. Identify the complex numbers `s.rho u j` with the nontrivial zeros of the corresponding completed $L$-function, with multiplicity. `Spectrum` alone stores arrays of numbers. |
+| [`Spectrum`](Maass/Density.lean#L588), [`Discrete`](Maass/Weyl.lean#L13) | Realize the [operator model](Maass/Cuspidal.lean#L278) on level-one cusp forms of both parities. Identify the first Fourier coefficient and the complex numbers `s.rho u j` with the nontrivial zeros of the corresponding completed $L$-function, with multiplicity. `Spectrum` alone stores arrays of numbers. |
 | [`PrimePowerKuznetsov`](Maass/TracePowers.lean#L481) | Establish Kuznetsov at $n=p^j$ for every prime and every $j\ge0$, with the correct constants, the transformation of the paired Bessel integral and the integral interchange. See [Liu–Qi, (A.4)–(A.14)](https://arxiv.org/pdf/1908.06348v2#page=19) and [Streipel, Section 2.1 and Lemma 12](https://arxiv.org/pdf/2202.01911#page=5). |
 | [`HeckeFormula`](Maass/TracePowers.lean#L199) | Establish the per-form explicit formula with convergence of the zero sum, all Euler terms expressed through Hecke eigenvalues, the conductor term $F(0)\log(1+t_u^2)/L$ and a uniform gamma error $O(1/\log T)$. |
+
+### The spectral construction
+
+[KernelModel.basis](Maass/Cuspidal.lean#L298) constructs a Hilbert basis indexed by the natural numbers and proves `Discrete` for its spectrum. Neither Kuznetsov nor an explicit formula enters this proof. Here is the precise reduction.
+
+1. On an infinite-dimensional complex Hilbert space $H$, take an injective positive bounded operator $R$ with $\|R\|\le 4/5$. Supply a factorization $R=V T_K U$ through $L^2(X,\mu)$ with $\mu$ sigma-finite and $K \in L^2(X\times X)$. The [Spectra theorem](SOURCES.md#spectra) proves $T_K$ compact. [Composition](Maass/Cuspidal.lean#L216) gives compactness of $R$.
+2. Supply a countable family of bounded symmetric operators commuting with one another and with $R$. The intended operators are the Hecke operators at indices $n\ge1$. Index zero is available for reflection. Each nonzero eigenspace of $R$ is finite-dimensional and stable under the family. [Simultaneous diagonalization](Maass/Cuspidal.lean#L237) there and the compact spectral theorem give a dense span of joint eigenvectors. Injectivity removes the kernel.
+3. Choose an orthonormal basis of every joint eigenspace. At each $\epsilon>0$ the images of distinct basis vectors with $|z|\ge\epsilon$ under $R$ are at least $\epsilon$ apart. Compactness makes this set [finite](Maass/Cuspidal.lean#L23), counting multiplicity. The union over $\epsilon=1/(n+1)$ is countable, and infinite dimension makes it infinite. [Enumeration](Maass/Cuspidal.lean#L86) produces a Hilbert basis without assuming separability or a counting law.
+4. For $R=(1+\Delta)^{-1}$ and an eigenvalue $z$ of $R$, [put](Maass/Cuspidal.lean#L165) $t=\sqrt{1/z-5/4}$. Positivity, injectivity and the norm bound give $0<z\le4/5$. The same finiteness argument gives $t_n\to\infty$ in any enumeration. The squared norms equal one and $|\lambda_n(m)|\le\|T_m\|$.
+
+The [operator reduction](Maass/Cuspidal.lean#L313) asks for the two formula identities on joint eigenbases with the specified coefficient and zero maps. It returns one basis with both density limits. Those maps are still free inputs. The concrete task includes constructing the cuspidal space, proving infinite dimension, realizing its resolvent and verifying the factorization, positivity, injectivity, spectral gap and Hecke laws. The bound $4/5$ encodes $\Delta\ge1/4$. No lower bound for the modular Laplacian follows from compactness alone. A factorization on the cuspidal space suffices, so this approach makes no compactness assumption on the continuous spectrum.
 
 ## 1. A fourth moment in place of Weil's bound
 
