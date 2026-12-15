@@ -28,11 +28,13 @@ For an admissible spectral weight with a zero of order at least $2M$, where $M\g
 
 The [proof guide](THEOREM12.md#statement-and-conventions) specifies the harmonic normalization and the admissible weights. The corresponding average with unit weights remains open here.
 
-## What went wrong in the earlier proof?
+## What went wrong in the published proof?
 
-[Section 7](review/Alpoge.pdf#page=18) examines the argument in Levent Alpöge and Steven J. Miller’s [*Low-lying zeroes of Maass form L-functions*](https://arxiv.org/abs/1301.5702v2). It distinguishes five serious errors or gaps from eighteen local corrections. [Liu and Qi](https://arxiv.org/pdf/1908.06348v2#page=19) previously identified the gap in the Eisenstein estimate. We obtain the required saving by [summing over primes](Maass/PrimeMean.lean#L244) before estimating the error.
+[Section 7](review/Alpoge.pdf#page=18) examines Theorem 1.3 of Levent Alpöge and Steven J. Miller’s [*Low-Lying Zeros of Maass Form L-Functions*](https://doi.org/10.1093/imrn/rnu012), published in *International Mathematics Research Notices* (2015), pp. 2678–2701, and [communicated by Peter Sarnak](https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf#page=1). We distinguish five serious errors or gaps from eighteen local corrections and qualifications.
 
-The [formal counterexamples](#checks-of-the-printed-proof) include three failed bounds in Lemma 3.6 and the expansion in Lemma 3.7. References to the earlier proof use the numbering of arXiv v2, which differs from the [journal article](https://doi.org/10.1093/imrn/rnu012).
+The [formal counterexamples](#checks-of-the-printed-proof) include three bounds in (50) and the Bessel expansion in (59). [Liu and Qi, Remark A.2](https://arxiv.org/pdf/1908.06348v2#page=19) previously identified the gap in the Eisenstein estimate in (29) and (71). We obtain the required saving by [summing over primes](Maass/PrimeMean.lean#L244) before estimating the error.
+
+The manuscript uses the published numbering throughout. The [two-page comparison](review/IMRN-comparison.pdf) gives the journal and preprint locations for all 23 items, including the formulas cited by their earlier numbers in the pinned Lean sources.
 
 ## A guide to the Lean proof
 
@@ -93,17 +95,17 @@ The check follows the density theorem through modular tiling, Fourier coefficien
 
 ## Checks of the printed proof
 
-| Paper | Formal result | Scope |
+| IMRN article | Formal result | Scope |
 |---|---|---|
-| [Lemma 3.6, (3.19)](https://arxiv.org/pdf/1301.5702v2#page=12) | [`lemma36_false`](Maass.lean#L1257) | A single admissible weight violates (2), (3) and (4) for arbitrarily large odd scales. Part (1) remains separate. |
-| [Lemma 3.7, (3.28)](https://arxiv.org/pdf/1301.5702v2#page=14) | [`Bessel.lemma37_false`](Maass/Bessel.lean#L202) | No choice of complex leading constant or uniform error constant works, even after imposing an arbitrary lower bound on the order parameter. |
-| [Proposition 3.3, (3.3)](https://arxiv.org/pdf/1301.5702v2#page=9) | [`clockwise`](Maass.lean#L589), [`multiplier_false`](Maass.lean#L614) | The local residue multiplier is $2iT^2 k^2$ for odd $T$. No fixed $c_2$ gives the proposed $c_2 T(-1)^k k^2$. |
-| [Proposition 3.3, (3.3)](https://arxiv.org/pdf/1301.5702v2#page=9) | [`proposition33_error` and `proposition33_incompatible`](Maass.lean#L1268) | The entire second sum fails the exponential bound for unrestricted $X>0$, with either choice of signs. Both printed equalities cannot hold together for any nonzero $c_2$. |
-| [(3.9)](https://arxiv.org/pdf/1301.5702v2#page=10) | [`denominator_zero`](Maass/Typo.lean#L9) | At $k=1,T=3$ the middle fraction has a zero denominator while the sine ratio is 2. This appears to be a sign typo. |
-| [(3.12)](https://arxiv.org/pdf/1301.5702v2#page=11) | [`equation312_false`](Maass.lean#L1301) | The real parts after pairing positive and negative orders have incompatible first derivatives at zero. For all sufficiently large odd $T$ the identity fails somewhere in $0<X\le T$. |
-| [(3.16)](https://arxiv.org/pdf/1301.5702v2#page=11) | [`taylor_fails`](Maass.lean#L1203) | Neither omission of a factorial can be absorbed in the fourth-order remainder. |
-| [Theorem 2.3](https://arxiv.org/pdf/1301.5702v2#page=8) | [`constant_admitted`](Maass.lean#L1098) | The stated strip bound admits the constant function 1. Its diagonal integrand is nonintegrable. |
-| [(4.4)](https://arxiv.org/pdf/1301.5702v2#page=16) | [`split_fails`](Maass.lean#L1157) | Arbitrarily large odd $T$ admit primes in the last range with $4\pi\sqrt p>T$. This breaks the application of Proposition 3.1. |
+| [Lemma 3.6, (50), p. 2693](https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf#page=16) | [`lemma36_false`](Maass.lean#L1257) | A single admissible weight violates (2), (3) and (4) for arbitrarily large odd scales. Part (1) remains separate. |
+| [Lemma 3.7, (59), p. 2695](https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf#page=18) | [`Bessel.lemma37_false`](Maass/Bessel.lean#L202) | No choice of complex leading constant or uniform error constant works, even after imposing an arbitrary lower bound on the order parameter. |
+| [Proposition 3.3, (34), p. 2689](https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf#page=12) | [`clockwise`](Maass.lean#L589), [`multiplier_false`](Maass.lean#L614) | The local residue multiplier is $2iT^2 k^2$ for odd $T$. No fixed $c_2$ gives the proposed $c_2 T(-1)^k k^2$. |
+| [Proposition 3.3, (34), p. 2689](https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf#page=12) | [`proposition33_error` and `proposition33_incompatible`](Maass.lean#L1268) | The entire second sum fails the exponential bound for unrestricted $X>0$, with either choice of signs. Both printed equalities cannot hold together for any nonzero $c_2$. |
+| [(40), p. 2691](https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf#page=14) | [`denominator_zero`](Maass/Typo.lean#L9) | At $k=1,T=3$ the middle fraction has a zero denominator while the sine ratio is 2. This appears to be a sign typo. |
+| [(43), p. 2691](https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf#page=14) | [`equation312_false`](Maass.lean#L1301) | The real parts after pairing positive and negative orders have incompatible first derivatives at zero. For all sufficiently large odd $T$ the identity fails somewhere in $0<X\le T$. |
+| [(47), p. 2692](https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf#page=15) | [`taylor_fails`](Maass.lean#L1203) | Neither omission of a factorial can be absorbed in the fourth-order remainder. |
+| [Theorem 2.3, (26), p. 2687](https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf#page=10) | [`constant_admitted`](Maass.lean#L1098) | The stated strip bound admits the constant function 1. Its diagonal integrand is nonintegrable. |
+| [(72), p. 2698](https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf#page=21) | [`split_fails`](Maass.lean#L1157) | Arbitrarily large odd $T$ admit primes in the last range with $4\pi\sqrt p>T$. This breaks the application of Proposition 3.1. |
 
 [Proof notes](NOTES.md) explain the mathematics, the precise formulations and the limits of the conclusions. The [current argument](THEOREM12.md#3-the-continuous-prime-sum) bounds the Eisenstein prime sum directly. A missing argument does not by itself imply a false statement.
 

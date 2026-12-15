@@ -41,7 +41,8 @@
 \DeclareMathOperator{\supp}{supp}
 \DeclareMathOperator{\sgn}{sgn}
 \DeclareMathOperator{\arsinh}{arsinh}
-\newcommand{\amref}[2]{\href{https://arxiv.org/pdf/1301.5702v2\#page=#1}{#2}}
+% The IMRN PDF begins on printed page 2678. The first argument is the printed page.
+\newcommand{\amref}[2]{\href{https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf\#page=\number\numexpr#1-2677\relax}{#2}}
 \newcommand{\src}[2]{\href{\repourl#1}{#2}}
 \newcommand{\anchor}[2]{\expandafter\def\csname ledger#1\endcsname{#2}}
 \newcommand{\lean}[1]{\unskip\hfill\mbox{\normalfont\footnotesize
@@ -167,25 +168,26 @@ equal to one throughout.
 
 \subsection{Why a new proof is needed}\label{sec:why}
 
-Alpöge and Miller~\cite{AM} proposed to cross \(1\) at fixed level
-by introducing a zero of high order at the origin of the spectral
-weight. According to Theorem~1.2 of their preprint (arXiv v2), the
-range of Fourier support then approaches \((-2,2)\) as the order of
-vanishing increases. We set out to determine whether this range can
-be justified for their weights.
+Alpöge and Miller's paper~\cite{AM}, \amref{2678}{communicated by Peter Sarnak},
+appeared in \emph{International Mathematics Research Notices} in 2015.
+In \amref{2685}{Theorem~1.3, (21)}, they claim that at level one the range
+of Fourier support approaches \((-2,2)\) as the order of vanishing
+of the spectral weight at the origin increases. We set out to
+determine whether their idea gives the claimed range.
 
 The difficulty is that widening the support increases the range of
 primes in the explicit formula. When one applies the Kuznetsov formula
 to average the resulting Hecke eigenvalues, one has to sum both a
 geometric term involving Kloosterman sums and an integral over the
 continuous spectrum. The proof in~\cite{AM} fails at both steps.
-In the treatment of the geometric term, the second family of residues
-in Proposition~3.3 has the wrong coefficient, and the stated uniform
-exponential error is untenable. A single admissible weight contradicts
-three bounds in Lemma~3.6, while the expansion in Lemma~3.7 introduces
-a spurious term of order \(1/t\) in the normalized modulus of a Bessel
-function. Even with these problems resolved, the estimate for the
-Eisenstein integral would still be insufficient to sum over the primes.
+On the geometric side, Proposition~3.3, \amref{2689}{(34)}, gives
+the wrong coefficient for the second family of residues and a false
+uniform error bound. A single admissible weight contradicts three
+bounds in Lemma~3.6, \amref{2693}{(50)}, and the expansion in
+Lemma~3.7, \amref{2695}{(59)}, introduces a spurious term of order
+\(1/t\) in the normalized modulus of a Bessel function. On the
+continuous side, the authors sum the Eisenstein integral over primes
+using a saving in \amref{2698}{(70)} that they do not prove.
 
 There is a further difficulty in identifying the average itself, since
 the first Fourier coefficient and the norm of an eigenform cannot be
@@ -452,7 +454,7 @@ For the explicit formula in the sense of Weil~\cite{EF}, we follow
 the passage from zeros to prime powers in Iwaniec, Luo and
 Sarnak~\cite[§4]{ILS}, retaining all powers until after averaging.
 For comparison with the conventions of Alpöge and Miller
-see~\cite[(2.1)]{AM}.
+see~\cite[(24)]{AM}.
 
 Let \(A_u(p,1)=\lambda_u(p)\), and put
 \(A_u(p,j)=\lambda_u(p^j)-\lambda_u(p^{j-2})\) when \(j\ge2\).
@@ -1272,8 +1274,8 @@ independent of the test and scale.
 \clearpage
 \section{Errors in the argument of Alpöge and Miller}\label{sec:errors}
 
-We refer throughout this section to the numbering in
-\amref{1}{arXiv:1301.5702v2}~\cite{AM}. We classify an error as
+We use the numbering of the published article~\cite{AM} throughout.
+We classify an error as
 \emph{serious} if it changes the average, leaves a main estimate
 unsupported, or invalidates a proposition or lemma used in the
 proof. A \emph{local} error, even one that makes a displayed formula
@@ -1293,17 +1295,17 @@ average even though several of the estimates are false.
 \tagpdfsetup{table/header-rows={1},table/header-columns={1}}
 \begin{tabular}{@{}p{.235\linewidth}p{.405\linewidth}p{.29\linewidth}@{}}
 \toprule
-Original location & Error or gap & Resolution here\\
+Location in~\cite{AM} & Error or gap & Resolution here\\
 \midrule
-(1.9), (1.19), (2.3) & Incompatible choices of norm and first coefficient
+(9), (15), (19), (26) & Incompatible choices of norm and first coefficient
  & Harmonic weight \eqref{eq:harmonic}\\
-(2.6), (4.2) & Unproved prime saving, flagged by Liu and Qi
+(29), (70)--(71) & Unproved prime saving, flagged by Liu and Qi
  & Proposition~\ref{prop:primes}\\
-Proposition 3.3 & Wrong residues and unrestricted exponential remainder
+Prop. 3.3, (34) & Wrong residues and unrestricted exponential remainder
  & Results~\ref{lem:pole} and~\ref{prop:exp}\\
-Lemma 3.6 & Three false decay estimates
+Lemma 3.6, (50) & Three false decay estimates
  & Proposition~\ref{prop:three}\\
-Lemma 3.7 & False uniform expansion
+Lemma 3.7, (59) & False uniform expansion
  & Proposition~\ref{prop:bessel}\\
 \bottomrule
 \end{tabular}
@@ -1313,15 +1315,15 @@ Lemma 3.7 & False uniform expansion
 
 \subsubsection{Normalization of the average}
 
-Equations \amref{3}{(1.9)}, \amref{4}{(1.15)}, \amref{5}{(1.19)}
-and \amref{8}{(2.3)} combine the prescription
+Equations \amref{2681}{(9)}, \amref{2682}{(15)}, \amref{2684}{(19)}
+and \amref{2687}{(26)} combine the prescription
 \(a_1=\sqrt{\cosh t_u}\), the condition \(\lambda_1=1\) in that
 convention and an orthonormal basis. Rescaling an eigenform to fix
 its first Fourier coefficient leaves no freedom to prescribe its
 norm as well. On an orthonormal basis the printed weight
 \(h_T(t_u)/\|u\|^2\) reduces to \(h_T(t_u)\), whereas the harmonic
 average retains the factor \(|a_1(u)|^2/\cosh(\pi t_u)\).
-The norm assertion in the proof of Lemma 2.2(1), automatic for an
+The norm assertion in the proof of \amref{2688}{Lemma 2.2(1)}, automatic for an
 orthonormal basis, needs separate justification if one fixes the
 first coefficient instead.
 
@@ -1341,10 +1343,10 @@ under the orthonormal reading.
 \subsubsection{The Eisenstein estimate, previously identified}
 
 In \href{https://arxiv.org/pdf/1908.06348v2\#page=19}{Remark A.2},
-Liu and Qi question the saving in journal displays (29) and (71),
-corresponding to \amref{8}{(2.6)} and \amref{16}{(4.2)--(4.3)}
-of the preprint. Their Theorem A.1 treats a variant under the
-Riemann hypothesis for \(\zeta\).
+Liu and Qi question the bound in \amref{2688}{(29)} and the
+resulting estimate in \amref{2698}{(71)}. The passage from the
+former to the latter uses \amref{2698}{(70)} with one index prime.
+Their Theorem~A.1 treats a variant under the Riemann hypothesis for \(\zeta\).
 
 The claimed individual error \(O(T\log T/\sqrt p)\) does not follow
 from the quoted bound for \(1/\zeta\). Squaring that bound gives
@@ -1358,7 +1360,7 @@ the required saving directly for the sum.
 
 \subsubsection{Proposition 3.3 and the second residue family}
 
-The second sum in \amref{9}{(3.3)} carries a multiplier
+The second sum in \amref{2689}{(34)} carries a multiplier
 \(c_2 T(-1)^k k^2\). We first check the coefficient at each
 pole and then test the exponential error claimed for the whole sum.
 
@@ -1419,7 +1421,7 @@ gives \(O_D(T^2\exp(-cT))\).
 With the bump below, both \(b_{k-1}=k^2 h(k)\) and
 \(b_{k-1}=(-1)^k k^2 h(k)\) for \(k\ge1\) have nonzero first term
 and are absolutely summable. Thus the
-\src{Maass.lean\#L1278}{two displayed equalities in (3.3)} are
+\src{Maass.lean\#L1278}{two displayed equalities in (34)} are
 incompatible for nonzero \(c_2\), while setting \(c_2=0\) would
 discard the nonzero local contribution. The quantifier on \(X\)
 matters here. For \(X\le T\), the range of the intended small-argument
@@ -1429,7 +1431,7 @@ gives exponential decay even after the correction.
 \subsubsection{Lemma 3.6 and the three differentiated sums}
 
 Here is a common counterexample to parts (2), (3) and (4) of
-\amref{12}{(3.19)}. For a real weight \(h\), set
+\amref{2693}{(50)}. For a real weight \(h\), set
 \(q(x)=x^2\sgn(x)h(x)\), \(\theta_\alpha=\pi\alpha/T\) and
 \(x_\alpha=(\pi Y/T)\cos\theta_\alpha\). Put
 \[
@@ -1476,7 +1478,7 @@ has modulus \(O(T^{-9})\). Each sum therefore has size
 \(\asymp T^{-8}\), contradicting all three estimates.
 \end{proof}
 
-The repeated integrations by parts in \amref{13}{(3.24)--(3.27)}
+The repeated integrations by parts in \amref{2694}{(55)--(58)}
 attribute a factor \(Y/T^2\) to differentiation of a bare sine or
 cosine of \(\pi t/T\). Such a derivative costs \(1/T\), and passing
 from an integrand bound to an integral bound must also account for
@@ -1485,7 +1487,7 @@ outside the scope of this counterexample.
 
 \subsubsection{Lemma 3.7 and imaginary order}
 
-In \amref{14}{(3.28)} write \(t=2r\), \(R=(x^2+t^2)^{1/2}\)
+In \amref{2695}{(59)} write \(t=2r\), \(R=(x^2+t^2)^{1/2}\)
 and \(\Psi=R-t\arsinh(t/x)\).
 
 \begin{proposition}[Failure of the stated Bessel expansion]\label{prop:bessel}\lean{prop:bessel}
@@ -1550,33 +1552,33 @@ multiplier or a summation range is needed.
 \subsubsection{Conventions and the original Figure 1}
 
 \begin{enumerate}
-\item \amref{3}{(1.8), Fourier variable.}
+\item \amref{2681}{(8), Fourier variable.}
 For \(z=x+\ii y\) the oscillation is \(e(nx)\), since the printed
 \(e(ny)\) would remove the horizontal dependence.
-\item \amref{3}{(1.8), Bessel order.}
+\item \amref{2681}{(8), Bessel order.}
 The parameter \(s\) in \(K_{s-1/2}\) requires \(s=1/2+\ii t_u\).
-\item \amref{4}{Section 1.2} and \amref{6}{Theorem 1.2}.
-The growth estimate (1.16) uses a restriction on Fourier support
+\item \amref{2682}{Section 1.2} and \amref{2685}{Theorem 1.3}.
+The growth estimate \amref{2683}{(16)} uses a restriction on Fourier support
 that does not follow from smoothness of \(\wh h\) on \((-1/4,1/4)\).
 We specify the Fourier integral and exclude \(h\equiv0\).
-\item \amref{5}{After (1.17), poles.}
+\item \amref{2683}{After (18), poles.}
 Nonzero integer multiples of \(\ii T\) are possible poles. For instance,
 multiplying the weight in Proposition~\ref{prop:three} by \((x^2-1)^4\)
 preserves its bandwidth and square property and
 \src{Maass.lean\#L252}{cancels the pole} at \(\ii T\).
-\item \amref{5}{Alpöge and Miller’s Figure 1, scale.}
+\item \amref{2683}{Alpöge and Miller’s Figure 1, p.~2683, scale.}
 Take \(b_{\mathrm{AM}}(t)=\exp(-1/(1/100-t^2))\) for
 \(|t|<1/10\), zero elsewhere, and \(h_{\mathrm{AM}}(x)=x^8\wh b_{\mathrm{AM}}(x)\).
-For \(0\le v=r/101\le10\) the paper's Fourier convention gives
+For \(0\le v=r/101\le10\) the Fourier convention in \amref{2680}{(7)} gives
 \(|\wh b_{\mathrm{AM}}(\ii v)|\le\ee^{-100+2\pi}/5\). Hence
 \(|W(v)|\le10^8\ee^{-100+2\pi}/(5\pi)\), whereas the plot peaks above \(8\).
 At \(r=290\) the caption gives \(2.116\times10^{-45}\), while the
 commented plotting code in the
-\href{https://arxiv.org/src/1301.5702v2}{TeX source}
+\href{https://arxiv.org/src/1301.5702v2}{arXiv v2 TeX source}
 uses \href{https://reference.wolfram.com/language/ref/FourierTransform.html}{Mathematica’s
 default Fourier convention} and multiplies by \(10^{46}\), giving
 \(8.378\). The caption omits this multiplier.
-\item \amref{5}{Alpöge and Miller’s Figure 1, square root.}
+\item \amref{2683}{Alpöge and Miller’s Figure 1, p.~2683, square root.}
 Although the plot samples \(h_{\mathrm{AM}}\) on the imaginary axis,
 the square-root condition also requires \(h_{\mathrm{AM}}\ge0\)
 on the real axis. Figure~\ref{fig:weight}B shows where this fails.
@@ -1937,7 +1939,7 @@ Proposition~\ref{prop:three}.
 \par
 \small
 \caption[A replacement for Alpöge and Miller’s Figure 1]{A replacement for
-\amref{5}{Alpöge and Miller’s Figure~1}.
+\amref{2683}{Alpöge and Miller’s Figure~1 on p.~2683}.
 \textbf{A.} For \(v=r/101\)
 we plot \(W(v)=v h_*(\ii v)/\sinh(\pi v)\) without rescaling, with \(W(0)=0\).
 Take \(h_*(x)=x^8\wh b(x)^4\), where \(b(t)=C\exp(-1/(1-1024t^2))\)
@@ -1954,25 +1956,25 @@ Only panel B uses a vertical multiplier (\(10^{43}\)). All quantities are dimens
 
 \begin{enumerate}
 \setcounter{enumi}{6}
-\item \amref{7}{(2.1), logarithmic scaling.}
+\item \amref{2686}{(24), logarithmic scaling.}
 For \(R=T^2\) the coefficient of each of the prime and prime-square
 sums is \(-2/\log R=-1/\log T\), half the printed value.
 Both residual averages tend to zero, so this factor leaves the
 limiting density unchanged.
-\item \amref{8}{Theorem 2.3, decay.}
+\item \amref{2687}{Theorem 2.3, (26), decay.}
 Decay is required in the real direction of the strip, for example
 \(H(x+\ii y)\ll(1+|x|)^{-2-\epsilon}\) on a suitable closed strip.
 The printed hypothesis bounds the imaginary coordinate and
 \src{Maass.lean\#L1098}{admits \(H=1\)}, for which the diagonal diverges.
 Although this invalidates the general statement, the particular
 weights used here have sufficient decay.
-\item \amref{8}{(2.3), divisor indices.}
+\item \amref{2687}{(26), divisor indices.}
 With \(\sigma_s(n)=\sum_{d\mid n}d^s\), the correct factor is
 \(m^{\ii t}\sigma_{-2\ii t}(m)n^{-\ii t}\sigma_{2\ii t}(n)\).
 The printed indices would give \(p^{\ii t}+p^{2\ii t}\) for
 \(m=p,n=1\). We use the usual divisor notation here because the
 paper gives no explicit definition.
-\item \amref{8}{(2.6), logarithmic loss.}
+\item \amref{2688}{(29), logarithmic loss.}
 For \(m=n=1\) squaring the quoted reciprocal estimate gives
 \(O(T\log^2 T)\), which already suffices for the mass. The missing
 saving when one index is prime is the separate issue discussed above.
@@ -1982,11 +1984,11 @@ saving when one index is prime is the separate issue discussed above.
 
 \begin{enumerate}
 \setcounter{enumi}{10}
-\item \amref{10}{(3.9), exponential quotient.}
+\item \amref{2691}{(40), exponential quotient.}
 The second exponent needs a minus sign, since the two printed
 exponents coincide and give
 \src{Maass/Typo.lean\#L9}{a zero denominator}.
-\item \amref{11}{(3.12), extension to signed orders.}
+\item \amref{2691}{(43), extension to signed orders.}
 Pairing \(k\) with \(-k\) doubles the odd orders by
 \(J_{-k}=(-1)^k J_k\) and oddness of \(x^2\sgn(x)h(x)\). The nonzero
 multiples of \(2T\) cancel in pairs, so there is no separate sum
@@ -1994,29 +1996,29 @@ to subtract.
 The full sum \(V_J\) equals \(2S_J\), whereas the displayed coefficient
 is \(S_J/2\). The \src{Maass.lean\#L1301}{regrouped series test}
 already detects the factor of four in the linear term at zero.
-\item \amref{11}{(3.15), first Poisson step.}
+\item \amref{2692}{(46), first Poisson step.}
 The mesh \(1/(2T)\) gives a factor \(2T\), and oddness reverses
 the sign in \(\wh{x^2g}=-\wh g''/(4\pi^2)\) when the Fourier
 argument is reversed. Thus the first prefactor is \(T^2/(2\pi^2)\)
 in place of \(T^2\), a change absorbed by the unspecified constant
 in the next line.
-\item \amref{11}{(3.16), Taylor expansion.}
+\item \amref{2692}{(47), Taylor expansion.}
 The quadratic and cubic terms require \(1/2!\) and \(1/3!\).
 Although their \src{Maass.lean\#L1203}{omission exceeds the stated remainder},
 the subsequent unspecified coefficients can absorb the corrections.
-\item \amref{13}{(3.24), integration by parts.}
+\item \amref{2694}{(55), integration by parts.}
 Since differentiating \(e(f(t))\) introduces \(2\pi\ii f'(t)\),
 the right side needs a factor \(1/(2\pi\ii)\). This constant is
 separate from the powers of \(T\) in Proposition~\ref{prop:three}.
-\item \amref{16}{Before (4.3), support.}
+\item \amref{2698}{Before (71), support.}
 It is \(\wh\phi\) whose compact support cuts off the prime sum.
-\item \amref{16}{(4.4), threshold.}
+\item \amref{2698}{(72), threshold.}
 The range \(p<T^2/(4\pi^2)\) can give \(T<X<2T\) at \(c=1\),
 where \(X=4\pi\sqrt p/c\).
 \src{Maass.lean\#L1157}{Such primes and odd scales exist arbitrarily
-far out}. Since Proposition 3.1 only covers \(X\le T\), split at
+far out}. Since Proposition~3.1, \amref{2688}{(32)}, only covers \(X\le T\), split at
 \(p=T^2/(16\pi^2)\) or directly according to \(X\).
-\item \amref{17}{(4.5), signs.}
+\item \amref{2698}{(73), signs.}
 The majorants after termwise estimation require \(|\wh\phi|\), since
 no sign assumption is made. Boundedness of \(\wh\phi\) suffices
 to recover the final range of support.
@@ -2096,8 +2098,7 @@ in \emph{Analytic Number Theory}, Springer, Cham, 2015, 19--55.
 L. Alpöge and S. J. Miller,
 \href{https://doi.org/10.1093/imrn/rnu012}{Low-lying zeros of Maass form
 \(L\)-functions}, \emph{Int. Math. Res. Not. IMRN} \textbf{2015}
-(2015), no. 10, 2678--2701. Original numbering throughout refers to
-\href{https://arxiv.org/abs/1301.5702v2}{arXiv:1301.5702v2} (2014).
+(2015), no.~10, 2678--2701. Published online 20 February 2014.
 
 \bibitem{AILMZ}
 N. Amersi, G. Iyer, O. Lazarev, S. J. Miller and L. Zhang,

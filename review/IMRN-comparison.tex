@@ -1,0 +1,112 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.86in,top=.83in,bottom=.85in,footskip=27pt]{geometry}
+\usepackage{amsmath,unicode-math,booktabs,tabularx,xcolor}
+\setmainfont{texgyrepagella-regular.otf}[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\setmathfont{texgyrepagella-math.otf}
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf]
+\definecolor{blueink}{HTML}{0B5481}
+\definecolor{grey}{HTML}{405563}
+\usepackage{hyperref}
+\hypersetup{colorlinks,allcolors=blueink,pdftitle={Alpöge and Miller in IMRN and on arXiv},pdfsubject={Comparison of the 23 items in Section 7}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\arx}[2]{\href{https://arxiv.org/pdf/1301.5702v2\#page=#1}{#2}}
+\newcommand{\imrn}[1]{\href{https://doi.org/10.1093/imrn/rnu012}{#1}}
+\newcommand{\heading}[2]{{\sffamily\color{blueink}\bfseries\footnotesize
+  ALPÖGE AND MILLER\hfill VERSION COMPARISON\quad #1\,/\,2\par}
+  \vspace{2pt}{\color{blueink}\hrule height .8pt}\vspace{10pt}
+  {\LARGE\bfseries #2\par}\vspace{5pt}}
+\newcommand{\issue}[3]{\par\vfill{\large\bfseries #1\par}\vspace{1pt}
+  {\sffamily\small\color{grey}arXiv v2\quad #2\qquad IMRN\quad #3\par}\vspace{3pt}}
+\newcommand{\notefoot}[1]{\par\vfill{\color{grey}\hrule height .4pt}
+  \vspace{5pt}{\small\color{grey}#1\par}}
+\begin{document}
+\heading{1}{What changed in the published proof?}
+The five serious errors or gaps and all eighteen local points in Section~7 of
+\emph{Harmonic one-level density for Maass forms of level one} have counterparts in
+the \imrn{published article}. We compared the relevant statements, hypotheses, proof
+steps and figure against \arx{1}{arXiv v2}. The numbering changed.
+In particular, the journal numbers the preceding conjecture as Conjecture~1.2,
+so \arx{6}{Theorem~1.2} becomes \textbf{Theorem~1.3} on p.~2685, equation~(21).
+Both give the same support bound \(\eta<2-2/(2M+1)\).
+
+\issue{1\quad Which average?}{\arx{3}{(1.9)}, \arx{4}{(1.15)}, \arx{5}{(1.19)}, \arx{8}{(2.3)}}{(9), (15), (19), (26), pp.~2681--84, 2687}
+On p.~2681 the first coefficient is set to \(\sqrt{\cosh t}\). Page~2682 fixes
+an orthonormal basis, so the squared norm in the denominator on
+p.~2684 equals one. The harmonic factor
+\(\lvert a_1(u)\rvert^2/(\cosh(\pi t_u)\lVert u\rVert^2)\) is invariant under
+rescaling. The printed first coefficient also lacks the \(\pi\) in the argument of
+\(\cosh\) needed to recover this factor from \(1/\lVert u\rVert^2\).
+
+\issue{2\quad The Eisenstein estimate}{\arx{8}{(2.6)}, \arx{16}{(4.2)--(4.3)}}{(29), (70)--(71), pp.~2688, 2698}
+Equation~(70) invokes (29) to obtain an error \(O(T\log T/\sqrt p)\) at a prime
+\(p\). The quoted bound on \(1/\zeta\) supplies no such saving in \(p\).
+\href{https://arxiv.org/pdf/1908.06348v2\#page=19}{Liu and Qi, Remark~A.2},
+previously identified the gap, citing (29) and its use in (71). An improvement at a single prime would require a separate argument for cancellation.
+
+\issue{3\quad The second family of residues}{\arx{9}{Prop.~3.3, (3.3)}}{Prop.~3.3, (34), pp.~2689--90}
+The multiplier still contains \(T(-1)^k k^2\). For odd \(T\), the signs cancel
+and the residue carries \(T^2 k^2\) up to a constant. The exponential error is
+stated with constants independent of \(X,T\). It fails for unrestricted \(X\),
+although it holds in the intended range \(X\le T\).
+
+\issue{4\quad Three bounds for differentiated sums}{\arx{12}{Lemma~3.6, (3.19)}}{Lemma~3.6, (50), pp.~2693--95}
+Parts (2)--(4) retain the powers \(T^{-9},T^{-10},T^{-11}\) at fixed \(Y\).
+With \(Y=1/6\) and \(T=12n+1\), the same admissible weight from Section~7
+gives order \(T^{-8}\) in all three cases. This test concerns parts (2)--(4) only.
+
+\issue{5\quad The imaginary-order Bessel expansion}{\arx{14}{Lemma~3.7, (3.28)}}{Lemma~3.7, (59), p.~2695}
+The range still includes every \(x,r>0\). Put \(t=2r\) and send \(x\) to zero.
+The formula predicts a relative correction of \(-1/(12t)\) to the magnitude.
+Gamma reflection gives
+\(\sqrt{2\pi t}\,e^{-\pi t/2}\lim_{x\downarrow0}|J_{it}(x)|=\sqrt{1-e^{-2\pi t}}\), which approaches one exponentially fast as \(t\) grows.
+
+\notefoot{\textbf{Scope.} These errors concern the proof. The corrected result treats the harmonic average.
+The argument leaves the corresponding limit for the average over an orthonormal basis
+with weight \(h_T\) alone unresolved.}
+\newpage
+\heading{2}{The eighteen local corrections and qualifications}
+Each row refers to the corresponding item in Section~7.2 of the review. Blue references open the
+preprint. The last two columns locate the same issue in the journal. Some entries
+clarify notation or hypotheses, and several change constants that have no effect
+on the limiting density.\par\vspace{9pt}
+\begingroup
+\small
+\setlength{\tabcolsep}{4.5pt}
+\newcommand{\rowentry}[5]{#1 & #2 & #3 & #4 & #5\\[5pt]}
+\newcommand{\catline}[1]{\multicolumn{5}{@{}l}{\color{blueink}\bfseries #1}\\[4pt]}
+\begin{tabularx}{\linewidth}{@{}r>{\raggedright\arraybackslash}Xllr@{}}
+\toprule
+& \textbf{Point to check} & \textbf{arXiv v2} & \textbf{IMRN} & \textbf{Page}\\
+\midrule
+\catline{Conventions and Figure 1}
+\rowentry{1}{For \(z=x+iy\), the Fourier mode is \(e(nx)\). The article prints \(e(ny)\).}{\arx{3}{(1.8)}}{(8)}{2681}
+\rowentry{2}{The order \(s-1/2\) of the \(K\)-Bessel function requires the identification \(s=1/2+it_u\).}{\arx{3}{(1.8)}}{(8)}{2681}
+\rowentry{3}{Smoothness on an interval leaves the support of \(\widehat h\) unspecified. The average also needs a nonzero weight.}{\arx{4}{(1.16)}, \arx{6}{Th.~1.2}}{(16), Th.~1.3}{2682--85}
+\rowentry{4}{A zero of the numerator can cancel a pole at a nonzero integer multiple of \(iT\).}{\arx{5}{after (1.18)}}{after (18)}{2683}
+\rowentry{5}{At \(r=290\), the caption and Fourier convention give \(2.116\times10^{-45}\). The curve is above eight.}{\arx{5}{Fig.~1}}{Fig.~1, (7)}{2680, 2683}
+\rowentry{6}{The example has \(h(180)<0\) on the real axis, precluding a real square root.}{\arx{5}{Fig.~1}}{Fig.~1}{2683}
+\midrule
+\catline{Explicit formula and Kuznetsov formula}
+\rowentry{7}{At \(R=T^2\), both prime sums carry twice the required coefficient \( -2/\log R\).}{\arx{7}{(2.1)}}{(24)}{2686}
+\rowentry{8}{The decay condition controls \(y\) in a horizontal strip and admits \(H=1\). The diagonal then diverges.}{\arx{8}{Th.~2.3}}{Th.~2.3}{2687}
+\rowentry{9}{With \(\sigma_s(n)=\sum_{d\mid n}d^s\), the indices should be \(-2ir,2ir\). The article leaves its convention implicit.}{\arx{8}{(2.3)}}{(26)}{2687}
+\rowentry{10}{For \(m=n=1\), squaring the cited bound gives \(O(T\log^2 T)\) directly. This suffices for the mass.}{\arx{8}{(2.6)}}{(29)}{2687--88}
+\midrule
+\catline{Bessel sums and the final split over primes}
+\rowentry{11}{The two exponentials in the denominator coincide. The second exponent needs a minus sign.}{\arx{10}{(3.9)}}{(40)}{2691}
+\rowentry{12}{Pairing signed orders gives \(V_J=2S_J\). The multiples of \(2T\) cancel in pairs.}{\arx{11}{(3.12)}}{(43)}{2691}
+\rowentry{13}{The first Poisson prefactor should be \(T^2/(2\pi^2)\) under the stated Fourier convention.}{\arx{11}{(3.15)}}{(46)}{2692}
+\rowentry{14}{The sine expansion omits the Taylor coefficients \(1/2!\) and \(1/3!\).}{\arx{11}{(3.16)}}{(47)}{2692}
+\rowentry{15}{Integration by parts omits \(1/(2\pi i)\) under the definition \(e(x)=\exp(2\pi i x)\).}{\arx{13}{(3.24)}}{(55)}{2694}
+\rowentry{16}{The prime cutoff comes from compact support of \(\widehat\phi\). The text attributes it to \(\phi\).}{\arx{16}{before (4.3)}}{before (71)}{2698}
+\rowentry{17}{At \(c=1\), the cutoff \(T^2/(4\pi^2)\) allows \(X>T\). Proposition~3.1 requires \(X\le T\).}{\arx{16}{(4.4)}}{(72), (32)}{2698, 2688}
+\rowentry{18}{Termwise upper bounds require \(\lvert\widehat\phi\rvert\), since the test need not have nonnegative Fourier transform.}{\arx{17}{(4.5)}}{(73)}{2698}
+\bottomrule
+\end{tabularx}
+\endgroup
+\notefoot{\textbf{Sources.} L.~Alpöge and S.~J.~Miller, \emph{Low-Lying Zeros of Maass Form \(L\)-Functions},
+\imrn{IMRN 2015, no.~10, 2678--2701}, and \href{https://arxiv.org/abs/1301.5702v2}{arXiv:1301.5702v2}.
+The plotting code in the \href{https://arxiv.org/src/1301.5702v2}{arXiv source} uses a different Fourier
+convention and a multiplier of \(10^{46}\), producing \(8.378\) at \(r=290\).}
+\end{document}

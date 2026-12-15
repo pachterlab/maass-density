@@ -2,6 +2,8 @@
 
 [Harmonic one-level density for Maass forms of level one](Alpoge.pdf) uses the harmonic normalization throughout. The [introduction](Alpoge.pdf#page=2) explains why support beyond one distinguishes the three symmetry predictions and how the proof avoids RH and GRH. The proof of the density limit is in Sections 2–5. Section 6 gives the spectral construction. [Section 7](Alpoge.pdf#page=18) separates five serious errors or gaps from eighteen local corrections. It distinguishes Liu and Qi's earlier observation from our checks and gives no claim of priority.
 
+The critique follows [the published IMRN article](https://doi.org/10.1093/imrn/rnu012). The journal PDF links use the 24-page edition beginning on p. 2678 and may require a subscription. The [comparison of versions](IMRN-comparison.pdf) ([source](IMRN-comparison.tex)) maps the 23 items to the freely available preprint. The Mathematica code for the published Figure 1 is in the [arXiv v2 TeX source](https://arxiv.org/src/1301.5702v2).
+
 The reference copy is [Alpoge.tex](Alpoge.tex). It is self-contained. The ten right-hand links in the PDF are generated from the curated [Span ledger](Alpoge.lea) and point to the Lean revision `ce1c641c34ce6425e609a6d41093ede483c0dfcd`. GitHub requires access to the private repository. The [alignment report](ALIGNMENT.md) lists the same files and declarations by relative path. The [compiled signatures and axiom lists](lean-types.txt) can also be read offline.
 
 The separately packaged source archive also includes a SHA-256 inventory and the verification logs in `review/verification/`. It omits Git history, downloaded dependencies and build caches. The Git revision checks in `check_pdf.py` and `links.py` require a checkout containing the pinned commit.

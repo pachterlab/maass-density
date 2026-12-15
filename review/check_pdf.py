@@ -83,7 +83,16 @@ print(f'{len(targets)} contents entries with linked titles and page numbers.')
 start, stop = (pdf.get_destination_page_number(names[name])+1
                for name in ('subsubsection.7.2.1','subsubsection.7.2.2'))
 assert start <= weight_page <= stop
-assert weight_page in uris['https://arxiv.org/pdf/1301.5702v2#page=5']
+article = 'https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf#page='
+assert weight_page in uris[article+'6']  # Figure 1, p. 2683
+assert 2 in uris[article+'1'] and 2 in uris[article+'8']  # Communicator and Theorem 1.3
+assert 'https://doi.org/10.1093/imrn/rnu012' in uris
+assert 'https://arxiv.org/src/1301.5702v2' in uris  # Mathematica code
+assert not any('arxiv.org/pdf/1301.5702' in url for url in uris)
+imrn_pages = {int(url[len(article):])+2677 for url in uris if url.startswith(article)}
+printed_pages = {int(n) for n in re.findall(r'\\amref\{(\d+)\}',tex)}
+assert imrn_pages == printed_pages and all(2678 <= n <= 2701 for n in printed_pages)
+print(f'Checked IMRN page references to {len(imrn_pages)} distinct journal pages.')
 assert len(weight_refs) >= 2 and any(start <= no <= stop for no in weight_refs)
 assert len(weight_refs) == tex.count(r'\ref{fig:weight}')
 print(f'Figure 2 on page {weight_page} has {len(weight_refs)} cross-references and links to the original.')

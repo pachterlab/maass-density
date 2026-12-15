@@ -1,6 +1,6 @@
 # The harmonic one-level density
 
-[Maass.Kuz.harmonic_one_level_density](Maass/Unconditional.lean#L28) proves the harmonic formulation of [Alpöge–Miller, Theorem 1.2](https://arxiv.org/pdf/1301.5702v2#page=6). The manuscript defines the harmonic weight on [page 3](review/Alpoge.pdf#page=3) and explains the correction in [Section 7.1.1](review/Alpoge.pdf#page=18). The proof constructs the cusp basis and its zeros, then proves both the [prime-power Kuznetsov identity](Maass/Unconditional.lean#L18) and the density limit for this same spectrum. Neither RH nor GRH is a hypothesis.
+[Maass.Kuz.harmonic_one_level_density](Maass/Unconditional.lean#L28) proves the harmonic formulation of [Alpöge–Miller, IMRN Theorem 1.3, equation (21)](https://academic.oup.com/imrn/article-pdf/2015/10/2678/1895225/rnu012.pdf#page=8). The manuscript defines the harmonic weight on [page 3](review/Alpoge.pdf#page=3) and explains the correction in [Section 7.1.1](review/Alpoge.pdf#page=18). The proof constructs the cusp basis and its zeros, then proves both the [prime-power Kuznetsov identity](Maass/Unconditional.lean#L18) and the density limit for this same spectrum. Neither RH nor GRH is a hypothesis.
 
 ## Statement and conventions
 
@@ -253,7 +253,7 @@ $$
 |G_T(v)|e^{15|v|/16}\ll T^2(1+(Tv)^2)^{-M-1}.
 $$
 
-The shift in the original $t$ coordinate is $15/32$, short of the first pole at distance $1/2$. This avoids the residue calculation in Alpöge and Miller, Proposition 3.3. [Differentiating the Fourier inversion identity](Maass/Fourier.lean#L140) uses the zero of $f_T$ at the origin. [`transform_moments`](Maass/Fourier.lean#L216) proves
+The shift in the original $t$ coordinate is $15/32$, short of the first pole at distance $1/2$. This avoids the residue calculation in Alpöge and Miller, Proposition 3.3, equation (34). [Differentiating the Fourier inversion identity](Maass/Fourier.lean#L140) uses the zero of $f_T$ at the origin. [`transform_moments`](Maass/Fourier.lean#L216) proves
 
 $$
 \int v^jG_T(v)\,dv=0\quad(0\le j\le 2M),\qquad

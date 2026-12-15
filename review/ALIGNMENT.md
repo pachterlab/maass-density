@@ -6,7 +6,7 @@ This report concerns the ten numbered mathematical statements. The [formal densi
 
 ## Verification record
 
-* **Alignment** — PASS for all ten rows. Span 0.2.0 found ten coherent entries, no missing side and no conflicting entry. The statement order check accepted two forward declarations. The source check resolved the 226 indexed declarations in the seven selected files. Dragon’s Teeth checked the selected mappings file by file. Span treats theorem, proposition and lemma as compatible statement kinds. It reported six such differences. The present edit preserves the exact text of all ten statements and both figures. Only the source line numbers changed in the Span records.
+* **Alignment** — PASS for all ten rows. Span 0.2.0 found ten coherent entries, no missing side and no conflicting entry. The statement order check accepted two forward declarations. The source check resolved the 226 indexed declarations in the seven selected files. Dragon’s Teeth checked the selected mappings file by file. Span treats theorem, proposition and lemma as compatible statement kinds. It reported six such differences. The IMRN revision leaves all ten statements, the proof diagram and both plotted functions unchanged. The caption of Figure 2 now links to the published Figure 1.
 * **Proof** — PASS for all ten rows. In the proof check preceding the prose edit, Dragon’s Teeth compiled each of the seven source files and checked the transitive axiom list for each selected declaration. The Lake build completed with 8,474 jobs. The [project dependency check](../CheckDependencies.lean) reported 182 passes. Each of the ten [compiled signatures](lean-types.txt) has exactly the transitive axiom list `propext`, `Classical.choice`, `Quot.sound`. No assumption of RH or GRH occurs in the final statement.
 * **Correspondence** — MATCH (FAITHFUL) for each row under the conventions and scope identified below. These are mathematical judgments by Codex, the same assistant that revised the paper. There was no independent reviewer. Neither compilation nor Span decides equivalence between mathematical prose and Lean. The historical assessment, the discussion of priority, the numerical plots in Figure 2 and the analysis of Alpöge and Miller’s Figure 1 and the second Bessel argument at large argument are outside these ten statements.
 
@@ -14,16 +14,16 @@ The PDF links use revision `ce1c641c34ce6425e609a6d41093ede483c0dfcd` of the pri
 
 | Result | Manuscript | Declaration | Lean source |
 |---|---|---|---|
-| [1.1](Alpoge.pdf#page=4) | [`thm:density`](Alpoge.tex#L292) | `Maass.Kuz.harmonic_one_level_density` | [Density, 28](../Maass/Unconditional.lean#L28) |
-| [2.1](Alpoge.pdf#page=6) | [`thm:trace`](Alpoge.tex#L432) | `Maass.Kuz.levelOne_kuznetsov` | [Kuznetsov, 18](../Maass/Unconditional.lean#L18) |
-| [3.1](Alpoge.pdf#page=7) | [`lem:moduli`](Alpoge.tex#L517) | `Maass.Kloosterman.bound` | [Kloosterman, 329](../Maass/Kloosterman.lean#L329) |
-| [3.2](Alpoge.pdf#page=9) | [`lem:osc`](Alpoge.tex#L619) | `Maass.Density.oscillatory_bound` | [Kernel, 255](../Maass/Kernel.lean#L255) |
-| [4.1](Alpoge.pdf#page=9) | [`prop:primes`](Alpoge.tex#L665) | `Maass.Density.prime_eisenstein` | [PrimeMean, 244](../Maass/PrimeMean.lean#L244) |
-| [5.1](Alpoge.pdf#page=11) | [`lem:mertens`](Alpoge.tex#L806) | `Maass.Mertens.weighted` | [Mertens, 275](../Maass/Mertens.lean#L275) |
-| [7.1](Alpoge.pdf#page=19) | [`lem:pole`](Alpoge.tex#L1365) | `Maass.clockwise` | [Maass, 589](../Maass.lean#L589) |
-| [7.2](Alpoge.pdf#page=19) | [`prop:exp`](Alpoge.tex#L1388) | `Maass.Laplace.no_exp` | [Maass, 877](../Maass.lean#L877) |
-| [7.3](Alpoge.pdf#page=20) | [`prop:three`](Alpoge.tex#L1443) | `Maass.lemma36_false` | [Maass, 1257](../Maass.lean#L1257) |
-| [7.4](Alpoge.pdf#page=20) | [`prop:bessel`](Alpoge.tex#L1491) | `Maass.Bessel.lemma37_false` | [Bessel, 202](../Maass/Bessel.lean#L202) |
+| [1.1](Alpoge.pdf#page=4) | [`thm:density`](Alpoge.tex#L294) | `Maass.Kuz.harmonic_one_level_density` | [Density, 28](../Maass/Unconditional.lean#L28) |
+| [2.1](Alpoge.pdf#page=6) | [`thm:trace`](Alpoge.tex#L434) | `Maass.Kuz.levelOne_kuznetsov` | [Kuznetsov, 18](../Maass/Unconditional.lean#L18) |
+| [3.1](Alpoge.pdf#page=7) | [`lem:moduli`](Alpoge.tex#L519) | `Maass.Kloosterman.bound` | [Kloosterman, 329](../Maass/Kloosterman.lean#L329) |
+| [3.2](Alpoge.pdf#page=9) | [`lem:osc`](Alpoge.tex#L621) | `Maass.Density.oscillatory_bound` | [Kernel, 255](../Maass/Kernel.lean#L255) |
+| [4.1](Alpoge.pdf#page=9) | [`prop:primes`](Alpoge.tex#L667) | `Maass.Density.prime_eisenstein` | [PrimeMean, 244](../Maass/PrimeMean.lean#L244) |
+| [5.1](Alpoge.pdf#page=11) | [`lem:mertens`](Alpoge.tex#L808) | `Maass.Mertens.weighted` | [Mertens, 275](../Maass/Mertens.lean#L275) |
+| [7.1](Alpoge.pdf#page=19) | [`lem:pole`](Alpoge.tex#L1367) | `Maass.clockwise` | [Maass, 589](../Maass.lean#L589) |
+| [7.2](Alpoge.pdf#page=19) | [`prop:exp`](Alpoge.tex#L1390) | `Maass.Laplace.no_exp` | [Maass, 877](../Maass.lean#L877) |
+| [7.3](Alpoge.pdf#page=20) | [`prop:three`](Alpoge.tex#L1445) | `Maass.lemma36_false` | [Maass, 1257](../Maass.lean#L1257) |
+| [7.4](Alpoge.pdf#page=20) | [`prop:bessel`](Alpoge.tex#L1493) | `Maass.Bessel.lemma37_false` | [Bessel, 202](../Maass/Bessel.lean#L202) |
 
 ## Mathematical comparison
 
@@ -68,7 +68,7 @@ For each pair the reviewer checked (1) vacuity, (2) redundant inputs, (3) trivia
 
 ## Document checks
 
-The PDF was rebuilt with LuaLaTeX, Unicode Math, TeX Gyre Pagella and AMS theorem environments. These replace the earlier pdfLaTeX font setup and manually styled headings. Dragon’s Teeth reported no source or math lint errors or warnings, 72 literal displays, 144 checked relations, no overfull boxes and embedded MathML for all 979 formulas. The PDF check verified the author metadata, the link from the byline to its footnote and the two destinations in the footnote. It resolved 197 internal links, including both links for each of the 26 entries in the table of contents, found all ten statement links on their respective pages and checked the targets of the 49 distinct pinned source URLs against local Git objects. [Figure 1](Alpoge.pdf#page=5) links to ten results in the paper and twelve intermediate Lean declarations. Traversing the compiled Lean terms gave 59 reachable pairs. Span reduced these to 19 arrows. [Figure 2](Alpoge.pdf#page=22) has three cross-references and links to the original plot. Both data files and the TikZ curves were regenerated and matched the standalone figure. Remote availability was not tested.
+The PDF was rebuilt with LuaLaTeX, Unicode Math, TeX Gyre Pagella and AMS theorem environments. These replace the earlier pdfLaTeX font setup and manually styled headings. Dragon’s Teeth reported no source or math lint errors or warnings, 72 literal displays, 144 checked relations, no overfull boxes and embedded MathML for all 978 formulas. The PDF check verified the author metadata, the link from the byline to its footnote and the two destinations in the footnote. It resolved 198 internal links, including both links for each of the 26 entries in the table of contents, found all ten statement links on their respective pages and checked the targets of the 49 distinct pinned source URLs against local Git objects. [Figure 1](Alpoge.pdf#page=5) links to ten results in the paper and twelve intermediate Lean declarations. Traversing the compiled Lean terms gave 59 reachable pairs. Span reduced these to 19 arrows. [Figure 2](Alpoge.pdf#page=22) has three cross-references and links to the published plot on p. 2683. We checked the page numbers of the Oxford PDF links against the 24-page IMRN article. Both data files and the TikZ curves were regenerated and matched the standalone figure. Remote availability was not tested.
 
 The LaTeX log flags partial tagging compatibility for `amsmath`, `amsbsy`, `tikz`, `pgfrcs` and `hyperref`. The tagging status of `pgf` and `pgfcore` is unknown. The final veraPDF stage could not run because the validator was unavailable. **PDF/UA conformance remains unverified.** The visual and structural review below does not certify conformance.
 
@@ -93,5 +93,5 @@ The version details and commands are in [README.md](README.md). Repeat the compa
 
 | File | SHA-256 |
 |---|---|
-| [Alpoge.tex](Alpoge.tex) | `244d059d0f25449eee903282416c7faef9b94aadeca7a7d6d8c7062a224f096b` |
+| [Alpoge.tex](Alpoge.tex) | `cf64e79ff2330550560f8cc07f6a5b77c22f5f49f4291ebd4c112f2f73ccfc3c` |
 | [Alpoge.lea](Alpoge.lea) | `2e214ab715250434d8e0887528f9a4e519a9c6ed3c052f54a614424f4f8cbf03` |

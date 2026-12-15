@@ -1,8 +1,8 @@
 # What the formal counterexamples establish
 
-The numbering follows [arXiv 1301.5702v2](https://arxiv.org/pdf/1301.5702v2). The proofs in this repository address particular claims in the argument. The density limit of Theorem 1.2 can survive their failure.
+The numbering follows [Alpöge and Miller, IMRN (2015), pp. 2678–2701](https://doi.org/10.1093/imrn/rnu012). The counterexamples concern steps in the proof of Theorem 1.3. The corrected harmonic average has the claimed density. The [comparison of versions](review/IMRN-comparison.pdf) identifies the corresponding statements in the earlier numbering used in the Lean comments.
 
-## Lemma 3.6
+## Lemma 3.6, (50), p. 2693
 
 The [test weight](Maass.lean#L86) starts from a smooth even bump $b$ of integral one, supported in $[-1/32,1/32]$. With the paper's Fourier convention, let
 
@@ -18,7 +18,7 @@ Fix $Y=1/6$ and $T=12n+1$. Each sampled argument $x=(\pi Y/T)\cos(\pi\alpha/T)$ 
 
 Consequently $T^9 |A_g^{(j)}|$ is unbounded for all three sums. At this fixed $Y$, every asserted bound would keep it bounded. This is sufficient to refute all three claims. The [numerical illustration](review/check.py) uses the same $Y=1/6$ and $T=12n+1$ with a concrete bump of the same support. It also checks the limiting Riemann sums.
 
-## Lemma 3.7
+## Lemma 3.7, (59), p. 2695
 
 [Printed](Maass/Bessel.lean#L117) uses $t=2r$ and $R=\sqrt{t^2+x^2}$. The error is bounded by a constant times
 
@@ -36,7 +36,7 @@ $$
 
 The formula under review would give $A(t)=|c_{14}|(1-1/(12t))+O(t^{-2})$. Its leading constant is forced to be $1/\sqrt{2\pi}$ in modulus. The term of order $1/t$ is then impossible. This proof avoids any assumed asymptotic for the Bessel function. The [manuscript](review/Alpoge.pdf#page=21) gives a separate argument along $x=r^6$.
 
-## Proposition 3.3
+## Proposition 3.3, (34), p. 2689
 
 At $z=-ikT$ for odd $T$, the derivative of $\cosh(\pi z)\sinh(\pi z/T)$ equals $\pi/T$. [clockwise](Maass.lean#L589) computes the punctured limit after multiplying the integrand by $-2\pi i(z+ikT)$. For any remaining numerator factor $F$ continuous there, the answer is
 
@@ -44,7 +44,7 @@ $$
 2iT^2 k^2 F(-ikT).
 $$
 
-The local calculation includes both signs in the denominator. Even at $k=1$, comparing $T=3$ and $T=5$ rules out a universal multiplier $c_2 T(-1)^k k^2$. Separately, [cancellable](Maass.lean#L252) exhibits an admissible weight vanishing at 1 by multiplying the previous weight by $(x^2-1)^4$. Thus the weight conditions do not guarantee nonvanishing of the numerator at every candidate pole after (1.17). The continuation of the quotient at such a point is outside this formal check.
+The local calculation includes both signs in the denominator. Even at $k=1$, comparing $T=3$ and $T=5$ rules out a universal multiplier $c_2 T(-1)^k k^2$. Separately, [cancellable](Maass.lean#L252) exhibits an admissible weight vanishing at 1 by multiplying the previous weight by $(x^2-1)^4$. Thus the weight conditions do not guarantee nonvanishing of the numerator at every candidate pole after (18). The continuation of the quotient at such a point is outside this formal check.
 
 ### Why cancellation in the infinite sum cannot restore the error bound
 
@@ -68,13 +68,13 @@ The [incompatibility theorem](Maass.lean#L1278) treats the common first sum and 
 
 ## Other checks and their limits
 
-* [Equation (3.9)](Maass/Typo.lean) prints identical exponents in the two terms of the denominator. Subtraction gives zero. Lean checks the mismatch at $k=1,T=3$. The intended second exponent appears to have lost its minus sign.
-* [Equation (3.12)](Maass.lean#L935) is tested after taking real parts, pairing $n$ with $-n$ using the integer reflection rule and grouping by positive order. Lean uses the ordinary integer Bessel series and passes the limit $X\downarrow0$ through the sums. The coefficient of $J_1$ doubles after pairing. The extra terms of order $2kT$ cannot affect the linear coefficient. The code starts with the regrouped expressions. It does not formalize the conversion from a complex sum over all integers.
-* [Equation (3.16)](Maass.lean#L1186) omits $1/2!$ and $1/3!$. Fix the integration variable at 1. The cubic error appears at $\alpha=0$ and the quadratic error at $\alpha=2n+1$ with $T=12n+1$. Both exceed any fixed multiple of $(\pi/T)^4$ along this sequence.
+* [Equation (40)](Maass/Typo.lean) prints identical exponents in the two terms of the denominator. Subtraction gives zero. Lean checks the mismatch at $k=1,T=3$. The intended second exponent appears to have lost its minus sign.
+* [Equation (43)](Maass.lean#L935) is tested after taking real parts, pairing $n$ with $-n$ using the integer reflection rule and grouping by positive order. Lean uses the ordinary integer Bessel series and passes the limit $X\downarrow0$ through the sums. The coefficient of $J_1$ doubles after pairing. The extra terms of order $2kT$ cannot affect the linear coefficient. The code starts with the regrouped expressions. It does not formalize the conversion from a complex sum over all integers.
+* [Equation (47)](Maass.lean#L1186) omits $1/2!$ and $1/3!$. Fix the integration variable at 1. The cubic error appears at $\alpha=0$ and the quadratic error at $\alpha=2n+1$ with $T=12n+1$. Both exceed any fixed multiple of $(\pi/T)^4$ along this sequence.
 * [Theorem 2.3](Maass.lean#L1098) bounds the weight using the imaginary coordinate on a horizontal strip. The allowed function $H=1$ makes the diagonal term nonintegrable. This is a problem with the printed hypotheses. The usual trace formula imposes decay in the real direction.
-* [Equations (1.8), (1.9) and (2.1)](Maass.lean#L1121) have elementary checks of the Fourier variable, the change in hyperbolic cosine and the difference between $2/\log T$ and $2/\log(T^2)$. These checks alone do not prove a spectral mass divergence or refute an asymptotic equality with a remainder.
-* [The prime split in (4.4)](Maass.lean#L1157) admits arbitrarily large odd $T$ and primes $p<T^2/(4\pi^2)$ with $4\pi\sqrt p>T$. Applying the small-argument estimate at $c=1$ therefore exceeds its stated range.
-* [The bound in (4.2)](Maass.lean#L1144) was questioned by [Liu and Qi, Remark A.2](https://arxiv.org/pdf/1908.06348v2#page=19). Lean rules out a uniform pointwise $O(p^{-1/2})$ bound for $2\cos(t\log p)$ by evaluating at $t=0$. The individual integral estimate remains unresolved here. [`prime_eisenstein`](Maass/PrimeMean.lean#L244) controls the full weighted sum over primes after integration.
+* [Equations (8), (9) and (24)](Maass.lean#L1121) have elementary checks of the Fourier variable, the change in hyperbolic cosine and the difference between $2/\log T$ and $2/\log(T^2)$. These checks alone do not prove a spectral mass divergence or refute an asymptotic equality with a remainder.
+* [The prime split in (72)](Maass.lean#L1157) admits arbitrarily large odd $T$ and primes $p<T^2/(4\pi^2)$ with $4\pi\sqrt p>T$. Applying the small-argument estimate at $c=1$ therefore exceeds its stated range.
+* [The saving in (29) used in (70)–(71)](Maass.lean#L1144) was questioned by [Liu and Qi, Remark A.2](https://arxiv.org/pdf/1908.06348v2#page=19). Lean rules out a uniform pointwise $O(p^{-1/2})$ bound for $2\cos(t\log p)$ by evaluating at $t=0$. The individual integral estimate remains unresolved here. [`prime_eisenstein`](Maass/PrimeMean.lean#L244) controls the full weighted sum over primes after integration.
 
 The Bessel functions in these tests are defined in the representation used in each proof. The repository does not establish a general equivalence theorem between the integer integral, integer power series and imaginary-order series. No deduction in Lean switches between these definitions.
 
