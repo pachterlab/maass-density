@@ -1,6 +1,6 @@
 # The harmonic one-level density
 
-The target is [Alpoge–Miller, Theorem 1.2](https://arxiv.org/pdf/1301.5702v2#page=6), with the harmonic normalization on [page 4 of the review](review/Alpoge.pdf#page=4). The main Lean result is [`Maass.Density.harmonic_one_level`](Maass/TracePowers.lean#L474). It is a **conditional theorem**. Its arguments display the outstanding inputs. Constructing them for the level-one Maass spectrum remains open in this project.
+The target is [Alpoge–Miller, Theorem 1.2](https://arxiv.org/pdf/1301.5702v2#page=6), with the harmonic normalization on [page 4 of the review](review/Alpoge.pdf#page=4). The main Lean result is [`Maass.Density.harmonic_one_level`](Maass/TracePowers.lean#L504). It is a **conditional theorem**. Its arguments display the outstanding inputs. Constructing them for the level-one Maass spectrum remains open in this project.
 
 ## Statement and conventions
 
@@ -24,18 +24,20 @@ The [statistic](Maass/Density.lean#L610) uses complex arguments. The real parts 
 
 ## Where the proof stands
 
-The main proof uses Kuznetsov at every prime power. [`trace_parts`](Maass/TracePowers.lean#L456) separates the first two powers from the higher ones. [`real_density`](Maass/TracePowers.lean#L310) then combines the estimates. The table gives the remaining mathematical inputs for this route.
+[`arithmetic_side`](Maass/TracePowers.lean#L575) needs only the weight and test-function hypotheses. Put $D_T=$ [`rhsMass`](Maass/TracePowers.lean#L564), the proposed right-hand side of Kuznetsov at 1. Let $P_T=$ [`rhsSum`](Maass/TracePowers.lean#L568) be the corresponding prime, prime-square and higher-power sums with the prime-square correction $C_T$ separated off. Lean proves
 
-There is also a [second proof](Maass/Application.lean#L465) for odd $T$ that uses Kuznetsov only at $1,p,p^2$. Section 4 below explains the trade-off.
+$$
+\frac{D_T}{T^2}\to\frac{1}{\pi^2}\int_{\mathbb R}|v|W(v)\,dv>0,\qquad
+\frac{P_T}{D_T}\to0,\qquad
+F(0)+C_T-2\frac{P_T}{D_T}\to F(0)+\frac{\phi(0)}2.
+$$
+
+The quantities here are given by explicit sums and integrals. This arithmetic result only requires $M\ge1$ and an even $C^1$ function $F$ with support in $[-b,b]$ for $0<b<r$, along with the stated conditions on $h$. Identifying their role in the zero statistic requires spectral theory. [`trace_parts`](Maass/TracePowers.lean#L486) splits the assumed prime-power Kuznetsov identity into the terms needed in [`real_density`](Maass/TracePowers.lean#L373). The remaining inputs for this proof are listed below. A [second proof](Maass/TracePowers.lean#L356) uses Kuznetsov only at $1,p,p^2$ with additional local hypotheses described in Section 4.
 
 | Input | Work that remains |
 |---|---|
 | [`Spectrum`](Maass/Density.lean#L588), [`Discrete`](Maass/Weyl.lean#L13) | Construct a complete level-one Hecke basis of both parities with nonnegative parameters tending to infinity, positive squared norms and bounded eigenvalues at each fixed index. Identify the complex numbers `s.rho u j` with the nontrivial zeros of the corresponding completed $L$-function, with multiplicity. `Spectrum` alone stores arrays of numbers. |
-| [`StripBounds`](Maass/Strip.lean#L122) | Construct the holomorphic extension of the scaled integrand to the short strip and prove the boundary and derivative estimates specified below. |
-| [`PrimePowerKuznetsov`](Maass/TracePowers.lean#L451) | Establish Kuznetsov at $n=p^j$ for every prime and every $j\ge0$, with the correct constants, the transformation of the paired Bessel integral and the integral interchange. See [Liu–Qi, (A.4)–(A.14)](https://arxiv.org/pdf/1908.06348v2#page=19) and [Streipel, Section 2.1 and Lemma 12](https://arxiv.org/pdf/2202.01911#page=5). |
-| [`ReciprocalLog`](Maass/Window.lean#L160) | Bound $1/(\pi\lvert\zeta(1+2it)\rvert^2)$ by a constant times $(1+\log(1+\lvert t\rvert))^2$. |
-| [`RightDensity`](Maass/Application.lean#L124) | Prove [Ingham's density estimate](https://arxiv.org/pdf/2507.15184#page=1) for the actual zeta zeros with real part at least $\sigma$ and both signs of the ordinate. |
-| [`FullZetaFormula`](Maass/Application.lean#L408) | Prove the shifted zeta explicit formula with all prime powers, the full zero sum by height and an archimedean error $O(1+\log(1+\lvert t\rvert))$ for every shift $t$. |
+| [`PrimePowerKuznetsov`](Maass/TracePowers.lean#L481) | Establish Kuznetsov at $n=p^j$ for every prime and every $j\ge0$, with the correct constants, the transformation of the paired Bessel integral and the integral interchange. See [Liu–Qi, (A.4)–(A.14)](https://arxiv.org/pdf/1908.06348v2#page=19) and [Streipel, Section 2.1 and Lemma 12](https://arxiv.org/pdf/2202.01911#page=5). |
 | [`HeckeFormula`](Maass/TracePowers.lean#L199) | Establish the per-form explicit formula with convergence of the zero sum, all Euler terms expressed through Hecke eigenvalues, the conductor term $F(0)\log(1+t_u^2)/L$ and a uniform gamma error $O(1/\log T)$. |
 
 ## 1. A fourth moment in place of Weil's bound
@@ -66,7 +68,7 @@ $$
 
 [Window](Maass/Window.lean) removes the singularity of $\sinh(\pi v)/v$, proves the smooth factorization of $W$ by $v^{2M}$, and derives
 $|W(v)|e^{|v|}(1+v^2)^4\ll v^2$.
-Together with the reciprocal zeta input this yields [the required bounds](Maass/Window.lean#L210) for the continuous weight, including the tail beyond $T\log^2T$.
+Together with the reciprocal estimate proved in Section 3, this yields [the required bounds](Maass/Window.lean#L231) for the continuous weight, including the tail beyond $T\log^2T$.
 
 Set $B_T(t)=tW(t/T)\tanh(\pi t)$ and $f_T(x)=(2/\pi)B_T(\pi x)$. In mathlib's Fourier convention the [transform](Maass/Theorem12.lean#L51) is
 
@@ -74,13 +76,30 @@ $$
 G_T(v)=\widehat f_T(v)=\frac{2}{\pi^2}\int_{\mathbb R}B_T(t)\cos(2tv)\,dt.
 $$
 
-The remaining strip hypothesis requires a holomorphic extension $H_T$ on $-15/(32\pi)\le\Im x\le0$, with $|H_T(\pm R+iy)|\le1/R$ eventually at each fixed $T$. The bottom boundary value $g_T$ must be smooth with integrable derivatives up to $2M+2$ and satisfy
+The [short-strip proof](Maass/StripEstimate.lean#L609) constructs the extension
+$H_T(z)=U_T(z)\tanh(\pi^2 z)$ with $U_T(z)=(2T/\pi)B(\pi z/T)$ and
+$B(z)=z^2h(iz)/\sinh(\pi z)$, filling the singularity at zero. For $|\Im z|\le31/64$, the [Fourier bound](Maass/StripEstimate.lean#L141), exponential growth of the denominator and vanishing at zero give [decay](Maass/StripEstimate.lean#L191) and [a bound at the origin](Maass/StripEstimate.lean#L225),
 
 $$
-\|g_T\|_1\ll T^2,\qquad \|g_T^{(2M+2)}\|_1\ll T^{-2M}.
+|B(z)|\ll(1+(\Re z)^2)^{-1},\qquad |B(z)|\ll |z|^{2M+1}.
 $$
 
-Given this input, [Cauchy's theorem on rectangles](Maass/Strip.lean#L95) and the [transform of the derivatives](Maass/Strip.lean#L175) give
+Fix a center $x+iy$ with $|y|\le15/(32\pi)$. Take $s=1$ when $x\ge0$ and $s=-1$ otherwise. Keep $s$ constant while differentiating the two terms in
+
+$$
+H_T=sU_T+U_T(\tanh(\pi^2z)-s).
+$$
+
+For the first term use Cauchy's inequality on a circle of radius $T/256$. For the second use radius $1/256$, where [the difference from the sign](Maass/StripEstimate.lean#L409) is $O(e^{-|x|})$. The factor $U_T$ on this smaller circle is $O(T^{-2M}(1+|x|)^{2M+1})$. [Combining the bounds](Maass/StripEstimate.lean#L503) gives
+
+$$
+|H_T^{(j)}(x+iy)|\ll_j
+\frac{T^{1-j}}{1+(x/T)^2}+\frac{T^{-2M}}{1+x^2}.
+$$
+
+This gives the vertical tail bound for fixed $T$. For the bottom boundary value $g_T$ it gives [integrability of the derivatives](Maass/StripEstimate.lean#L535), with $\|g_T\|_1\ll T^2$ and $\|g_T^{(2M+2)}\|_1\ll T^{-2M}$.
+
+[Cauchy's theorem on rectangles](Maass/Strip.lean#L95) and the [transform of the derivatives](Maass/Strip.lean#L175) give
 
 $$
 |G_T(v)|e^{15|v|/16}\ll T^2(1+(Tv)^2)^{-M-1}.
@@ -102,36 +121,73 @@ $$
 
 At $X=4\pi\sqrt n/c$ the arithmetic saving combines with the small-$X$ exponent to give the [summable majorant](Maass/Density.lean#L218) $c^{-1/8-15/16}=c^{-17/16}$. The two weighted prime blocks have powers $1-2M+b(M+1)$ and $1-2M+bM$ of $T$. [Both are below 2](Maass/Density.lean#L390) throughout the required range.
 
-## 3. Zeta zeros and the continuous term
+## 3. The continuous prime sum
 
-The sum over primes goes inside the Eisenstein integral first. [Liu and Qi, Remark A.2](https://arxiv.org/pdf/1908.06348v2#page=19) discuss the difficulty with an individual estimate.
-
-[LevelOne](Maass/LevelOne.lean#L128) constructs the entire function $\Xi(s)=s(s-1)\Lambda(s)$ with both removable singularities filled in. Its zeros in the open critical strip with $|\Im s|\le V$ form a finite set by compactness and isolated zeros. [`xi_zero_iff`](Maass/Application.lean#L20) and [`zeta_multiplicity`](Maass/Application.lean#L47) connect the list to $\zeta$ itself. Each zero occurs exactly as many times as its analytic order.
-
-Write $N(\sigma,V)$ for the count with $\Re\rho\ge\sigma$. [Reflection](Maass/Application.lean#L105) preserves multiplicity and bounds the count with $1/2+|\Re\rho-1/2|\ge\sigma$ by $2N(\sigma,V)$. Starting from the assumed estimate
+The hard continuous term is the sum over primes. [Liu and Qi, Remark A.2](https://arxiv.org/pdf/1908.06348v2#page=19) discuss the problem with estimating it one prime at a time. [`prime_eisenstein`](Maass/PrimeMean.lean#L244) proves directly that
 
 $$
-N(\sigma,V)\ll_\sigma V^{3(1-\sigma)/(2-\sigma)}\log^5 V,
+\int_{\mathbb R}\frac{W(t/T)}{\pi|\zeta(1+2it)|^2}
+\sum_{p\le T^{2b}}\frac{\log p}{2\log T\sqrt p}
+F\left(\frac{\log p}{2\log T}\right)2\cos(t\log p)\,dt=o(T^2)
 $$
 
-Lean [changes height](Maass/LevelOne.lean#L227) to $V=2T\log^2 T$. The power of the logarithm increases by at most two. The later estimate allows twelve.
+whenever $0<b<2$ and $F$ is bounded. The proof has three steps.
 
-[`zeta_cutoff`](Maass/Application.lean#L414) shows that the distant zeros cost $O(1)$ uniformly for $|t|\le T\log^2 T$. For a shell $V<|\gamma|\le2V$ above the cutoff, both $|\gamma-t|$ and $|\gamma+t|$ are at least $V/2$. [Four integrations by parts](Maass/Application.lean#L306) bound each translated test by $O(T^2/V^4)$. The density input at $\sigma=1/2$ implies the coarse count $O(V^2)$, so the [shell contribution](Maass/Application.lean#L371) is $O(T^2/V^2)$. Summing over successive doublings and taking the limit justifies restricting the formula to the finite list.
+### A lower bound for zeta
 
-[`zeta_powers_bound`](Maass/LevelOne.lean#L56) removes the terms $p^j$ with $j\ge2$ from the shifted explicit formula at uniform cost $O(1)$ by Mertens and a geometric series. [Two integrations by parts](Maass/Theorem12.lean#L161) bound the shifted test at signed displacement $d$ and real offset $a$ by
-
-$$
-(\|F\|_1+\|F''\|_1)\frac{T^{2b|d|}}{1+a^2}.
-$$
-
-Integrating both translates of each zero costs $2\pi$ before the factor $T^{2b|d|}$. [`weighted_zeros`](Maass/Density.lean#L151) splits $[1/2,1]$ into $N$ fixed bins. At a left endpoint $\sigma$ the exponent satisfies
+For $\Re s\ge1$, $s\ne1$, [`closed_bound`](Maass/Reciprocal.lean#L132) proves
 
 $$
-\frac{3(1-\sigma)}{2-\sigma}+2b(\sigma-1/2)+\frac bN
-\le \max(3/2,b)+\frac bN<2
+\left|\zeta(s)-\sum_{n<K}n^{-s}\right|\le \frac{2|s|}{K}+\frac{1}{|1-s|}.
 $$
 
-for sufficiently large fixed $N$. This only uses the density bound at finitely many thresholds. [`prime_continuous`](Maass/Density.lean#L527) combines these estimates with the pole and tail bounds to obtain $o(T^2)$. The prime-square integral uses the elementary bound 3 for its continuous coefficient.
+It compares the sum with an integral on each unit interval and passes to the boundary from the right. For $U=|y|$ large, put $\ell=\log U$, $\delta=\ell^{-12}$ and $K=\lceil U^2\rceil$. If $|\zeta(1+iy)|\le\ell^{-10}$, the [change in the finite sum](Maass/Reciprocal.lean#L188) is at most $\delta\log K(1+\log K)$ when shifting right by $\delta$. Thus $|\zeta(1+\delta+iy)|\le31\ell^{-10}$. The bounds at $1+\delta$ and $1+\delta+2iy$ are $5\ell^{12}$ and $13\ell$. The [3–4–1 product inequality](Maass/Reciprocal.lean#L238) now gives the [contradiction](Maass/Reciprocal.lean#L300)
+
+$$
+1\le |\zeta(1+\delta)|^3|\zeta(1+\delta+iy)|^4|\zeta(1+\delta+2iy)|
+\le 5^3\cdot31^4\cdot13\,\ell^{-3}.
+$$
+
+At bounded heights the residue at 1 supplies the removable extension of the reciprocal. The proof also bounds mathlib's assigned value at the pole separately. [The global estimate](Maass/Reciprocal.lean#L406) is
+$1/(\pi|\zeta(1+2it)|^2)\ll(1+\log(1+|t|))^{20}$.
+
+### Approximating the reciprocal by a Möbius sum
+
+Set $N=\lceil T\rceil$, $V=1+\log N$ and $R=NV^2$. Write
+
+$$
+M(t)=\sum_{n\le N}\mu(n)n^{-1-2it},\qquad
+Z(t)=\sum_{n\le N^4}n^{-1-2it},\qquad E(t)=M(t)Z(t)-1.
+$$
+
+[Möbius inversion](Maass/Mobius.lean#L116) cancels every coefficient of $E$ up to $N$. The remaining coefficients are bounded by $\tau(n)/n$ up to $N^5$. For $|k|\ge1$ and $|a_n|\le B/n$, an [elementary mean-square estimate](Maass/MeanSquare.lean#L173) gives
+
+$$
+\int_{-R}^R\left|\sum_{n\le X}a_n n^{ikt}\right|^2dt
+\le 2R\sum_{n\le X}|a_n|^2+4B^2(1+\log X)^2
+$$
+
+for integral $X\ge1$. Indeed, for $m<n$ the cross term is bounded by $2B^2/(m(n-m))$, which sums by two harmonic sums. Since $\tau(n)\ll_\varepsilon N^\varepsilon$ on the indicated range, [`residual_bound`](Maass/Mobius.lean#L244) gives $\int_{-R}^R|E|^2\ll_\varepsilon N^{2\varepsilon}V^2$.
+
+Let $w_T(t)=W(t/T)/\pi$. The [weight bounds](Maass/PrimeMean.lean#L70) give $|w_T(t)|\ll\min(1,|t|/N)$ and $|w_T'(t)|\ll1/N$. In particular the weight absorbs the $1/|2t|$ term in the approximation of $\zeta(1+2it)$, even as $t$ tends to zero. On $[-R,R]$ the [weighted error](Maass/Mobius.lean#L371) satisfies
+
+$$
+|w_T(t)|\,\bigl\lvert |\zeta(1+2it)|^{-2}-|M(t)|^2\bigr\rvert
+\ll V^{21}(|E(t)|+1/N).
+$$
+
+### Pairing with the prime sum
+
+Take $d=\max(3/2,b)$ and $\varepsilon=(2-d)/2$. Each sign of the cosine gives a polynomial with coefficients $O(1/\sqrt p)$, supported on $p\le N^{2d}$. The mean-square bound with $B\ll N^d$ gives $O(N^{2d}V^3)$ for its squared integral norm. [Pairing this with the error](Maass/Twisted.lean#L324) costs $O(N^{d+\varepsilon}V^{24})$.
+
+For the remaining integral with weight $w_T|M|^2$, split at $4N^2$.
+
+* For [smaller primes](Maass/Twisted.lean#L245) use the same estimate with $B\ll N$, together with $|M|\le V$. This costs $O(N^{3/2}V^5)$.
+* For [larger primes](Maass/Twisted.lean#L231) the frequencies after expansion are $\pm\log p+2\log n-2\log m$ with $m,n\le N$. Their [absolute values are at least $\log4$](Maass/Twisted.lean#L192). Integration by parts costs $O(V^2)$ per frequency. The two Möbius sums cost at most $V^2$ in absolute value and the sum of the prime coefficient norms is $O(N^dV)$.
+
+The tail beyond $R$ costs $O(1)$ by the exponential decay of the weight. The [resulting exponent](Maass/PrimeMean.lean#L162) is $d+\varepsilon=(d+2)/2<2$. No zeta zero count or shifted explicit formula enters the estimate.
+
+The earlier route through [zeta multiplicities](Maass/Application.lean#L47), [Ingham's bound](Maass/LevelOne.lean#L227) and [a cutoff for the shifted formula](Maass/Application.lean#L414) remains in [`theorem12`](Maass/StripEstimate.lean#L618). That route still assumes a density estimate and a full shifted formula. Neither is needed by the two proofs in Section 4.
 
 ## 4. The prime-square constant and the other Euler terms
 
@@ -152,15 +208,15 @@ $$
 \alpha_p^j+\beta_p^j=\lambda_{p^j}-\lambda_{p^{j-2}}.
 $$
 
-[`sum_higher`](Maass/TracePowers.lean#L36) averages the difference before taking absolute values. Neither index equals 1, so the diagonal vanishes. In the continuous term, the [divisor sum](Maass/TracePowers.lean#L383) at $p^j$ contains all terms at $p^{j-2}$ plus the two endpoints. Their difference is [exactly](Maass/TracePowers.lean#L386) $2\cos(jt\log p)$.
+[`sum_higher`](Maass/TracePowers.lean#L36) averages the difference before taking absolute values. Neither index equals 1, so the diagonal vanishes. In the continuous term, the [divisor sum](Maass/TracePowers.lean#L413) at $p^j$ contains all terms at $p^{j-2}$ plus the two endpoints. Their difference is [exactly](Maass/TracePowers.lean#L416) $2\cos(jt\log p)$.
 
-There are $O(\log T)$ exponents. A nonzero weight forces $p^j\le T^{2b}$ and the sum uses only $p\le T^b$. The [off-diagonal bound](Maass/TracePowers.lean#L65) for the weighted sum is $O(T^{1-2M+bM}\log T)$. For the continuous term use $p^{-j/2}\le1/p$ and Cauchy–Schwarz to bound $\sum_{p\le T^b}1/p$ by $O(T^{b/2})$. This gives [a total bound](Maass/TracePowers.lean#L123) of $O(T^{1+b/2}\log^3 T)$. [Both contributions are $o(T^2)$](Maass/TracePowers.lean#L167). This route only uses boundedness in $u$ for each fixed Hecke index. No uniform exponent for the local parameters enters the argument.
+There are $O(\log T)$ exponents. A nonzero weight forces $p^j\le T^{2b}$ and the sum uses only $p\le T^b$. The [off-diagonal bound](Maass/TracePowers.lean#L65) for the weighted sum is $O(T^{1-2M+bM}\log T)$. For the continuous term use $p^{-j/2}\le1/p$ and Cauchy–Schwarz to bound $\sum_{p\le T^b}1/p$ by $O(T^{b/2})$. This gives [a total bound](Maass/TracePowers.lean#L123) of $O(T^{1+b/2}\log^{21} T)$. [Both contributions are $o(T^2)$](Maass/TracePowers.lean#L167). This route only uses boundedness in $u$ for each fixed Hecke index. No uniform exponent for the local parameters enters the argument.
 
 ### Alternative proof using only the first two powers in Kuznetsov
 
-[`theorem12`](Maass/Application.lean#L465) takes [`TraceFormula`](Maass/Density.lean#L664) at $1,p,p^2$ and the per-form [`AllPowersFormula`](Maass/PrimePowers.lean#L135) in local parameters. It also takes [`LocalFactors`](Maass/PrimePowers.lean#L15), which requires the first two Hecke identities, $\alpha_p\beta_p=1$ and $|\alpha_p|,|\beta_p|\le p^{1/8}$. The [Kim–Sarnak bound](https://doi.org/10.1090/S0894-0347-02-00410-1) would suffice.
+[`two_power_density`](Maass/TracePowers.lean#L356) takes [`TraceFormula`](Maass/Density.lean#L664) at $1,p,p^2$ and the per-form [`AllPowersFormula`](Maass/PrimePowers.lean#L135) in local parameters. It also takes [`LocalFactors`](Maass/PrimePowers.lean#L15), which requires the first two Hecke identities, $\alpha_p\beta_p=1$ and $|\alpha_p|,|\beta_p|\le p^{1/8}$. The [Kim–Sarnak bound](https://doi.org/10.1090/S0894-0347-02-00410-1) would suffice.
 
-For $j\ge3$, the local terms before division by $\log T$ are then bounded by a constant times $p^{-17/16}(2^{-3/8})^{j-3}$. [`high_powers_bound`](Maass/PrimePowers.lean#L102) sums this majorant uniformly over the forms and [`per_form`](Maass/PrimePowers.lean#L141) derives the two-block formula. [`level_one`](Maass/LevelOne.lean#L355) and [`analytic_data`](Maass/LevelOne.lean#L323) connect this proof to [`harmonic_density`](Maass/Theorem12.lean#L292).
+For $j\ge3$, the local terms before division by $\log T$ are then bounded by a constant times $p^{-17/16}(2^{-3/8})^{j-3}$. [`high_powers_bound`](Maass/PrimePowers.lean#L102) sums this majorant uniformly over the forms and [`per_form`](Maass/PrimePowers.lean#L141) derives the two-block formula. [`density_of_either_formula`](Maass/TracePowers.lean#L310) uses [the direct estimates](Maass/PrimeMean.lean#L265) for the first two powers and carries out the final division for both proofs.
 
 ## 5. Mass, summability and the conductor
 
@@ -183,28 +239,6 @@ $$
 
 The [averaging argument](Maass/TracePowers.lean#L235) proves summability of the residual series and controls its sum by $O(T^2/\log T)$. The normalized numerator and denominator then give the desired limit.
 
-## The remaining strip estimate on paper
-
-The following derivation of `StripBounds` still needs a Lean proof. It spells out the estimates on the shorter strip used here.
-
-Write $B(z)=z^2 h(iz)/\sinh(\pi z)$ with its singularity at zero removed. The band condition gives $|h(iz)|\le\|H\|_1 e^{\pi|\Re z|/2}$ for the Fourier input $H$. For $|\Re z|\ge1$ the identity
-
-$$
-|\sinh(\pi z)|^2=\sinh^2(\pi\Re z)+\sin^2(\pi\Im z)
-$$
-
-gives a uniform exponential lower bound for the denominator. On $|\Im z|\le3/4$ this gives $|B(z)|\ll e^{-|\Re z|}$, extending the bound over the remaining compact set by continuity. Cauchy's estimates on circles of radius $1/4$ give the same decay for every fixed derivative on $|\Im z|\le1/2$. The zero of $B$ has order at least $2M+1$. Consequently $|B^{(j)}(z)|\ll |z|^{2M+1-j}$ on that smaller strip for $0\le j\le2M+1$.
-
-In the original variable the extension is $TB(t/T)\tanh(\pi t)$. For $-15/32\le\Im t\le0$, the factor $\tanh(\pi t)$ is bounded. On either end of the strip it differs from its limiting sign by $O(e^{-2\pi|\Re t|})$, directly from the exponential formula. Cauchy's estimates with radius $1/64$ on a slightly larger strip give the same exponential decay for all its fixed positive derivatives. This proves the vertical end bound at each fixed $T$ and gives the $L^1$ estimate $O(T^2)$ by scaling.
-
-Let $k=2M+2$. In the Leibniz expansion for the $k$th derivative, the term with all derivatives on $TB(t/T)$ has integral norm $O(T^{2-k})$. For every other term there are $j<k$ derivatives on that factor, giving
-
-$$
-T^{1-j}|B^{(j)}(t/T)|\ll T^{-2M}(1+|\Re t|)^{2M+1-j}.
-$$
-
-The derivative of $\tanh$ contributes exponential decay, so every term has integral norm $O(T^{-2M})$. Lower derivatives are integrable by the same estimates. The change of variables $t=\pi x$ and prefactor $2/\pi$ only change the constants.
-
 ## Checking the result
 
-Run `lake build` from the repository root. The output of `#print axioms` identifies the logical dependencies of each proof. In particular, it leaves the hypotheses in the type of `harmonic_one_level`. The analytic constructions in the table still have to be supplied to obtain an unconditional result.
+Run `lake build` from the repository root, followed by `lake env lean --run CheckDependencies.lean`. The [dependency check](CheckDependencies.lean) follows project declarations in the compiled terms and tests which route each theorem uses. The output of `#print axioms` identifies the logical dependencies of each proof. In particular, it leaves the hypotheses in the type of `harmonic_one_level`. The analytic constructions in the table still have to be supplied to obtain an unconditional result.

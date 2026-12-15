@@ -315,7 +315,6 @@ structure LevelOneInputs (s : Spectrum) (h : ℂ → ℂ) (F : ℝ → ℂ) (M :
   weight : WeightData h M
   strip : StripBounds (window h) M
   trace_identity : TraceFormula s (window h) kl (osc (transform (window h)))
-  reciprocal : ReciprocalLog
   density : ZetaDensity
   formulas : ∀ b : ℝ, 0 < b → b < radius M → tsupport F ⊆ Set.Icc (-b) b →
     ZetaFormula F zetaZeros disp ordinate b ∧ AllPowersFormula a F b
@@ -327,7 +326,7 @@ lemma analytic_data {a : LocalFactors s} (hm : 4 ≤ M) (hc : Continuous F)
   have hm' : (1:ℝ) ≤ M := by exact_mod_cast hM
   have hw := hL.weight.admissible hM
   have he := even_window hL.weight.even
-  have hz := weight_control hw.continuous (hL.weight.fast hM) hL.reciprocal
+  have hz := weight_control hw.continuous (hL.weight.fast hM)
   have hG := transform_moments hw he (hL.weight.vanishes hM)
     (transform_decay hw he hL.strip)
   have hk : KernelBound (osc (transform (window h))) M := oscillatory_bound hM hG

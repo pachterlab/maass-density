@@ -362,18 +362,18 @@ lemma reciprocal_sum {T d : ℝ} (ht : 0 < T) :
 lemma square_continuous {E : ℝ → ℕ → ℂ} {F : ℝ → ℂ} {b : ℝ}
     (hf : BoundedTest F) (hb : 0 < b) (h2 : b < 2)
     (he : ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ T : ℝ in atTop,
-      ∀ p : ℕ, p.Prime → ‖E T (p^2)‖ ≤ A * T * (log T)^2) :
+      ∀ p : ℕ, p.Prime → ‖E T (p^2)‖ ≤ A * T * (log T)^20) :
     BelowMass (fun T => ‖block F E 2 b T‖) := by
   obtain ⟨A,hA,hE⟩ := he
   obtain ⟨C,hC,hF⟩ := hf
   let R := √(∑' n : ℕ, 1/(n:ℝ)^2)
-  apply ((power_log (show 1 + b/2 < 2 by linarith) 2).scale (b/2*C*A*R)).mono
+  apply ((power_log (show 1 + b/2 < 2 by linarith) 20).scale (b/2*C*A*R)).mono
   filter_upwards [hE,eventually_gt_atTop (1:ℝ)] with T he' ht
   have ht0 : 0 < T := by linarith
   refine ⟨norm_nonneg _,?_⟩
   unfold block
   apply le_trans (norm_sum_le _ _)
-  apply le_trans (b := ∑ p ∈ primes T b, (b/2*C*A*T*log T^2) * (p:ℝ)⁻¹)
+  apply le_trans (b := ∑ p ∈ primes T b, (b/2*C*A*T*log T^20) * (p:ℝ)⁻¹)
   · apply sum_le_sum
     intro p hp
     obtain ⟨h1,_,hpr⟩ := prime_range hp
@@ -458,13 +458,13 @@ def ShiftedFormulaBound (z : Zeros) (γ : ℝ → ℕ → ℝ) (b : ℝ) (F : �
 /-- Decay and reciprocal zeta control. No uniform bound in the prime is required. -/
 def WeightControl (W : ℝ → ℝ → ℂ) : Prop :=
   ∃ A : ℝ, 0 < A ∧ ∀ᶠ T : ℝ in atTop, AEStronglyMeasurable (W T) volume ∧
-    (∀ t, ‖W T t‖ ≤ A * log T ^ 2 * bump (t/T)) ∧
+    (∀ t, ‖W T t‖ ≤ A * log T ^ 20 * bump (t/T)) ∧
     (∀ t, T * log T ^ 2 < |t| → ‖W T t‖ ≤ bump t / T^4)
 
 lemma weight_integral {W : ℝ → ℂ} {T A : ℝ} (ht : 0 < T)
-    (hs : AEStronglyMeasurable W volume) (hw : ∀ t, ‖W t‖ ≤ A * log T ^ 2 * bump (t/T)) :
-    Integrable W ∧ (∫ t : ℝ, ‖W t‖) ≤ A * π * T * log T ^ 2 := by
-  have hi := (bump_integrable.comp_div ht.ne').const_mul (A * log T ^ 2)
+    (hs : AEStronglyMeasurable W volume) (hw : ∀ t, ‖W t‖ ≤ A * log T ^ 20 * bump (t/T)) :
+    Integrable W ∧ (∫ t : ℝ, ‖W t‖) ≤ A * π * T * log T ^ 20 := by
+  have hi := (bump_integrable.comp_div ht.ne').const_mul (A * log T ^ 20)
   have h := hi.mono' hs (ae_of_all _ hw)
   refine ⟨h,(integral_mono h.norm hi hw).trans ?_⟩
   rw [integral_const_mul,Measure.integral_comp_div,bump_integral,abs_of_pos ht,smul_eq_mul]
@@ -479,7 +479,7 @@ lemma tau_integrable {W : ℝ → ℂ} (hi : Integrable W) (n : ℕ) :
 
 lemma e_bound {W : ℝ → ℝ → ℂ} (hw : WeightControl W) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ T : ℝ in atTop, ∀ n : ℕ,
-      ‖eisenstein W T n‖ ≤ A * T * log T ^ 2 := by
+      ‖eisenstein W T n‖ ≤ A * T * log T ^ 20 := by
   obtain ⟨A,hA,hW⟩ := hw
   refine ⟨3*(A*π),by positivity,?_⟩
   filter_upwards [hW,eventually_gt_atTop (0:ℝ)] with T h ht
@@ -534,9 +534,9 @@ theorem prime_continuous {W : ℝ → ℝ → ℂ} {F : ℝ → ℂ} {b : ℝ}
   obtain ⟨C,hC,hF⟩ := hf
   let L := 2*b/2*C*3
   have hL : 0 ≤ L := by unfold L; positivity
-  have hp := ((power_log (by norm_num : (1:ℝ) < 2) 4).scale (B*A*π)).add
-    (((power_log h2 2).scale (A*B*π)).add
-      (((weighted_zeros z hz hb h2 2).scale (A*B*(2*π))).add
+  have hp := ((power_log (by norm_num : (1:ℝ) < 2) 22).scale (B*A*π)).add
+    (((power_log h2 20).scale (A*B*π)).add
+      (((weighted_zeros z hz hb h2 20).scale (A*B*(2*π))).add
         ((power (by norm_num : (0:ℝ) < 2)).scale (L*π))))
   apply hp.mono
   filter_upwards [hW,hS,eventually_gt_atTop (1:ℝ)] with T hw' hs' ht
@@ -546,7 +546,7 @@ theorem prime_continuous {W : ℝ → ℝ → ℂ} {F : ℝ → ℂ} {b : ℝ}
   obtain ⟨hpi,hpe⟩ := profile_int z γ b T
   rw [e_block_eq hi]
   refine ⟨norm_nonneg _,?_⟩
-  let a := A * B * log T ^ 2
+  let a := A * B * log T ^ 20
   have ha : 0 ≤ a := by unfold a; positivity
   have h1 := hi.norm.const_mul (B * log T ^ 2)
   have h3 := bump_integrable.const_mul (a * T^b)
@@ -565,7 +565,7 @@ theorem prime_continuous {W : ℝ → ℝ → ℂ} {F : ℝ → ℂ} {b : ℝ}
   simp only [norm_mul, Pi.add_apply]
   have hbp := bump_pos t
   have hn := profile_nonneg z γ b T t ht0
-  have hw0 : ‖W T t‖ ≤ A*log T^2 :=
+  have hw0 : ‖W T t‖ ≤ A*log T^20 :=
     (hw'.2.1 t).trans (mul_le_of_le_one_right (by positivity) (bump_le _))
   by_cases ht' : |t| ≤ T*log T^2
   · apply le_trans (mul_le_mul_of_nonneg_left (hs' t ht') (norm_nonneg _))
@@ -680,7 +680,7 @@ theorem mass_limit {s : Spectrum} {w : ℝ → ℝ} {m : ℝ}
     filter_upwards [hc] with T h
     exact ⟨norm_nonneg _,by simpa using (h 1 le_rfl).2⟩
   have h2 : BelowMass (fun T => ‖eisenstein (zetaWeight w) T 1‖) := by
-    apply ((power_log (show (1:ℝ)<2 by norm_num) 2).scale A).mono
+    apply ((power_log (show (1:ℝ)<2 by norm_num) 20).scale A).mono
     filter_upwards [he] with T h
     exact ⟨norm_nonneg _,by rw [rpow_one,←mul_assoc]; exact h 1⟩
   have hl := Complex.continuous_ofReal.continuousAt.tendsto.comp (diagonal_limit hw)

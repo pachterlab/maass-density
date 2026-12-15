@@ -460,26 +460,4 @@ theorem zeta_cutoff (hc : ContDiff ℝ ∞ F) (hf : tsupport F ⊆ Set.Icc (-b) 
 
 #print axioms zeta_cutoff
 
-/-- Harmonic density in the full support range, conditional on the
-level-one spectral, contour, zeta and explicit formula inputs displayed here. -/
-theorem theorem12 {F : ℝ → ℂ} {s : Spectrum} (a : LocalFactors s) (hm : 4 ≤ M)
-    (hw : PaleyWiener h M) (hc : ContDiff ℝ ∞ F) (he : Function.Even F)
-    (hs : tsupport F ⊆ Set.Ioo (-(radius M)) (radius M))
-    (hd : Discrete s) (hstrip : StripBounds (window h) M)
-    (htr : TraceFormula s (window h) kl (osc (transform (window h))))
-    (hr : ReciprocalLog) (hz : RightDensity)
-    (hf : ∀ b : ℝ, 0 < b → b < radius M → tsupport F ⊆ Set.Icc (-b) b →
-      FullZetaFormula F b ∧ AllPowersFormula a F b) :
-    (∀ᶠ T : ℝ in atTop, trace s (window h) T 1 ≠ 0) ∧
-    Tendsto (fun n : ℕ => average s (window h) F ((2*n+1:ℕ):ℝ))
-      atTop (𝓝 (F 0 + test F 0 / 2)) :=
-  level_one (a := a) hm hc he hs
-    ⟨hd,hw.data,hstrip,htr,hr,reflect_density hz,by
-      intro b hb hb' hF
-      have h2 : b < 2 := hb'.trans (by unfold radius; exact sub_lt_self _ (by positivity))
-      obtain ⟨h₁,h₂⟩ := hf b hb hb' hF
-      exact ⟨zeta_cutoff hc hF hb h2 hz h₁,h₂⟩⟩
-
-#print axioms theorem12
-
 end Maass.Density

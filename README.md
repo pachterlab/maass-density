@@ -6,15 +6,17 @@ This project checks the proof in Levent Alpoge and Steven J. Miller, [*Low-lying
 
 ## Progress on Theorem 1.2
 
-Lean proves the **conditional harmonic density theorem** [`Maass.Density.harmonic_one_level`](Maass/TracePowers.lean#L474). Given the displayed hypotheses, the denominator is eventually nonzero and the average tends to $\widehat\phi(0)+\phi(0)/2$ for Fourier support in $(-r,r)$, where $r=2-2/(2M+1)$ and $M\ge4$. Lean checks both the limit over real $T$ and its restriction to odd integers. The zeros may lie off the critical line. The [proof guide](THEOREM12.md) lists the work still needed to apply this result to the actual Maass spectrum.
+Lean proves the [limit on the arithmetic side](Maass/TracePowers.lean#L575) **unconditionally** for the stated weights and test functions. This is a theorem about explicit sums and integrals. It proves that the mass has a positive leading coefficient and that the prime, prime-square and higher-power error terms vanish after normalization. The prime-square correction contributes $\phi(0)/2$.
 
-One arithmetic step is now unconditional. The [fourth-moment argument](Maass/Kloosterman.lean#L265) gives $|S(1,n;c)|/c\ll c^{-1/8}$ for **every** positive modulus. A [sharper small-argument estimate](Maass/Kernel.lean#L255) makes the sum over moduli converge with this saving. The argument avoids Weil's bound and retains the full support range.
+The [harmonic density theorem for zeros](Maass/TracePowers.lean#L504) **remains conditional**. The missing steps are to construct the level-one Maass spectrum with its zeros, prove the prime-power Kuznetsov identity and prove the per-form explicit formula. The [proof guide](THEOREM12.md) spells out the hypotheses. Given them, Lean proves the limit $\widehat\phi(0)+\phi(0)/2$ for real $T\to\infty$ and along odd integers, for Fourier support in $(-r,r)$ with $r=2-2/(2M+1)$ and $M\ge4$.
 
-* [TracePowers](Maass/TracePowers.lean) averages higher prime powers by using Kuznetsov at all prime powers. This proof avoids an individual $p^{1/8}$ bound for the Euler parameters.
-* [Application](Maass/Application.lean) derives the weight conditions, checks zeta multiplicities, and controls distant zeros. Its [alternative proof](Maass/Application.lean#L465) uses the $p^{1/8}$ bound and needs Kuznetsov only at $1,p,p^2$. [LevelOne](Maass/LevelOne.lean) assembles that reduction.
-* [Window](Maass/Window.lean), [Strip](Maass/Strip.lean), [Fourier](Maass/Fourier.lean) and [Kernel](Maass/Kernel.lean) handle the spectral weight, contour shift, moments and oscillatory integral.
-* [Mertens](Maass/Mertens.lean) and [PrimePowers](Maass/PrimePowers.lean) control the Euler terms and identify the prime-square correction.
-* [Weyl](Maass/Weyl.lean) recovers a cumulative mass bound and summability from the weighted trace. [Density](Maass/Density.lean) and [Theorem12](Maass/Theorem12.lean) combine the estimates and take the limit.
+Neither result assumes RH or GRH. A [direct estimate for the Eisenstein prime sum](Maass/PrimeMean.lean#L244) avoids both a density estimate for zeta zeros and a shifted zeta explicit formula.
+
+* [Kloosterman](Maass/Kloosterman.lean#L265) proves $|S(1,n;c)|/c\ll c^{-1/8}$ for every positive modulus by a fourth moment. [StripEstimate](Maass/StripEstimate.lean#L609) proves the necessary short-strip estimates by Cauchy's inequalities on two scales. [Strip](Maass/Strip.lean), [Fourier](Maass/Fourier.lean) and [Kernel](Maass/Kernel.lean) turn them into [bounds for every off-diagonal block](Maass/TracePowers.lean#L527).
+* [Reciprocal](Maass/Reciprocal.lean#L406) proves a polylogarithmic bound for the reciprocal of zeta on the line of real part one. [MeanSquare](Maass/MeanSquare.lean), [Mobius](Maass/Mobius.lean) and [Twisted](Maass/Twisted.lean) control the error from a finite Möbius approximation.
+* [TracePowers](Maass/TracePowers.lean#L373) uses all prime powers to avoid a uniform bound for the individual Satake parameters. The [two-power alternative](Maass/TracePowers.lean#L356) uses a $p^{1/8}$ bound and needs Kuznetsov only at $1,p,p^2$.
+* [Application](Maass/Application.lean) and [Window](Maass/Window.lean) derive properties of the weight. [Mertens](Maass/Mertens.lean) and [PrimePowers](Maass/PrimePowers.lean) handle the Euler terms. [Weyl](Maass/Weyl.lean) recovers a cumulative mass bound and summability from the weighted trace.
+* [Density](Maass/Density.lean) and [Theorem12](Maass/Theorem12.lean) supply the basic reductions. [LevelOne](Maass/LevelOne.lean) also records the earlier conditional argument via zeta zeros.
 
 ## Run the checks
 
@@ -23,9 +25,12 @@ Install Lean with elan, clone this repository and run the following in the proje
 ```sh
 lake exe cache get
 lake build
+lake env lean --run CheckDependencies.lean
 ```
 
-The toolchain and dependency revisions are pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). The [counterexamples](Maass.lean#L1328), [sign check](Maass/Typo.lean) and [final density proof](Maass/TracePowers.lean#L493) print their logical dependencies. The expected set is `propext`, `Classical.choice` and `Quot.sound`. The proofs use no numerical input, Riemann hypothesis, project axioms or admitted lemmas. The axiom report lists logical dependencies. It leaves all arguments of a conditional theorem, including its analytic hypotheses, in the type of the theorem.
+The [dependency check](CheckDependencies.lean) follows references in the compiled statements and proofs. It checks that both density proofs use the direct prime estimate, that neither uses the zeta-zero argument, and that the arithmetic limit is independent of the spectral inputs.
+
+The toolchain and dependency revisions are pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). The [counterexamples](Maass.lean#L1328), [sign check](Maass/Typo.lean) and [final density proof](Maass/TracePowers.lean#L523) print their logical dependencies. The expected set is `propext`, `Classical.choice` and `Quot.sound`. The proofs use no numerical input, Riemann hypothesis, project axioms or admitted lemmas. The axiom report lists logical dependencies. It leaves all arguments of a conditional theorem, including its analytic hypotheses, in the type of the theorem.
 
 ## Checks of the printed proof
 
@@ -41,7 +46,7 @@ The toolchain and dependency revisions are pinned in [lean-toolchain](lean-toolc
 | [Theorem 2.3](https://arxiv.org/pdf/1301.5702v2#page=8) | [`constant_admitted`](Maass.lean#L1098) | The stated strip bound admits the constant function 1. Its diagonal integrand is nonintegrable. |
 | [(4.4)](https://arxiv.org/pdf/1301.5702v2#page=16) | [`split_fails`](Maass.lean#L1157) | Arbitrarily large odd $T$ admit primes in the last range with $4\pi\sqrt p>T$. This breaks the application of Proposition 3.1. |
 
-[Proof notes](NOTES.md) explain the mathematics, the precise formulations and the limits of the conclusions. The replacement argument bounds the Eisenstein prime sum conditionally on zeta estimates and an explicit formula. A missing argument does not by itself imply a false statement.
+[Proof notes](NOTES.md) explain the mathematics, the precise formulations and the limits of the conclusions. The [current argument](THEOREM12.md#3-the-continuous-prime-sum) bounds the Eisenstein prime sum directly. A missing argument does not by itself imply a false statement.
 
 ## Other files
 

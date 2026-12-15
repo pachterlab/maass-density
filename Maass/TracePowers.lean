@@ -1,4 +1,4 @@
-import Maass.Application
+import Maass.PrimeMean
 
 /-!
 # Averaging all prime powers directly
@@ -126,13 +126,13 @@ lemma higher_continuous (hb : 0 < b) (hr : b < 2)
   obtain ⟨A,hA,hE⟩ := e_bound hw
   obtain ⟨C,hC,hF⟩ := hf
   let R := √(∑' n : ℕ, 1/(n:ℝ)^2)
-  apply ((power_log (show 1 + b/2 < 2 by linarith) 3).scale
+  apply ((power_log (show 1 + b/2 < 2 by linarith) 21).scale
     ((2*b/log 2)*(b/2)*C*(2*A)*R)).mono
   filter_upwards [hE,eventually_gt_atTop (1:ℝ)] with T he ht
   have ht0 := zero_lt_one.trans ht
   have hl := log_pos ht
   refine ⟨norm_nonneg _,?_⟩
-  let U := b/2*C*(2*A)*T*log T^2
+  let U := b/2*C*(2*A)*T*log T^20
   have hu : 0 ≤ U := by unfold U; positivity
   have hbd (k : ℕ) :
       ‖∑ p ∈ primes T b, wt F T p (k+3) * powerE w T p k‖ ≤ U * (T^(b/2)*R) := by
@@ -141,7 +141,7 @@ lemma higher_continuous (hb : 0 < b) (hr : b < 2)
     · apply sum_le_sum
       intro p hp
       have hp1 : 1 ≤ (p:ℝ) := by exact_mod_cast (prime_range hp).1
-      have hdiff : ‖powerE w T p k‖ ≤ 2*A*T*log T^2 := by
+      have hdiff : ‖powerE w T p k‖ ≤ 2*A*T*log T^20 := by
         refine (norm_sub_le _ _).trans ((add_le_add (he _) (he 1)).trans_eq ?_)
         ring
       have hr' : ((p:ℝ)^(k+3))^(-(1/2:ℝ)) ≤ (p:ℝ)⁻¹ := by
@@ -305,16 +305,15 @@ lemma euler_identity (a b : ℂ) (h : a*b = 1) (l : ℕ → ℂ) (h0 : l 0 = 1)
   rw [hl j,pow_succ a (j+1),pow_succ b (j+1),← (aux j).1,← (aux j).2]
   linear_combination 2*l j * h
 
-/-- A second route to the harmonic theorem using higher Hecke traces.
-The limit holds along the full real parameter. No Satake bound is used. -/
-theorem real_density {h : ℂ → ℂ} {M : ℕ} (hm : 4 ≤ M)
+/-- The final division by the mass works with either the higher Hecke
+traces or a uniform per-form estimate on the higher powers. -/
+theorem density_of_either_formula {h : ℂ → ℂ} {M : ℕ} (hm : 4 ≤ M)
     (hw : PaleyWiener h M) (hc : ContDiff ℝ ∞ F) (he : Function.Even F)
     (hs : tsupport F ⊆ Set.Ioo (-(radius M)) (radius M))
-    (hd : Discrete s) (hstrip : StripBounds (window h) M)
+    (hd : Discrete s)
     (htr : TraceFormula s (window h) kl (osc (transform (window h))))
-    (hpow : PowerTrace s (window h)) (hr : ReciprocalLog) (hz : RightDensity)
     (hf : ∀ b : ℝ, 0 < b → b < radius M → tsupport F ⊆ Set.Icc (-b) b →
-      FullZetaFormula F b ∧ HeckeFormula s F b) :
+      ExplicitFormula s F b ∨ (HeckeFormula s F b ∧ PowerTrace s (window h))) :
     (∀ᶠ T : ℝ in atTop, trace s (window h) T 1 ≠ 0) ∧
     Tendsto (average s (window h) F) atTop (𝓝 (orthogonal F)) := by
   have hM : 1 ≤ M := by omega
@@ -324,15 +323,12 @@ theorem real_density {h : ℂ → ℂ} {M : ℕ} (hm : 4 ≤ M)
     rw [sub_pos,div_lt_iff₀ (by positivity)]
     linarith
   obtain ⟨b,hb,hb',hF⟩ := support_margin hr' hs
-  obtain ⟨h₁,h₂⟩ := hf b hb hb' hF
+  have h₂ := hf b hb hb' hF
   have ht := bounded_test hc.continuous hF
-  have h2 := (support_arithmetic hm' hb hb').1
-  have hshift := shifted_formula_bound hc hF (truncated displacement_eq ht hb
-    (zeta_cutoff hc hF hb h2 hz h₁))
   have ha := hw.data.admissible hM
   have hev := even_window hw.data.even
-  have hz' := weight_control ha.continuous (hw.data.fast hM) hr
-  have hG := transform_moments ha hev (hw.data.vanishes hM) (transform_decay ha hev hstrip)
+  have hz' := weight_control ha.continuous (hw.data.fast hM)
+  have hG := transform_moments ha hev (hw.data.vanishes hM) (transform_decay ha hev hw.strip_bounds)
   have hK : KernelBound (osc (transform (window h))) M := oscillatory_bound hM hG
   have hmass := mass_limit ha.integrable hz' hm' kl_bound hK htr
   have hn := Complex.ofReal_ne_zero.mpr ha.positive.ne'
@@ -342,29 +338,63 @@ theorem real_density {h : ℂ → ℂ} {M : ℕ} (hm : 4 ≤ M)
     exact ht' (by rw [h,zero_div])
   have hy := weyl_upper hd ha hev hmass
   have hS := trace_summable hd ha.decay hy
-  have hB := block_limits hm' hb hb' ht kl_bound hK htr hz' hshift
-    (ingham_of_density (reflect_density hz))
-  have hH := higher_limit hm' hb hb' hF ht hK hz' hpow
+  have hB := direct_blocks hw hM hb hb' ht kl_bound hK htr
   have hp := square_correction (hc.of_le (by simp)) he hb hF
-  have hnum := powers_numerator hS ha.decay hy h₂ hp hmass hB hH
+  have hnum : Tendsto (fun T : ℝ => numerator s (window h) F T / (T:ℂ)^2)
+      atTop (𝓝 ((massConst (window h):ℂ) * orthogonal F)) := by
+    rcases h₂ with hu|⟨hu,hpow⟩
+    · exact numerator_limit hS ha.decay hy hu hp hmass hB
+    · exact powers_numerator hS ha.decay hy hu hp hmass hB
+        (higher_limit hm' hb hb' hF ht hK hz' hpow)
   have hlim := hnum.div hmass hn
   rw [mul_div_cancel_left₀ _ hn] at hlim
   apply hlim.congr'
   filter_upwards [eventually_gt_atTop (0:ℝ)] with T ht'
   exact div_div_div_cancel_right₀ (pow_ne_zero 2 (Complex.ofReal_ne_zero.mpr ht'.ne')) _ _
 
+/-- The two-power version for real T. The local parameters are bounded here. -/
+theorem two_power_density {h : ℂ → ℂ} {M : ℕ} (hm : 4 ≤ M)
+    (hw : PaleyWiener h M) (hc : ContDiff ℝ ∞ F) (he : Function.Even F)
+    (hs : tsupport F ⊆ Set.Ioo (-(radius M)) (radius M))
+    (hd : Discrete s)
+    (htr : TraceFormula s (window h) kl (osc (transform (window h))))
+    (a : LocalFactors s)
+    (hf : ∀ b : ℝ, 0 < b → b < radius M → tsupport F ⊆ Set.Icc (-b) b →
+      AllPowersFormula a F b) :
+    (∀ᶠ T : ℝ in atTop, trace s (window h) T 1 ≠ 0) ∧
+    Tendsto (average s (window h) F) atTop (𝓝 (orthogonal F)) := by
+  exact density_of_either_formula hm hw hc he hs hd htr fun b hb hr hF =>
+    Or.inl (per_form (bounded_test hc.continuous hF) (hf b hb hr hF))
+
+#print axioms two_power_density
+
+/-- A second route to the harmonic theorem using higher Hecke traces.
+The limit holds along the full real parameter. No Satake bound is used. -/
+theorem real_density {h : ℂ → ℂ} {M : ℕ} (hm : 4 ≤ M)
+    (hw : PaleyWiener h M) (hc : ContDiff ℝ ∞ F) (he : Function.Even F)
+    (hs : tsupport F ⊆ Set.Ioo (-(radius M)) (radius M))
+    (hd : Discrete s)
+    (htr : TraceFormula s (window h) kl (osc (transform (window h))))
+    (hpow : PowerTrace s (window h))
+    (hf : ∀ b : ℝ, 0 < b → b < radius M → tsupport F ⊆ Set.Icc (-b) b →
+      HeckeFormula s F b) :
+    (∀ᶠ T : ℝ in atTop, trace s (window h) T 1 ≠ 0) ∧
+    Tendsto (average s (window h) F) atTop (𝓝 (orthogonal F)) := by
+  exact density_of_either_formula hm hw hc he hs hd htr fun b hb hr hF =>
+    Or.inr ⟨hf b hb hr hF,hpow⟩
+
 theorem theorem12_by_trace {h : ℂ → ℂ} {M : ℕ} (hm : 4 ≤ M)
     (hw : PaleyWiener h M) (hc : ContDiff ℝ ∞ F) (he : Function.Even F)
     (hs : tsupport F ⊆ Set.Ioo (-(radius M)) (radius M))
-    (hd : Discrete s) (hstrip : StripBounds (window h) M)
+    (hd : Discrete s)
     (htr : TraceFormula s (window h) kl (osc (transform (window h))))
-    (hpow : PowerTrace s (window h)) (hr : ReciprocalLog) (hz : RightDensity)
+    (hpow : PowerTrace s (window h))
     (hf : ∀ b : ℝ, 0 < b → b < radius M → tsupport F ⊆ Set.Icc (-b) b →
-      FullZetaFormula F b ∧ HeckeFormula s F b) :
+      HeckeFormula s F b) :
     (∀ᶠ T : ℝ in atTop, trace s (window h) T 1 ≠ 0) ∧
     Tendsto (fun n : ℕ => average s (window h) F ((2*n+1:ℕ):ℝ))
       atTop (𝓝 (F 0 + test F 0 / 2)) := by
-  obtain ⟨hn,hlim⟩ := real_density hm hw hc he hs hd hstrip htr hpow hr hz hf
+  obtain ⟨hn,hlim⟩ := real_density hm hw hc he hs hd htr hpow hf
   have ho : Tendsto (fun n : ℕ => 2*n+1) atTop atTop :=
     tendsto_atTop_mono (fun n => by simp only [id]; omega) tendsto_id
   exact ⟨hn,hlim.comp (tendsto_natCast_atTop_atTop.comp ho)⟩
@@ -474,22 +504,127 @@ theorem trace_parts (h : PrimePowerKuznetsov s w) (hw : WeightControl (zetaWeigh
 theorem harmonic_one_level {h : ℂ → ℂ} {M : ℕ} (hm : 4 ≤ M)
     (hw : PaleyWiener h M) (hc : ContDiff ℝ ∞ F) (he : Function.Even F)
     (hs : tsupport F ⊆ Set.Ioo (-(radius M)) (radius M))
-    (hd : Discrete s) (hstrip : StripBounds (window h) M)
-    (htr : PrimePowerKuznetsov s (window h)) (hr : ReciprocalLog) (hz : RightDensity)
+    (hd : Discrete s)
+    (htr : PrimePowerKuznetsov s (window h))
     (hf : ∀ b : ℝ, 0 < b → b < radius M → tsupport F ⊆ Set.Icc (-b) b →
-      FullZetaFormula F b ∧ HeckeFormula s F b) :
+      HeckeFormula s F b) :
     (∀ᶠ T : ℝ in atTop, trace s (window h) T 1 ≠ 0) ∧
     Tendsto (average s (window h) F) atTop (𝓝 (F 0 + test F 0 / 2)) ∧
     Tendsto (fun n : ℕ => average s (window h) F ((2*n+1:ℕ):ℝ))
       atTop (𝓝 (F 0 + test F 0 / 2)) := by
   have hm' : 1 ≤ M := by omega
   obtain ⟨ht,hp⟩ := trace_parts htr (weight_control
-    (hw.data.admissible hm').continuous (hw.data.fast hm') hr)
-  obtain ⟨hn,hlim⟩ := real_density hm hw hc he hs hd hstrip ht hp hr hz hf
-  exact ⟨hn,hlim,(theorem12_by_trace hm hw hc he hs hd hstrip ht hp hr hz hf).2⟩
+    (hw.data.admissible hm').continuous (hw.data.fast hm'))
+  obtain ⟨hn,hlim⟩ := real_density hm hw hc he hs hd ht hp hf
+  exact ⟨hn,hlim,(theorem12_by_trace hm hw hc he hs hd ht hp hf).2⟩
 
 #print axioms divisor_step
 #print axioms trace_parts
 #print axioms harmonic_one_level
+
+/-- The whole off-diagonal argument is independent of the spectrum, its
+L-functions, the zeta function and the trace identity. -/
+theorem geometric_estimates {h : ℂ → ℂ} {F : ℝ → ℂ} {M : ℕ} {b : ℝ}
+    (hw : PaleyWiener h M) (hm : 1 ≤ M) (hc : Continuous F)
+    (hb : 0 < b) (hr : b < radius M) (hf : tsupport F ⊆ Set.Icc (-b) b) :
+    let D := osc (transform (window h))
+    KernelBound D M ∧
+    (∀ᶠ T : ℝ in atTop, ∀ n : ℕ, 1 ≤ n → Summable (klTerm kl D T n)) ∧
+    BelowMass (fun T => ‖offDiag kl D T 1‖) ∧
+    BelowMass (fun T => ‖block F (offDiag kl D) 1 (2*b) T‖) ∧
+    BelowMass (fun T => ‖block F (offDiag kl D) 2 b T‖) ∧
+    BelowMass (fun T => ‖higher F b T (diffAt (offDiag kl D T))‖) := by
+  have ha := hw.data.admissible hm
+  have he := even_window hw.data.even
+  have hg := transform_moments ha he (hw.data.vanishes hm)
+    (transform_decay ha he hw.strip_bounds)
+  have hk : KernelBound (osc (transform (window h))) M := oscillatory_bound hm hg
+  have hm' : 1 ≤ (M:ℝ) := by exact_mod_cast hm
+  obtain ⟨_,h1,h2⟩ := support_arithmetic hm' hb hr
+  obtain ⟨C,hC,hD⟩ := offDiag_bound kl_bound hk hm'
+  have ht := bounded_test hc hf
+  refine ⟨hk,hD.mono (fun _ h n hn => (h n hn).1),?_,
+    prime_blocks kl_bound hk hm' ht (by positivity) (by push_cast; exact h1),
+    prime_blocks kl_bound hk hm' ht hb (by push_cast; exact h2),
+    higher_off hm' hb hr hf ht hk⟩
+  apply ((power (show 1-2*(M:ℝ) < 2 by linarith)).scale C).mono
+  filter_upwards [hD] with T hT
+  exact ⟨norm_nonneg _,by simpa using (hT 1 le_rfl).2⟩
+
+#print axioms geometric_estimates
+
+/-! ## A limit for the arithmetic side alone
+
+These expressions are explicit sums and integrals. The mass is the
+Kuznetsov right hand side at 1. The prime terms use the right hand sides
+at p, p², and the differences at p^j and p^(j-2) for j ≥ 3.
+No spectrum or list of zeros occurs in the definitions.
+-/
+
+def rhsMass (w : ℝ → ℝ) (T : ℝ) : ℂ :=
+  (T:ℂ)^2 * diagonal w T + offDiag kl (osc (transform w)) T 1 -
+    eisenstein (zetaWeight w) T 1
+
+def rhsSum (w : ℝ → ℝ) (F : ℝ → ℂ) (b T : ℝ) : ℂ :=
+  let D := offDiag kl (osc (transform w))
+  let E := eisenstein (zetaWeight w)
+  block F D 1 (2*b) T - block F E 1 (2*b) T +
+    (block F D 2 b T - block F E 2 b T) +
+    (higher F b T (diffAt (D T)) - higher F b T (powerE w T))
+
+theorem arithmetic_side {h : ℂ → ℂ} {M : ℕ} {F : ℝ → ℂ} {b : ℝ}
+    (hw : PaleyWiener h M) (hm : 1 ≤ M) (hc : ContDiff ℝ 1 F) (he : Function.Even F)
+    (hb : 0 < b) (hr : b < radius M) (hf : tsupport F ⊆ Set.Icc (-b) b) :
+    let W := window h
+    (∀ᶠ T : ℝ in atTop, rhsMass W T ≠ 0) ∧
+    Tendsto (fun T : ℝ => rhsMass W T / (T:ℂ)^2) atTop (𝓝 (massConst W:ℂ)) ∧
+    Tendsto (fun T => rhsSum W F b T / rhsMass W T) atTop (𝓝 0) ∧
+    Tendsto (fun T => F 0 + correction F b T - 2 * (rhsSum W F b T / rhsMass W T))
+      atTop (𝓝 (F 0 + test F 0 / 2)) := by
+  let W := window h
+  have ha := hw.data.admissible hm
+  have hz := weight_control ha.continuous (hw.data.fast hm)
+  have ht := bounded_test hc.continuous hf
+  have hm' : (1:ℝ) ≤ M := by exact_mod_cast hm
+  have h2 := (support_arithmetic hm' hb hr).1
+  obtain ⟨_,_,h0,h1,hq,hH⟩ := geometric_estimates hw hm hc.continuous hb hr hf
+  obtain ⟨A,hA,hE⟩ := e_bound hz
+  have hE0 : BelowMass (fun T => ‖eisenstein (zetaWeight W) T 1‖) := by
+    apply ((power_log (show (1:ℝ)<2 by norm_num) 20).scale A).mono
+    filter_upwards [hE] with T hT
+    exact ⟨norm_nonneg _,by rw [rpow_one,←mul_assoc]; exact hT 1⟩
+  have hmass : Tendsto (fun T : ℝ => rhsMass W T / (T:ℂ)^2) atTop (𝓝 (massConst W:ℂ)) := by
+    have hl := Complex.continuous_ofReal.continuousAt.tendsto.comp (diagonal_limit ha.integrable)
+    have hl' := (hl.add (normalized_limit h0)).sub (normalized_limit hE0)
+    rw [add_zero, sub_zero] at hl'
+    apply hl'.congr'
+    filter_upwards [eventually_gt_atTop (0:ℝ)] with T hp
+    have ht0 : (T:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hp.ne'
+    rw [rhsMass,sub_div,add_div,mul_div_cancel_left₀ _ (pow_ne_zero 2 ht0)]
+    rfl
+  have hE1 := prime_eisenstein hw hm ht hb h2
+  have hE2 := square_continuous (E := eisenstein (zetaWeight W)) ht hb h2
+    ⟨A,hA,hE.mono fun T hT p _ => hT (p^2)⟩
+  have hEH := higher_continuous hb h2 ht hz
+  have hn := Complex.ofReal_ne_zero.mpr ha.positive.ne'
+  have hsum : Tendsto (fun T => rhsSum W F b T / rhsMass W T) atTop (𝓝 0) := by
+    have hlim := ((((normalized_limit h1).sub (normalized_limit hE1)).add
+      ((normalized_limit hq).sub (normalized_limit hE2))).add
+        ((normalized_limit hH).sub (normalized_limit hEH))).div hmass hn
+    simp only [sub_zero,add_zero,zero_div] at hlim
+    apply hlim.congr'
+    filter_upwards [eventually_gt_atTop (0:ℝ)] with T hp
+    rw [← div_div_div_cancel_right₀ (pow_ne_zero 2 (Complex.ofReal_ne_zero.mpr hp.ne'))
+      (rhsSum W F b T) (rhsMass W T)]
+    simp only [rhsSum,sub_div,add_div,W,Pi.div_apply]
+  refine ⟨?_,hmass,hsum,?_⟩
+  · filter_upwards [hmass.eventually (eventually_ne_nhds hn)] with T hT
+    intro heq
+    exact hT (by rw [heq,zero_div])
+  · have hp := square_correction hc he hb hf
+    simpa only [mul_zero,sub_zero] using
+      ((tendsto_const_nhds (x := F 0) |>.add hp).sub (hsum.const_mul 2))
+
+#print axioms arithmetic_side
 
 end Maass.Density

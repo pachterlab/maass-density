@@ -1,4 +1,5 @@
 import Maass.Fourier
+import Maass.Reciprocal
 
 /-! # From entire weight data to the spectral window and the zeta weight -/
 
@@ -156,26 +157,45 @@ lemma WeightData.admissible (a : WeightData h m) (hm : 1 ≤ m) : Admissible (wi
     exact le_trans (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right
       (abs_nonneg _) (one_le_exp_iff.mpr (abs_nonneg v))) (by positivity)) (hh v)
 
-/-- The classical reciprocal bound on the one-line, squared. -/
-def ReciprocalLog : Prop :=
+/-- A polylogarithmic majorant for the reciprocal squared on the one-line. -/
+theorem reciprocal_polylog :
   ∃ B : ℝ, 0 < B ∧ ∀ t : ℝ,
-    (π * ‖riemannZeta (1 + 2 * t * Complex.I)‖^2)⁻¹ ≤ B * (1 + log (1+|t|))^2
+    (π * ‖riemannZeta (1 + 2 * t * Complex.I)‖^2)⁻¹ ≤ B * (1 + log (1+|t|))^20 :=
+  Maass.OneLine.reciprocal_bound
+
+#print axioms reciprocal_polylog
+
+def scaleConst : ℝ := 22^20 * 2
+
+lemma scale_pos : 0 < scaleConst := by unfold scaleConst; positivity
 
 lemma log_scale {T : ℝ} (hT : 1 ≤ T) (hl : 1 ≤ log T) (t : ℝ) :
-    (1 + log (1+|t|))^2 ≤ 6 * (log T)^2 * (1+(t/T)^2) := by
+    (1 + log (1+|t|))^20 ≤ scaleConst * (log T)^20 * (1+(t/T)^2) := by
   have hp : 0 < T := by linarith
   have he : 1 + |t| ≤ T*(1+|t/T|) := by
     rw [abs_div,abs_of_pos hp,mul_add,mul_one,mul_div_cancel₀ _ hp.ne']
     linarith
   have hh := log_le_log (by positivity) he
   rw [log_mul hp.ne' (by positivity)] at hh
-  have h1 : 1 + log (1+|t|) ≤ (2+|t/T|)*log T := by
-    nlinarith [log_le_sub_one_of_pos (show 0 < 1+|t/T| by positivity),abs_nonneg (t/T)]
-  have h2 : (2+|t/T|)^2 ≤ 6*(1+(t/T)^2) := by
-    nlinarith [sq_abs (t/T),sq_nonneg (2*|t/T|-1)]
-  refine (pow_le_pow_left₀ (by linarith [log_nonneg (show 1 ≤ 1+|t| by simp)]) h1 2).trans ?_
-  rw [mul_pow]
-  exact (mul_le_mul_of_nonneg_right h2 (sq_nonneg _)).trans (le_of_eq (by ring))
+  let v := 1+|t/T|
+  have hv : 1 ≤ v := by unfold v; simp
+  have hv' : 0 < v := by linarith
+  have hu : 1 ≤ v^(1/20:ℝ) := one_le_rpow hv (by norm_num)
+  have hj : log v ≤ 20 * v^(1/20:ℝ) := by
+    convert log_le_rpow_div hv'.le (show (0:ℝ) < 1/20 by norm_num) using 1
+    ring
+  have h1 : 1 + log (1+|t|) ≤ (22 * v^(1/20:ℝ))*log T := by
+    change log _ ≤ log T + log v at hh
+    nlinarith [mul_nonneg (sub_nonneg.mpr hu) (sub_nonneg.mpr hl)]
+  have h2 : v ≤ 2*(1+(t/T)^2) := by
+    unfold v
+    nlinarith [sq_abs (t/T),sq_nonneg (|t/T|-1)]
+  refine (pow_le_pow_left₀ (by linarith [log_nonneg (show 1 ≤ 1+|t| by simp)]) h1 20).trans ?_
+  rw [mul_pow,mul_pow,← rpow_mul_natCast hv'.le,
+    show (1/20:ℝ)*(↑(20:ℕ):ℝ) = 1 by norm_num,rpow_one]
+  unfold scaleConst
+  exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h2 (by positivity :
+    (0:ℝ) ≤ 22^20)) (by positivity : 0 ≤ log T^20)).trans_eq (by ring)
 
 lemma zeta_weight_measurable {w : ℝ → ℝ} (hw : Continuous w) (T : ℝ) :
     AEStronglyMeasurable (zetaWeight w T) volume := by
@@ -185,12 +205,13 @@ lemma zeta_weight_measurable {w : ℝ → ℝ} (hw : Continuous w) (T : ℝ) :
   apply Measurable.aestronglyMeasurable
   fun_prop
 
-lemma zeta_control {w : ℝ → ℝ} (hw : FastWindow w) (hz : ReciprocalLog) :
+lemma zeta_control {w : ℝ → ℝ} (hw : FastWindow w) :
     ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 1 ≤ T → 1 ≤ log T → ∀ t : ℝ,
-      ‖zetaWeight w T t‖ * exp |t/T| ≤ C * log T ^ 2 * bump (t/T) := by
+      ‖zetaWeight w T t‖ * exp |t/T| ≤ C * log T ^ 20 * bump (t/T) := by
   obtain ⟨A,ha,hA⟩ := hw
-  obtain ⟨B,hb,hB⟩ := hz
-  refine ⟨6*A*B,by positivity,fun T hT hl t => ?_⟩
+  obtain ⟨B,hb,hB⟩ := reciprocal_polylog
+  have hsc := scale_pos
+  refine ⟨scaleConst*A*B,by positivity,fun T hT hl t => ?_⟩
   have hs (v : ℝ) : |w v| * exp |v| * (1+v^2) ≤ A*bump v := by
     unfold bump
     rw [← div_eq_mul_inv,le_div_iff₀ (by positivity),mul_assoc _ (1+v^2),← sq]
@@ -201,32 +222,32 @@ lemma zeta_control {w : ℝ → ℝ} (hw : FastWindow w) (hz : ReciprocalLog) :
     abs_of_nonneg (by positivity : 0 ≤ (π * ‖riemannZeta (1+2*t*Complex.I)‖^2)⁻¹)]
   refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ((hB t).trans
     (mul_le_mul_of_nonneg_left (log_scale hT hl t) hb.le)) (abs_nonneg _)) (exp_pos _).le).trans ?_
-  apply le_trans _ (le_of_eq (show A*bump (t/T)*(6*B*log T^2) =
-    6*A*B*log T^2*bump (t/T) by ring))
+  apply le_trans _ (le_of_eq (show A*bump (t/T)*(scaleConst*B*log T^20) =
+    scaleConst*A*B*log T^20*bump (t/T) by ring))
   exact le_trans (le_of_eq (by ring))
     (mul_le_mul_of_nonneg_right (hs (t/T)) (by positivity))
 
 
-theorem weight_control {w : ℝ → ℝ} (hc : Continuous w) (hw : FastWindow w)
-    (hz : ReciprocalLog) : WeightControl (zetaWeight w) := by
-  obtain ⟨C,hC,h⟩ := zeta_control hw hz
+theorem weight_control {w : ℝ → ℝ} (hc : Continuous w) (hw : FastWindow w) :
+    WeightControl (zetaWeight w) := by
+  obtain ⟨C,hC,h⟩ := zeta_control hw
   refine ⟨C,hC,?_⟩
   filter_upwards [eventually_ge_atTop C, eventually_gt_atTop (1:ℝ),
-    tendsto_log_atTop.eventually (eventually_ge_atTop 9)] with T hct ht hl
+    tendsto_log_atTop.eventually (eventually_ge_atTop 27)] with T hct ht hl
   have ht' : 0 < T := by linarith
   have hl' : 1 ≤ log T := by linarith
   have h' := h T ht.le hl'
   refine ⟨zeta_weight_measurable hc T,fun t => ?_,fun t hu => ?_⟩
   · exact le_trans (le_mul_of_one_le_right (norm_nonneg _) (one_le_exp_iff.mpr (abs_nonneg _)))
       (h' t)
-  have h1 : C * log T ^ 2 * T^6 ≤ exp |t/T| := by
+  have h1 : C * log T ^ 20 * T^6 ≤ exp |t/T| := by
     calc
-      _ ≤ T * T^2 * T^6 := by
+      _ ≤ T * T^20 * T^6 := by
         have : log T ≤ T := by linarith [log_le_sub_one_of_pos ht']
         have : 0 < log T := by linarith
         gcongr
-      _ = exp (9*log T) := by
-        rw [show 9 * log T = (↑(9:ℕ):ℝ) * log T by norm_num,exp_nat_mul,exp_log ht']
+      _ = exp (27*log T) := by
+        rw [show 27 * log T = (↑(27:ℕ):ℝ) * log T by norm_num,exp_nat_mul,exp_log ht']
         ring
       _ ≤ _ := by
         rw [abs_div,abs_of_pos ht']
