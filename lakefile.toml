@@ -17,4 +17,4 @@ rev = "1da99ee279352ee17ff60a1fc78da51fed58b772"
 
 [[lean_lib]]
 name = "Maass"
-roots = ["Maass", "Maass.Typo", "Maass.TracePowers", "Maass.Cuspidal", "Maass.ExplicitFormula", "Maass.MellinCompletion", "Maass.Plancherel", "Maass.FubiniK", "Maass.OrbitalWindow", "Maass.ScalarParseval", "Maass.Incomplete", "Maass.OddCusp", "Maass.PacketTrace", "Maass.IncompleteWave", "Maass.RamanujanSeries", "Maass.Horizontal", "Maass.EisensteinLine", "Maass.MixedIdentity", "Maass.ConstantTransform"]
+roots = ["Maass", "Maass.Typo", "Maass.TracePowers", "Maass.Cuspidal", "Maass.ExplicitFormula", "Maass.MellinCompletion", "Maass.Plancherel", "Maass.FubiniK", "Maass.OrbitalWindow", "Maass.ScalarParseval", "Maass.Incomplete", "Maass.OddCusp", "Maass.PacketTrace", "Maass.IncompleteWave", "Maass.RamanujanSeries", "Maass.Horizontal", "Maass.EisensteinLine", "Maass.MixedIdentity", "Maass.ConstantTransform", "Maass.FirstMode", "Maass.HeckeParity"]

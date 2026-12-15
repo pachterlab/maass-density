@@ -57,7 +57,8 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.ConstantTransform}] {}
+  let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.FirstMode},
+    {module := `Maass.HeckeParity}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -371,3 +372,36 @@ def main : IO Unit := do
     (primePair :: pairing :: `Maass.Kuz.packet_density :: packetKuz :: basis :: formula ::
       boundary ++ direct ++ shift)
     (`Maass.Density.LocalFactors :: noGlobal ++ oldRoute)
+
+  let row := `Maass.Kuz.heckeRow_mode
+  let modesH := `Maass.Kuz.hecke_modes
+  let firstH := `Maass.Kuz.hecke_first
+  let besselH := `Maass.Kuz.HeckeEigen.bessel
+  check env row [`Maass.Kuz.heckeRow_fourier, `Maass.Kuz.fourierCoeff_stretch,
+    `Maass.Kuz.phase_nontrivial, `Maass.Kuz.periodic_stretch] seriesInputs
+  check env modesH [row, `Maass.Kuz.Wave.periodic, `Maass.Kuz.fourierCoeff_sum] seriesInputs
+  check env `Maass.Kuz.hecke_zero [modesH] seriesInputs
+  check env besselH [firstH, modesH, row, `Maass.Kuz.HeckeEigen.mode] seriesInputs
+  let noExpansion := [`Maass.Kuz.CuspModes, `Maass.Kuz.Wave.CuspExpansion,
+    `Maass.Kuz.packet_kuznetsov] ++ noGlobal ++ oldRoute
+  let firstKuz := `Maass.Kuz.first_kuznetsov
+  check env firstKuz [primePair, pairing, besselH, `Maass.Kuz.FirstModes.probe_eq,
+    `Maass.Kuz.window_transforms, `Maass.Kuz.kuznetsov] (basis :: formula :: noExpansion)
+  check env `Maass.Kuz.first_density
+    (firstKuz :: besselH :: primePair :: pairing :: basis :: formula :: direct) noExpansion
+  let law := `Maass.Kuz.JointHecke.law
+  check env law [firstH, modesH, `Maass.Kuz.mode_normalization, `Maass.Kuz.mode_height] seriesInputs
+  let recurrence := `Maass.Kuz.HeckeLaw.recurrence
+  check env recurrence [`Maass.Kuz.prime_pairs, `Maass.Kuz.HeckeLaw.prime] seriesInputs
+  let mean := [`Maass.Kuz.JointHecke.square_series, `Maass.Kuz.weighted_bessel,
+    `Maass.Kuz.bessel_sum, `Maass.Kuz.mode_orthogonal, `Maass.Kuz.JointHecke.scale,
+    `Maass.Kuz.JointHecke.lower, `Maass.Kuz.weight_pos]
+  let absolute := `Maass.Kuz.JointHecke.absolute
+  check env absolute (firstH :: mean) seriesInputs
+  let inverseEuler := `Maass.Kuz.HeckeLaw.euler_inverse
+  check env inverseEuler [recurrence, `Maass.Kuz.HeckeLaw.coprime, `Maass.Kuz.HeckeLaw.local_product,
+    `Maass.Kuz.tail_product] seriesInputs
+  let firstNZ := `Maass.Kuz.JointHecke.first_nonzero
+  check env firstNZ [firstH, `Maass.Kuz.Wave.parity.unique, `Maass.Kuz.levelCusp_iff_zero] seriesInputs
+  check env `Maass.Kuz.CuspEigen.profile
+    (firstNZ :: absolute :: law :: inverseEuler :: `Maass.Kuz.JointHecke.nonzero :: mean) seriesInputs

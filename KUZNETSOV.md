@@ -1,8 +1,26 @@
 # Kuznetsov on the modular surface
 
-[cuspidal_kuznetsov](Maass/ConstantTransform.lean#L141) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper's windows on the level-one cusp space. **The result is conditional.** The hypotheses are unit norms, discreteness and the cusp Fourier expansions. Lean proves the geometric expansion, all three window identities and both [incomplete Eisenstein pairings](#incomplete-eisenstein-pairings) independently of these hypotheses.
+[first_kuznetsov](Maass/FirstMode.lean#L56) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper's windows on the level-one cusp space. **The result is conditional.** The hypotheses are unit norms, discreteness and [continuous automorphic representatives](Maass/FirstMode.lean#L17) for the cusp basis with the first Fourier mode and the Hecke eigenrelations. Lean proves the geometric expansion, all three window identities and both [incomplete Eisenstein pairings](#incomplete-eisenstein-pairings) independently of these hypotheses.
 
-[cuspidal_density](Maass/ConstantTransform.lean#L153) uses this trace formula in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for completed $L$-functions remain separate. [ScalarParseval.window_kuznetsov](Maass/ScalarParseval.lean#L126) is a second route based on a global isometry.
+[first_density](Maass/FirstMode.lean#L71) uses this trace formula in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for completed $L$-functions remain separate. [ScalarParseval.window_kuznetsov](Maass/ScalarParseval.lean#L126) is a second route based on a global isometry.
+
+## Recovering the positive Fourier coefficients
+
+For $n>0$, [HeckeModes](Maass/HeckeModes.lean) defines the triangular sum
+
+$$
+ (T_n W)(x+iy)=\frac1{\sqrt n}\sum_{ad=n}\sum_{b=0}^{d-1}
+ W\left(\frac{ax+b+iay}{d}\right).
+$$
+
+Write $c_m(W,y)=\int_0^1 e(mx)\overline{W(x+iy)}\,dx$. [HeckeRows](Maass/HeckeRows.lean) uses adjacent intervals for the sum on $b$ and translation by $1/a$ to eliminate the terms with $a\nmid m$. For every $m\ge 0$ the result is
+
+$$
+ c_m(T_n W,y)=\frac1{\sqrt n}\sum_{\substack{ad=n\\ a\mid m}}
+ d\,c_{dm/a}(W,ay/d).
+$$
+
+It follows that the zero mode stays zero. At $m=1$ only $(a,d)=(1,n)$ contributes. Thus $T_nW=\overline{g(n)}W$ implies $\sqrt n\, c_n(W,y)=g(n)c_1(W,ny)$. This recovers the positive modes needed to unfold the Poincaré series in [firstResolution](Maass/FirstMode.lean#L44). The eigenrelations are pointwise hypotheses here. We still need the bounded operators on the quotient, their symmetry and commutation, and the first Bessel mode on their common eigenbasis.
 
 ## The geometric calculation
 
