@@ -1,8 +1,8 @@
 # Kuznetsov on the modular surface
 
-[gram_kuznetsov](Maass/MixedIdentity.lean#L139) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper's windows on the level-one cusp space. **The result is conditional.** The hypotheses are unit norms, discreteness, the cusp Fourier expansions and the [constant-term identity for incomplete Eisenstein series](#incomplete-eisenstein-pairings). Lean proves the geometric expansion and all three window identities independently of these hypotheses.
+[cuspidal_kuznetsov](Maass/ConstantTransform.lean#L141) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper's windows on the level-one cusp space. **The result is conditional.** The hypotheses are unit norms, discreteness and the cusp Fourier expansions. Lean proves the geometric expansion, all three window identities and both [incomplete Eisenstein pairings](#incomplete-eisenstein-pairings) independently of these hypotheses.
 
-[gram_density](Maass/MixedIdentity.lean#L153) uses this trace formula in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for completed $L$-functions remain separate. [ScalarParseval.window_kuznetsov](Maass/ScalarParseval.lean#L126) is a second route based on a global isometry.
+[cuspidal_density](Maass/ConstantTransform.lean#L153) uses this trace formula in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for completed $L$-functions remain separate. [ScalarParseval.window_kuznetsov](Maass/ScalarParseval.lean#L126) is a second route based on a global isometry.
 
 ## The geometric calculation
 
@@ -99,7 +99,7 @@ away from $t=0$, where $\Lambda$ denotes completed zeta. [Scattering](Maass/Scat
 
 ### Two pairings and their status
 
-1. **Open.** [IncompleteGram](Maass/PacketTrace.lean#L23) asks for all compact height tests $F,G$ that
+1. **Proved.** [incomplete_gram](Maass/ConstantTransform.lean#L126) establishes for all compact height tests $F,G$ that
    $$\langle E_F,E_G\rangle=\langle h_F,(1+S)h_G\rangle+\overline{r_F}r_G.$$
 2. **Proved.** [prime_pairings](Maass/MixedIdentity.lean#L125) establishes for $G$ smooth in log height, $F$ a compact height test and $n=p^j$ including $j=0$, that
    $$\langle E_G,P_nF\rangle=\sqrt2\int_{\mathbb R}\overline{h_G(t)}\,A(t)D_n(t)H_n(F,t)\,dt$$
@@ -152,7 +152,7 @@ $$
  + \overline{\int_{\mathbb R} M_G(s) D_n^*(2s)y^{1-s}H(s,ny)\,dt}.
 $$
 
-This holds for every $\sigma>1/2$ when $n>0$ and every $\sigma>1$ when $n=0$. Lean checks the algebra of the normalized factors on the line $\sigma=1/2$ separately. The case $n=0$ still requires a contour shift across the pole and an extension from smooth to continuous height data.
+This holds for every $\sigma>1/2$ when $n>0$ and every $\sigma>1$ when $n=0$. Lean checks the algebra of the normalized factors on the line $\sigma=1/2$ separately.
 
 ### Reaching the critical line for positive frequencies
 
@@ -163,6 +163,20 @@ $$
 The derivative estimate uses $1/(1+u^2)$ as a majorant even as $\sigma$ approaches $1/2$.
 
 [CriticalModes](Maass/CriticalModes.lean) proves continuity of the Bessel function in its order at imaginary arguments by dominating the Schläfli integral with a Gaussian. The spectral integrand converges at every $t\ne0$, so dominated convergence gives the positive-frequency formula on the critical line. [MixedIdentity](Maass/MixedIdentity.lean) uses the same bound against the height test and applies Fubini. This proves the mixed pairing, including absolute integrability, without assuming the constant-term identity or any cuspidal input.
+
+### Frequency zero and the constant function
+
+[ScatteringPole](Maass/ScatteringPole.lean) writes $\Lambda(2s-1)/\Lambda(2s)$ in terms of the entire function $w(w-1)\Lambda(w)$. This removes the apparent singularity at $s=1/2$. The only pole in the closed strip $1/2\le\Re s\le3/2$ is at $s=1$, with residue $3/\pi$.
+
+The contour integrand includes $e^{\varepsilon(s-1)^2}$ for $\varepsilon>0$. This equals one at the pole. [ScatteringGrowth](Maass/ScatteringGrowth.lean) and [ZeroEdges](Maass/ZeroEdges.lean) show that the horizontal integrals tend to zero at each fixed $\varepsilon$. Dominated convergence then removes the damping on both vertical lines. With $s=1/2+it$ the result is
+
+$$
+ \int_0^1 E_G(x+iy)\,dx
+ = G(y)+\int_{\mathbb R}M_G(s)y^{1-s}
+   \frac{\Lambda(1-2it)}{\Lambda(1+2it)}\,dt+\sqrt{3/\pi}\,r_G .
+$$
+
+[ConstantTransform](Maass/ConstantTransform.lean) identifies the middle term in log-height coordinates with the inverse Fourier transform of $S h_G$. The last term is exactly the normalized constant contribution. [LogPairing](Maass/LogPairing.lean) extends the identity to compact continuous tests by identifying the locally integrable functions that give the two pairings against smooth tests. The extension uses no boundedness assumption on $G\mapsto r_G$ in the log-height $L^2$ norm.
 
 ## Building the global isometry
 

@@ -57,7 +57,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.MixedIdentity}] {}
+  let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.ConstantTransform}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -342,4 +342,32 @@ def main : IO Unit := do
     (formula :: basis :: noGlobal ++ oldRoute)
   check env `Maass.Kuz.gram_density
     (primePair :: `Maass.Kuz.packet_density :: packetKuz :: basis :: formula :: boundary ++ direct)
+    (`Maass.Density.LocalFactors :: noGlobal ++ oldRoute)
+
+  let residue := `Maass.Kuz.zero_residue
+  check env residue [`Maass.Kuz.xi2_two, `Maass.Kuz.scatter_residue,
+    `Maass.Kuz.heightTransform_one] seriesInputs
+  let rectangle := `Maass.Kuz.zero_rectangle
+  check env rectangle [`Maass.Kuz.zeroIntegrand_near, `Maass.Kuz.zeroNumerator_diff,
+    `Maass.Contour.Zeta23.Analytic.residueTheorem_finset] seriesInputs
+  let growth := `Maass.Kuz.scatter_bound
+  check env growth [`Maass.Kuz.completed_strip, `Maass.Kuz.reciprocal_gamma_strip,
+    `Maass.Kuz.reciprocal_strip] seriesInputs
+  check env `Maass.Kuz.edge_limit [growth, `Maass.Kuz.damp_suppression,
+    `Maass.Kuz.heightTransform_decay] seriesInputs
+  let shift := [`Maass.Kuz.critical_zero, `Maass.Kuz.incomplete_mellin,
+    `Maass.Kuz.scatter_boundary, `Maass.Kuz.edge_limit, `Maass.Kuz.damped_limit,
+    `Maass.Kuz.zero_vertical, rectangle, residue, growth]
+  check env `Maass.Kuz.critical_zero shift.tail seriesInputs
+  let pairing := `Maass.Kuz.incomplete_gram
+  check env pairing
+    (`Maass.Kuz.inverse_ae :: `Maass.Kuz.extend_surface :: `Maass.Kuz.smooth_profiles ::
+      `Maass.Kuz.incomplete_inner :: `Maass.Kuz.scattering_symm :: shift)
+    (`Maass.Kuz.PrimePairings :: noGlobal ++ noSpectral)
+  check env `Maass.Kuz.cuspidal_kuznetsov
+    (primePair :: pairing :: packetKuz :: gram :: split :: boundary ++ recovery ++ shift)
+    (formula :: basis :: noGlobal ++ oldRoute)
+  check env `Maass.Kuz.cuspidal_density
+    (primePair :: pairing :: `Maass.Kuz.packet_density :: packetKuz :: basis :: formula ::
+      boundary ++ direct ++ shift)
     (`Maass.Density.LocalFactors :: noGlobal ++ oldRoute)
