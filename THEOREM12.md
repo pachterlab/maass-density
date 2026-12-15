@@ -1,6 +1,6 @@
 # The harmonic one-level density
 
-The target is [Alpoge–Miller, Theorem 1.2](https://arxiv.org/pdf/1301.5702v2#page=6), with the harmonic normalization on [page 4 of the review](review/Alpoge.pdf#page=4). The main Lean result is [`KernelModel.from_mellin`](Maass/MellinCompletion.lean#L191), with an intermediate version [`KernelModel.from_completion`](Maass/ExplicitFormula.lean#L108). It is a **conditional theorem**. Its arguments display the outstanding inputs. Constructing them for the level-one Maass spectrum remains open in this project.
+The target is [Alpoge–Miller, Theorem 1.2](https://arxiv.org/pdf/1301.5702v2#page=6), with the harmonic normalization on [page 4 of the review](review/Alpoge.pdf#page=4). The main Lean result is [`KernelModel.from_plancherel`](Maass/Plancherel.lean#L316). It applies [`KernelModel.from_mellin`](Maass/MellinCompletion.lean#L191) after deriving the [prime-power trace formula](KUZNETSOV.md). It is a **conditional theorem**. Its arguments display the outstanding inputs. Constructing them for the level-one Maass spectrum remains open in this project.
 
 ## Statement and conventions
 
@@ -32,12 +32,13 @@ $$
 F(0)+C_T-2\frac{P_T}{D_T}\to F(0)+\frac{\phi(0)}2.
 $$
 
-The quantities here are given by explicit sums and integrals. This arithmetic result only requires $M\ge1$ and an even $C^1$ function $F$ with support in $[-b,b]$ for $0<b<r$, along with the stated conditions on $h$. Identifying their role in the zero statistic requires spectral theory. [`trace_parts`](Maass/TracePowers.lean#L486) splits the assumed prime-power Kuznetsov identity into the terms needed in [`real_density`](Maass/TracePowers.lean#L373). The remaining inputs for this proof are listed below. A [second proof](Maass/TracePowers.lean#L356) uses Kuznetsov only at $1,p,p^2$ with additional local hypotheses described in Section 4.
+The quantities here are given by explicit sums and integrals. This arithmetic result only requires $M\ge1$ and an even $C^1$ function $F$ with support in $[-b,b]$ for $0<b<r$, along with the stated conditions on $h$. Identifying their role in the zero statistic requires spectral theory. [`trace_parts`](Maass/TracePowers.lean#L486) splits the prime-power Kuznetsov identity into the terms needed in [`real_density`](Maass/TracePowers.lean#L373). The remaining inputs for this proof are listed below. A [second proof](Maass/TracePowers.lean#L356) uses Kuznetsov only at $1,p,p^2$ with additional local hypotheses described in Section 4.
 
 | Input | Work that remains |
 |---|---|
 | [`Spectrum`](Maass/Density.lean#L588), [`Discrete`](Maass/Weyl.lean#L13) | Realize the [operator model](Maass/Cuspidal.lean#L278) on level-one cusp forms of both parities. Identify the first Fourier coefficient and the complex numbers `s.rho u j` with the nontrivial zeros of the corresponding completed $L$-function, with multiplicity. `Spectrum` alone stores arrays of numbers. |
-| [`PrimePowerKuznetsov`](Maass/TracePowers.lean#L481) | Establish Kuznetsov at $n=p^j$ for every prime and every $j\ge0$, with the correct constants, the transformation of the paired Bessel integral and the integral interchange. See [Liu–Qi, (A.4)–(A.14)](https://arxiv.org/pdf/1908.06348v2#page=19) and [Streipel, Section 2.1 and Lemma 12](https://arxiv.org/pdf/2202.01911#page=5). |
+| [`Plancherel`](Maass/Plancherel.lean#L242) | Construct the spectral decomposition of the surface and verify the normalized positive Fourier coefficients of both the cuspidal and the Eisenstein waves. The [quotient integral, modular invariance and Kloosterman expansion](KUZNETSOV.md#the-geometric-calculation) are proved. |
+| [`Transforms`](Maass/Archimedean.lean#L270) | Realize the window by a pair of profiles with the [three local identities](KUZNETSOV.md#what-remains). The cutoff construction, integral interchanges for the approximation and the strong spectral limit are proved. |
 | [`HeckeData`](Maass/ExplicitFormula.lean#L18) | Supply the [normalized Fourier data](#constructing-the-completion-by-mellin-transform), zero counts, good heights and Euler expansion, or directly verify the [analytic inputs](#the-explicit-formula) on the completions. Lean derives `HeckeFormula` from these data. |
 
 ### The spectral construction
@@ -325,4 +326,4 @@ The [averaging argument](Maass/TracePowers.lean#L235) proves summability of the 
 
 ## Checking the result
 
-Run `lake build` from the repository root, followed by `lake env lean --run CheckDependencies.lean`. The [dependency check](CheckDependencies.lean) follows project declarations in the compiled terms and tests which route each theorem uses. The output of `#print axioms` identifies the logical dependencies of each proof. The checker also verifies the three expected logical axioms for each target. The hypotheses remain in the types of `KernelModel.from_completion` and `KernelModel.from_mellin`. The analytic constructions in the table still have to be supplied to obtain an unconditional result.
+Run `lake build` from the repository root, followed by `lake env lean --run CheckDependencies.lean`. The [dependency check](CheckDependencies.lean) follows project declarations in the compiled terms and tests which route each theorem uses. The output of `#print axioms` identifies the logical dependencies of each proof. The checker also verifies the three expected logical axioms for each target. The hypotheses remain in the type of `KernelModel.from_plancherel`. The intermediate results `KernelModel.from_completion` and `KernelModel.from_mellin` take Kuznetsov directly. The analytic constructions in the table still have to be supplied to obtain an unconditional result.

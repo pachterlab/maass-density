@@ -45,7 +45,7 @@ private def check (env : Environment) (root : Name) (required excluded : List Na
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{module := `Maass.MellinCompletion}] {}
+  let env ← importModules #[{module := `Maass.Plancherel}] {}
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
     `Maass.Dirichlet.mean_square, `Maass.OneLine.reciprocal_bound,
     `Maass.Density.PaleyWiener.strip_bounds]
@@ -96,4 +96,37 @@ def main : IO Unit := do
   check env `Maass.Density.Cuspidal.KernelModel.from_mellin
     (`Maass.Density.Cuspidal.KernelModel.from_completion ::
      `Maass.Density.Explicit.MellinData.hecke :: formula :: zeros :: basis :: mellin)
+    (`Maass.Density.LocalFactors :: oldRoute)
+  let cells := [`Maass.Kuz.cell, `Maass.Kuz.mat_unique, `Maass.Kuz.perm,
+    `Maass.Kuz.automorphic, `Maass.Kuz.chart_invariant, `Maass.Kuz.boundary_null,
+    `Maass.Kuz.tile_disjoint, `Maass.Kuz.tiles_ae, `Maass.Kuz.fundamental,
+    `Maass.Kuz.Tiling.integral, `Maass.Kuz.unfold_quotient, `Maass.Kuz.quotient_pair]
+  let orbit := [`Maass.Kuz.rep_frac, `Maass.Kuz.phase_eq, `Maass.Kuz.translate,
+    `Maass.Kuz.period, `Maass.Kuz.shell_fourier, `Maass.Kuz.first_coeff,
+    `Maass.Kuz.geometric, `Maass.Kuz.geomTerm_eq]
+  let approx := [`Maass.Kuz.profile_limit, `Maass.Kuz.trunc_pair,
+    `Maass.Kuz.trunc_diag, `Maass.Kuz.product_bound, `Maass.Kuz.trunc_hat,
+    `Maass.Kuz.weighted_int, `Maass.MellinK.besselK_mellin]
+  let limits := [`Maass.Kuz.PairLimit.geo, `Maass.Kuz.LocalTest.cauchy,
+    `Maass.Kuz.Resolution.bound, `Maass.Kuz.Resolution.strong,
+    `Maass.Kuz.coord_limit, `Maass.Kuz.spectral, `Maass.Kuz.limit_identity,
+    `Maass.Kuz.modeIntegral_eq, `Maass.Kuz.divisorWave_eq, `Maass.Kloosterman.bound]
+  let assembly := [`Maass.Kuz.vector_pair, `Maass.Kuz.unfold_wave, `Maass.Kuz.probe_eq,
+    `Maass.Kuz.mean_zero, `Maass.Kuz.lift_mem, `Maass.Kuz.Plancherel.resolution,
+    `Maass.Kuz.Transforms.localFormula, `Maass.Kuz.kuznetsov]
+  let spectralInputs := [`Maass.Kuz.Resolution, `Maass.Kuz.Plancherel, `Maass.Kuz.Transforms]
+  check env `Maass.Kuz.vector_pair cells (spectralInputs ++ spectral)
+  check env `Maass.Kuz.geometric orbit (spectralInputs ++ spectral)
+  check env `Maass.Kuz.Transforms.localFormula approx
+    (`Maass.Kuz.Resolution :: `Maass.Kuz.Plancherel :: spectral)
+  check env `Maass.Kuz.preKuznetsov (`Maass.Kuz.spectral :: orbit)
+    [`Maass.Density.PrimePowerKuznetsov, `Maass.Kuz.Transforms]
+  check env `Maass.Kuz.profile_kuznetsov (orbit ++ limits ++ approx)
+    [`Maass.Density.PrimePowerKuznetsov, `Maass.Kuz.Transforms]
+  let kuz := `Maass.Kuz.Plancherel.kuznetsov
+  check env kuz (cells ++ orbit ++ limits ++ approx ++ assembly ++ spectralInputs)
+    (formula :: basis :: `Maass.Density.HeckeFormula :: oldRoute)
+  check env `Maass.Density.Cuspidal.KernelModel.from_plancherel
+    (kuz :: basis :: formula :: `Maass.Density.Cuspidal.KernelModel.from_mellin ::
+      assembly ++ cells ++ orbit ++ limits ++ approx ++ mellin ++ direct)
     (`Maass.Density.LocalFactors :: oldRoute)
