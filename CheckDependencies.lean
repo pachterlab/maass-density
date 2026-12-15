@@ -58,7 +58,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.FirstMode},
-    {module := `Maass.JointSmoothing}] {}
+    {module := `Maass.ModeRescaling}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -519,3 +519,28 @@ def main : IO Unit := do
     `Maass.Kuz.Tri.cuspHecke_symmetric, `Maass.Kuz.Joint.Smoothing.ext] seriesInputs
   check env `Maass.Kuz.Joint.Smoothing.modes [smoothFull, `Maass.Kuz.Joint.Smoothing.eigen_wave,
     `Maass.Kuz.Joint.with_operators, family] (spectral ++ separated)
+  let gap := `Maass.Kuz.Gap.spectral_gap
+  let compareK := `Maass.Kuz.Gap.Decaying.bound
+  let uniqueness := `Maass.Kuz.Gap.Decaying.proportional
+  let besselODE := `Maass.Kuz.Schlafli.K_ode
+  let firstODE := `Maass.Kuz.Gap.ModeEquation.first_mode
+  check env `Maass.Kuz.Gap.not_fast [`Maass.Kuz.Gap.contraction, `Maass.Kuz.Gap.weight_sum,
+    `Maass.Kuz.Gap.bounded, `Maass.Kuz.Wave.reduce, `Maass.Kuz.levelCusp_iff_zero] seriesInputs
+  check env compareK [`Maass.Kuz.Gap.barrier_second, `Maass.Kuz.Gap.maximum,
+    `Maass.Kuz.Gap.nonpositive_second] seriesInputs
+  check env gap [compareK, `Maass.Kuz.Gap.not_fast, `Maass.Kuz.Gap.ModeEquation.fast]
+    (smoothFull :: besselODE :: seriesInputs)
+  check env uniqueness [`Maass.Kuz.Gap.Decaying.zero_of_tail_root,
+    `Maass.Kuz.Gap.Decaying.zero_of_zero_data] (gap :: seriesInputs)
+  check env besselODE [`Maass.Kuz.Schlafli.integral_first, `Maass.Kuz.Schlafli.integral_second,
+    `Maass.Kuz.Schlafli.dx_primitive, `Maass.Kuz.Schlafli.K_limit, `Maass.Kuz.wave_integral]
+    (gap :: seriesInputs)
+  check env firstODE [gap, uniqueness, besselODE, `Maass.Kuz.Escape.detects] seriesInputs
+  check env `Maass.Kuz.Joint.Smoothing.of_equations [firstODE, smoothFull, family,
+    `Maass.Kuz.Joint.Smoothing.modes] (spectral ++ separated)
+  let rescale := `Maass.Kuz.Joint.Smoothing.equations
+  check env rescale [`Maass.Kuz.Gap.mode_hecke, `Maass.Kuz.Gap.mode_negative,
+    `Maass.Kuz.Gap.Decaying.translate, cuspAction, `Maass.Kuz.hecke_first,
+    `Maass.Kuz.Tri.reflected_ae] seriesInputs
+  check env `Maass.Kuz.Joint.Smoothing.of_first [rescale, firstODE, gap,
+    `Maass.Kuz.Joint.Smoothing.of_equations, smoothFull, family] (spectral ++ separated)

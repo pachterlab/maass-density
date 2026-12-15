@@ -40,7 +40,28 @@ $$
 
 [Strong induction](Maass/HeckeCommutation.lean) now proves commutation on cusp vectors with continuous representatives. Reversing each finite row proves commutation with reflection there as well.
 
-[Joint.Smoothing.full](Maass/JointSmoothing.lean) adjoins these operators and reflection to a commuting symmetric family of smoothing operators. This step assumes that the smoothing operators commute with each Hecke operator and reflection, and that a sequence of compact members has continuous automorphic representatives in its ranges and trivial common kernel. To compare two operator products on any vector, first apply the compact members. The equalities on continuous waves and the common kernel condition then imply equality on the whole cusp space. Each nonzero joint eigenvector has nonzero eigenvalue for some compact member and therefore has a continuous representative. Constructing such a smoothing family and proving the first Bessel mode on its eigenvectors remain open.
+[Joint.Smoothing.full](Maass/JointSmoothing.lean) adjoins these operators and reflection to a commuting symmetric family of smoothing operators. This step assumes that the smoothing operators commute with each Hecke operator and reflection, and that a sequence of compact members has continuous automorphic representatives in its ranges and trivial common kernel. To compare two operator products on any vector, first apply the compact members. The equalities on continuous waves and the common kernel condition then imply equality on the whole cusp space. Each nonzero joint eigenvector has nonzero eigenvalue for some compact member and therefore has a continuous representative. The next reduction replaces the Bessel mode hypothesis by a differential equation at frequency one.
+
+## The spectral parameter and the first mode
+
+Write $y=e^u$ and $F_k(u)=e^{-u/2}\int_0^1 W(e^u,x)e(-kx)\,dx$. The [remaining input](Maass/ModeRescaling.lean) on this route is a smoothing family as above and, for each simultaneous eigenspace of the smoothing operators, a common real $q$ such that
+
+$$
+F_1''(u)=\big((2\pi e^u)^2+q\big)F_1(u),\qquad
+\lim_{u\to\infty}F_1(u)=0.
+$$
+
+There is no sign assumption on $q$. For $n>0$, the first mode of $T_n W$ at $u+\log n$ equals $F_n(u)$. The first equation therefore holds for $F_n$ with $2\pi n$ in place of $2\pi$. Reflection gives $F_{-n}$ with the same coefficient, since both operations preserve the joint eigenspace.
+
+**Excluding exceptional parameters.** Suppose $q\ge0$. The [maximum principle](Maass/BesselComparison.lean) compares each mode with a multiple of $\exp(-2\pi |k|e^u)$. For a complex solution it suffices to take its real inner product with its value at the upper endpoint. This gives
+
+$$
+|\widehat W_k(y)| \le \sqrt2\,e^{-\pi |k| y} |\widehat W_k(y/2)|,\qquad k\ne0,
+$$
+
+where $\widehat W_k(y)=\sqrt y\,F_k(\log y)$. At $y\ge1/2$, the sum of the bounds over both signs is at most $2(10/7)\sum_{k\ge1}4^{-k}=20/21$ times the horizontal supremum at $y/2$. Cuspidality removes the zero coefficient. [Fourier inversion and modular reduction](Maass/CuspContraction.lean) first give boundedness by starting on $1/4\le y\le1/2$. Every orbit meets $y\ge1/2$, so the global supremum is at most $20/21$ times itself. The wave must vanish. Thus a nonzero vector satisfying the equations has $q<0$ and $\lambda=1/4-q>1/4$.
+
+**Identifying the solution.** Put $t=\sqrt{-q}$. [Two differentiations under the integral](Maass/BesselDerivatives.lean) and [integration by parts](Maass/BesselEquation.lean) show that $K_{it}(2\pi e^u)$ solves the same equation and decays. Its Mellin transform rules out identical vanishing. [Uniqueness](Maass/BesselUniqueness.lean) follows by matching values sufficiently far to the right, where the potential is positive. The maximum principle gives equality on that half-line, and uniqueness for a linear system gives equality everywhere. This proves the required first-mode formula up to the scalar coefficient.
 
 ## The geometric calculation
 
