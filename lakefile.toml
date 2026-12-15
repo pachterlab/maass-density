@@ -1,0 +1,15 @@
+name = "maassDensity"
+version = "0.1.0"
+defaultTargets = ["Maass"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.30.0-rc2"
+
+[[lean_lib]]
+name = "Maass"
+roots = ["Maass", "Maass.Typo"]

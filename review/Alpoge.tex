@@ -1,0 +1,293 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,left=.88in,right=.88in,top=.91in,bottom=.9in,headheight=15pt,headsep=17pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{newpxtext,newpxmath}
+\usepackage{booktabs,tabularx,array,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{17283A}
+\definecolor{link}{HTML}{145FA0}
+\definecolor{teal}{HTML}{006D67}
+\definecolor{brick}{HTML}{A13E28}
+\definecolor{pale}{HTML}{EAF4F2}
+\usepackage[colorlinks=true,urlcolor=link,linkcolor=link,bookmarksopen=true,pdftitle={The low-lying zeros of Maass forms: a review of Alpoge and Miller},pdfauthor={Mathematical review}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\bfseries\color{teal}MATHEMATICAL REVIEW\quad\textcolor{ink}{/}\quad ALPOGE AND MILLER}
+\fancyhead[R]{\sffamily\footnotesize\color{ink}arXiv 1301.5702v2}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}14 December 2026\quad / \quad Equation numbers in parentheses refer to arXiv v2.}
+\fancyfoot[R]{\sffamily\footnotesize\bfseries\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.6pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\newcommand{\pagehead}[3]{\pdfbookmark[1]{#3}{#1}\hypertarget{a#1}{}{\sffamily\bfseries\small\color{teal}#2\par}\vspace{1pt}{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont #3\par}\vspace{3pt}}
+\newcommand{\subh}[1]{\par\smallskip{\sffamily\bfseries\large\color{teal}#1\par}\nobreak}
+\newcommand{\aside}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par\smallskip}
+\newcommand{\amref}[2]{\href{https://arxiv.org/pdf/1301.5702v2\#page=#1}{#2}}
+\newcommand{\liuqi}[2]{\href{https://arxiv.org/pdf/1908.06348v2\#page=#1}{#2}}
+\newcommand{\dl}[2]{\href{https://dlmf.nist.gov/#1}{#2}}
+\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}
+\newcommand{\ph}{\widehat\phi}\newcommand{\dd}{\mathop{}\!d}
+\newcommand{\ii}{\mathrm i}\newcommand{\e}{\mathrm e}
+\newcommand{\DT}{D_T}\newcommand{\MT}{\mathcal M_T}
+\newcommand{\ot}{\omega_u}\newcommand{\av}{\mathbb E_T}
+\newcommand{\at}[1]{\hyperlink{a#1}{p.\,#1}}
+\newcommand{\bigO}{\mathrm{O}}
+\newcommand{\smallo}{\mathrm{o}}
+\DeclareMathOperator{\arsinh}{arsinh}
+\allowdisplaybreaks[1]\raggedbottom
+\begin{document}
+\pagehead{1}{ASSESSMENT}{Does the proof establish the density theorem?}
+\textbf{Levent Alpoge and Steven J. Miller.} \href{https://arxiv.org/abs/1301.5702}{\emph{Low-lying zeroes of Maass form $L$-functions}}, version 2, 20 January 2014. Published in \href{https://doi.org/10.1093/imrn/rnu012}{\emph{International Mathematics Research Notices} (2015), 2678--2701}.
+
+\aside{\textbf{Verdict.} The proof in arXiv v2 fails as written. Three estimates in Lemma 3.6 are false, two other Bessel formulas fail checks, and the paper omits a needed estimate for the continuous spectrum. I find the intended theorem recoverable with the standard harmonic weights. Pages 4--7 give a replacement argument for independent scrutiny.}
+
+\subh{What is at stake}
+The authors study the zeros nearest the central point of level-one Maass $L$-functions. For even Schwartz tests $\phi$, they predict the weighted limit $\ph(0)+\phi(0)/2$. The point of \amref{6}{Theorem 1.2} is to prove it when $\operatorname{supp}\ph\subset(-\eta,\eta)$ with
+\[
+  \eta<2-\frac{2}{2M+1},\qquad \operatorname{ord}_0 h\ge 2M\ge8.
+\]
+For $M=4$ this gives $\eta<16/9$. Support beyond 1 separates the full orthogonal prediction from the two special orthogonal predictions. The result concerns this statistic and range of test functions. It does not establish the full distribution of zeros.
+
+\subh{Findings and consequences}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{1.23in} X p{1.70in}@{}}
+\toprule
+\textbf{Location} & \textbf{What the check shows} & \textbf{Consequence}\\\midrule
+\amref{16}{(4.2)--(4.3)} & A factor $p^{-1/2}$ in the continuous term has no justification in the cited argument. \liuqi{19}{Liu and Qi, Remark A.2}, previously raised this. & Serious gap beyond support 1. See \at{6}.\\[3pt]
+\amref{12}{Lemma 3.6} & For an admissible weight, parts (2)--(4) all have size $T^{-8}$ at fixed $Y$. The claimed bounds are $T^{-9},T^{-10},T^{-11}$. & Explicit counterexamples, \at{2}. The final bound can be weaker.\\[3pt]
+\amref{9}{Proposition 3.3} & A residue has the wrong power of $T$ and sign pattern. The exponential error needs a range restriction. & The small-argument use survives a repair. See \at{3}.\\[3pt]
+\amref{14}{Lemma 3.7} & The complex correction in the large-argument expansion disagrees with the Bessel equation. & Invalid input to the proof of Proposition 3.2. See \at{3}.\\[3pt]
+\amref{3}{(1.8)--(1.9)}, \amref{8}{(2.3)} & The Fourier coefficient convention, norm and trace formula are inconsistent. & The choice changes the actual average. See \at{4}.\\
+\bottomrule
+\end{tabularx}}
+\smallskip
+
+\textbf{Scope.} I checked the linked preprint, its TeX source and \href{https://alpo.ge/papers/imrn\%20paper.pdf}{Alpoge's posted copy}. The two v2 PDF text extractions agree. \href{https://arxiv.org/pdf/1301.5702v1}{Version 1} gives different support statements. I have not verified every line against the journal typesetting. I have not established priority for the other findings. The alternative proof has not undergone external peer review or formal verification.
+
+\clearpage
+\begingroup\setlength{\parskip}{3.5pt}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+\pagehead{2}{DIRECT COUNTEREXAMPLE \quad / \quad EQUATION (3.19)}{Three sums with the wrong decay rate}
+\amref{12}{Lemma 3.6} bounds four oscillatory sums uniformly for $0<Y\le T/(2\pi)$. Take $Y=1/8$ and let $T$ tend to infinity through odd integers. The phase then lies between $-\pi/4$ and $\pi/4$. We can compute the leading term without stationary phase.
+
+\subh{An admissible test weight}
+Take $b(u)=C\exp[-1/(1-1024u^2)]$ for $|u|<1/32$ and zero elsewhere, with $\int b=1$. Put $f=\widehat b$ using the paper's convention, and $h(x)=x^8f(x)^4$. Its nonnegative even square root $x^4 f(x)^2$ is Paley--Wiener, and $\widehat h$ has support in $[-1/8,1/8]$. Here $h$ vanishes to order exactly eight. For $x>0$, the function denoted by two tildes on $g$ in (3.19) is
+\[
+ q(x)=x^2\operatorname{sgn}(x)h(x)=x^{10}+O(x^{12}),\qquad
+ q^{(j)}(x)=\frac{10!}{(10-j)!}x^{10-j}+O(x^{12-j}).
+\]
+The differentiated expansion follows from analyticity on the positive side. Every sampled argument is positive since $|\alpha|<T/2$.
+
+\subh{Take the Riemann sums}
+Write $s=\sin(\pi u)$, $c=\cos(\pi u)$, $E=\exp(2\pi iYs)$, and integrate over $-1/2<u<1/2$. Substituting $x=(\pi Y/T)c$ at $u=\alpha/T$ gives
+\begin{align*}
+ T^8 A_g^{(2)}(Y)&\longrightarrow 90Y(\pi Y)^8\int E\,s c^8\,\dd u,\\
+ T^8 A_g^{(3)}(Y)&\longrightarrow 720Y(\pi Y)^7\int E\,c^8\,\dd u,\\
+ T^8 A_g^{(4)}(Y)&\longrightarrow 5040Y^2(\pi Y)^6\int E\,s^2 c^6\,\dd u.
+\end{align*}
+For example, part (4) has a prefactor $Y^2/T^3$, $T$ summands and a fourth derivative of size $T^{-6}$ away from the endpoints. The Taylor errors above contribute $O(T^{-2})$ after multiplication by $T^8$. The first integral has positive imaginary part, since $s\sin(\pi s/4)>0$ for $s\ne0$. The other two have positive real parts since $\cos(\pi s/4)>0$.
+
+\aside{\textbf{Contradiction.} Each limit is nonzero. For the same fixed $Y$, all three bounds on the right of (3.19) would force these limits to be zero. No choice of fixed implied constants can resolve this.}
+
+\subh{Independent numerical check of the scaling}
+{\centering\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$T$ & $T^8|A_g^{(2)}|$ & $T^8|A_g^{(3)}|$ & $T^8|A_g^{(4)}|$\\\midrule
+11 & 0.00013316474 & 0.034362063 & 0.010259585\\
+41 & 0.00013316686 & 0.034362885 & 0.010259833\\
+161 & 0.00013316702 & 0.034362944 & 0.010259851\\
+Limit & 0.00013316703 & 0.034362948 & 0.010259852\\\bottomrule
+\end{tabular}
+\par}
+\small The proof on \amref{13}{p.\,13} assigns a $Y/T^2$ gain even to differentiation of a bare sine or cosine, which costs $1/T$. The integral also runs over an interval of length $T$. The counterexample invalidates the lemma. Its size at fixed $Y$ still fits the much weaker $O(Y/T^2)$ needed in (3.18).
+
+\clearpage
+\endgroup
+\pagehead{3}{CHECKS OF THE BESSEL FORMULAS}{Two failures in the analytic inputs}
+Write $W(u)=u h(iu)/\sinh(\pi u)$, so $h_T(r)=W(r/T)$. Let
+\[
+ D_T(X)=\int_{\R}J_{2ir}(X)\frac{r W(r/T)}{\cosh(\pi r)}\,\dd r,\qquad X>0.
+\]
+\subh{Proposition 3.3. The second family of residues}
+At $r=-ikT$ with $k\ge1$, the numerator $r^2 h(ir/T)/T$ becomes $-k^2T h(k)$. The derivative of $\sinh(\pi r/T)$ is $(\pi/T)(-1)^k$, and $\cosh(\pi r)=(-1)^{kT}$. For odd $T$ the signs cancel. Including the clockwise factor $-2\pi i$ gives
+\[
+ D_T(X)=-i\!\sum_{j\ge0}(-1)^j(2j+1)J_{2j+1}(X)h_T\big(i(j+1/2)\big)
+       +2iT^2\!\sum_{k\ge1} k^2 h(k)J_{2kT}(X).
+\]
+In \amref{9}{(3.3)} the second sum has $c_2 T(-1)^k$ in place of $2iT^2$. One can justify the shift for fixed $X,T$ on $\Im r=-N-1/4$. For $r=t-i(N+1/4)$ the series for $J$ gives an upper bound
+$C_X(X/2)^{2N+1/2}\sqrt{\cosh(2\pi t)}/\Gamma(2N+3/2)$
+by the gamma recurrence from $1/2+2it$. The cosh denominator cancels the exponential growth. The remaining weight has exponential decay in $|t|$ times a polynomial in $N,|t|$, and Stirling's formula handles the vertical sides first.
+
+For $X\le T$ the second sum is exponentially small by (3.5), even with the corrected factor. For $X=2T$, the $k=1$ term has size $\asymp T^{5/3}$ by the \dl{10.19\#E8}{turning-point asymptotic} for $J_n(n)$, since $h(1)>0$ for the weight on \at{2}. Higher $k$ give exponentially small terms. Thus the exponential error in (3.3) cannot hold unrestrictedly.
+
+\subh{Lemma 3.7. A test at $x=r^6$}
+Set $w(x)=\sqrt{x}J_{2ir}(x)$, $Q=4r^2+1/4$, and $A_\pm=\exp(\pm\pi r\mp i\pi/4)/\sqrt{2\pi}$. The Bessel equation gives $w''+w=-Qw/x^2$. For each $r$, the \dl{10.17\#E3}{fixed-order asymptotic} at infinity supplies the boundary data, hence
+\[
+ w(x)=A_+e^{ix}+A_-e^{-ix}-Q\int_x^\infty \frac{\sin(t-x)}{t^2}w(t)\,\dd t .
+\]
+The integral operator has sup norm at most $Q/x$ on $[x,\infty)$. At $x=r^6$ one iteration leaves an error $O(|A_+|Q^2/x^2)$. Inserting $e^{it}$ gives $i e^{ix}/(2x)+O(x^{-2})$ by integration by parts. The reflected term has relative size $O(e^{-2\pi r})$. Thus $w/(A_+e^{ix})=1-iQ/(2x)+o(x^{-1})$ along this path.
+
+The phase $\Phi=2r\xi(x/(2r))$ equals $\sqrt{x^2+4r^2}-2r\arsinh(2r/x)=x-2r^2/x+O(r^4/x^3)$. Put $B=A_+e^{i\Phi}(x^2+4r^2)^{-1/4}$. It follows that
+\[
+ \boxed{\displaystyle x\big(J_{2ir}(x)/B-1\big)\longrightarrow -i/8.}
+\]
+The leading term forces $c_{14}=e^{-i\pi/4}/\sqrt{2\pi}$. Then \amref{14}{(3.28)} predicts $+1/8$, with both its error terms vanishing after this normalization. For $r=10$, the computed value is $-7.03\cdot10^{-8}-0.12499999989i$.
+
+\clearpage
+\pagehead{4}{REPLACEMENT ARGUMENT \quad / \quad 1 OF 4}{Specify the average before taking the limit}
+\textbf{Interpretation.} Use a nonzero $h$ as in \amref{4}{Section 1.2}, with real even Paley--Wiener square root and $\widehat h\in C_c^\infty((-1/4,1/4))$, the support condition invoked in (1.16). Write $2m=\operatorname{ord}_0h$, so $m\ge M\ge4$. The function $W(z)=zh(iz)/\sinh(\pi z)$ is even, holomorphic for $|\Im z|<1$, nonnegative on the real axis and vanishes to order $2m$ at zero. On each closed substrip $W$ and all its fixed derivatives decay exponentially as $|\Re z|\to\infty$ by (1.16) and Cauchy's estimates.
+
+\subh{The harmonic normalization}
+For each level-one cusp eigenform use the expansion at $z=x+iy$ with terms $\sqrt y\,a_n K_{it_u}(2\pi|n|y)e^{2\pi i n x}$. Set
+\[
+ \lambda_n(u)=a_n/a_1 \quad(n>0),\qquad
+ \omega_u=\frac{|a_1|^2}{\cosh(\pi t_u)\|u\|_2^2},\qquad
+ \MT(n)=\sum_u\omega_u W(t_u/T)\lambda_n(u).
+\]
+These definitions are unchanged by rescaling the form. Choosing $a_1=\sqrt{\cosh(\pi t_u)}$ gives the weight $1/\|u\|_2^2$ in the paper. With orthonormal forms one must retain the first-coefficient factor.
+
+In contrast, \amref{3}{(1.8)--(1.9)} print $e(ny)$ and $\cosh(t)$, and the paper also calls the basis orthonormal. Changing $e(ny)$ to $e(nx)$ is immediate. Dropping $\pi$ in the normalization has a much larger effect. Setting $a_1=\sqrt{\cosh t_u}$ would multiply the harmonic weight by $\cosh(\pi t_u)/\cosh(t_u)$. For the example on \at{2}, $f(iv)\ge1$ for real $v$ by evenness and positivity of $b$. Thus $W(v)\gg v^9 e^{-\pi v}$ for $v\ge1$. For fixed odd $T\ge3$ the altered factor times $W(t/T)$ grows exponentially at infinity. The mass calculation on \at{7} implies $\sum_u\omega_u=\infty$, so this literal reading even gives an infinite denominator.
+
+\subh{The trace formula actually used}
+Take $n=1,p,p^2$ and write $\tau_{it}(n)=\sum_{ab=n}(a/b)^{it}$. In the above conventions \liuqi{19}{Liu--Qi (A.4)--(A.10)} give
+\begin{align*}
+ \MT(n)&=\frac{\mathbf1_{n=1}}{\pi^2}\int_\R t W(t/T)\tanh(\pi t)\,\dd t
+              -\mathcal E_T(n)+\mathcal K_T(n),\\
+ \mathcal E_T(n)&=\frac1\pi\int_\R\frac{W(t/T)\tau_{it}(n)}{|\zeta(1+2it)|^2}\,\dd t,\qquad
+ \mathcal K_T(n)=\frac{2i}{\pi}\sum_{c\ge1}\frac{S(1,n;c)}c D_T(4\pi\sqrt n/c).
+\end{align*}
+Use the ordinary strip version of Kuznetsov, with decay in the \emph{real} direction, as in \href{https://arxiv.org/pdf/2202.01911\#page=5}{Streipel, Section 2.1 and Lemma 12}, adding the two parities. The stated condition in \amref{8}{Theorem 2.3} only controls the imaginary coordinate and would allow $H=1$.
+
+Alternatively, to meet \liuqi{3}{Liu--Qi's stronger decay condition}, multiply the weight by $e^{-\delta t^2}$, $0<\delta\le1$, and let $\delta\downarrow0$ at fixed $T$. The bounds on \at{5} remain uniform in $\delta$ at fixed $T$ by Gaussian derivative bounds on the shifted lines. Use monotone convergence for $n=1$, then $|\lambda_n(u)|\ll_n 1$ for fixed $n$ and dominated convergence for the remaining terms.
+
+\clearpage
+\pagehead{5}{REPLACEMENT ARGUMENT \quad / \quad 2 OF 4}{A direct bound for the Bessel integral}
+The key is to exploit the vanishing of the weight before estimating the oscillatory integral. This bypasses Propositions 3.3 and 3.5 and Lemmas 3.6 and 3.7. I obtain
+\[
+ \boxed{\displaystyle
+ |D_T(X)|\ll_h
+ \begin{cases}
+  X T^{1-2m},&0<X\le1,\\
+  \min(T,\ X^m T^{1-2m}),& X\ge1 .
+ \end{cases}}
+ \tag{B}
+\]
+\subh{Transform the kernel}
+Set $F(t)=t W(t/T)\tanh(\pi t)$ and $G(v)=\int_\R F(t)e^{2itv}\,\dd t$. Pair $t$ with $-t$ in $D_T$. The identity in \liuqi{20}{Liu--Qi (A.14)} gives
+\[
+ J_{2it}(X)-J_{-2it}(X)
+   =\frac{2\sinh(\pi t)}{\pi i}\int_\R e^{2itv}\cos(X\cosh v)\,\dd v,
+ \qquad
+ D_T(X)=\frac1{\pi i}\int_\R G(v)\cos(X\cosh v)\,\dd v .
+\]
+For rigor truncate the inner integral symmetrically. The phases $2tv\pm X\cosh v$ have second derivatives of magnitude at least $X$, so the truncated integrals are $O(X^{-1/2})$ uniformly in $t$ by the second derivative test. Their tails converge for each fixed $t$ by integration by parts. This permits the limit against $F\in L^1$. The final integral converges absolutely.
+
+\subh{Bound the transform and record its zero moments}
+Put $k=2m+2$ and $B(z)=zW(z)$. Then $F(t)=T B(t/T)\tanh(\pi t)$. Directly,
+\[
+ \|F\|_1\ll T^2,\qquad
+ \int_\R |F^{(k)}(t+iy)|\,\dd t\ll T^{-2m}\qquad (y=0,\ \pm3/4).
+\]
+Indeed, when all derivatives hit $TB$, scaling gives $T^{2-k}$. With $j\le k-1$ derivatives on that factor its size is $\ll T^{-2m}(1+|t|)^{2m+1-j}$ by its zero of order $2m+1$ and decay. A differentiated hyperbolic tangent supplies exponential decay. Integration by parts now yields
+\[
+ |G(v)|\ll T^2(1+T|v|)^{-k},\qquad
+ \int_\R |v|^{2m}|G(v)|\,\dd v\ll T^{1-2m}.
+\]
+For $|v|\ge1$, shift by $3i\operatorname{sgn}(v)/4$. The intervening pole of $\tanh(\pi t)$ at $\pm i/2$ contributes $O(T^{-2m}e^{-|v|})$. Integrating by parts $k$ times on the new line gives $O(T^{-2m}|v|^{-k}e^{-3|v|/2})$. Finally $\int v^{2j}G(v)\,\dd v=0$ for $0\le j<m$ by Fourier inversion, since $F$ vanishes to order $2m+2$ at zero.
+
+\subh{Subtract the Taylor polynomial}
+Subtract from $\cos(X\cosh v)$ its Taylor polynomial in $v$ through degree $2m-2$. For $X\ge1$ the remainder is $\ll_m X^m |v|^{2m}$. On $|v|\le1$ expand $e^{iX(\cosh v-1)}$ to power $m-1$ and truncate each power of $\cosh v-1$ in $v$. On $|v|>1$ use the polynomial coefficients and bounded cosine. The moment bound proves (B), together with $\|G\|_1\ll T$.
+
+For $0<X\le1$ the local remainder is $O_m(X^2 |v|^{2m})$ by the cosine series. On $|v|>1$ the nonconstant polynomial coefficients are $O_m(X^2)$, and the difference from the constant term is $\ll\min(1,X^2e^{2|v|})$. Its integral against $e^{-|v|}$ is $O(X)$, proving the first line of (B).
+
+\clearpage
+\pagehead{6}{REPLACEMENT ARGUMENT \quad / \quad 3 OF 4}{Average the continuous spectrum over primes}
+\subh{The gap already identified by Liu and Qi}
+At a prime the continuous coefficient in Kuznetsov is $p^{it}+p^{-it}$. Bounding the reciprocal zeta factor and integrating in absolute value gives $\mathcal E_T(p)\ll T\log^2 T$, with no negative power of $p$. The argument cited for \amref{16}{(4.2)} supplies no reason for $O(T\log T/\sqrt p)$. The resulting straightforward bound after the prime sum grows like $T^{1+\eta}$ up to logarithms. This fails for the very support range the paper seeks.
+
+\liuqi{19}{Sheng-Chi Liu and Zhi Qi, Remark A.2}, flag this problem explicitly. Their Theorem A.1 treats a different spectral window under the Riemann hypothesis. The following argument only bounds the aggregate needed here. It neither proves nor disproves the claimed individual bound.
+
+\subh{Use the explicit formula for the Riemann zeta function}
+Write $L=\log T^2$, choose $0<b<2$ with $\operatorname{supp}\ph\subset[-b,b]$, and put $P=e^{bL}=T^{2b}$. Set
+\[
+ S(t)=\frac1L\sum_{n\le P}\frac{\Lambda(n)}{\sqrt n}\ph\left(\frac{\log n}{L}\right)(n^{it}+n^{-it}),
+ \qquad f_t(u)=\phi\left(\frac{L(u-t)}{2\pi}\right)+\phi\left(\frac{L(u+t)}{2\pi}\right).
+\]
+Here $\Lambda$ is the von Mangoldt function. Removing prime powers $p^j$ with $j\ge2$ costs $O(1)$ uniformly by $\sum_{p\le P}\log p/p\ll\log P$. For $U=T\log^2 T$ the contribution from $|t|>U$ is negligible by exponential decay, even with $|S(t)|\ll T^b\log T$. On $[-U,U]$ the remaining weight $W(t/T)/|\zeta(1+2it)|^2$ is $O(\log^2 T)$.
+
+Apply the \href{https://www-users.cse.umn.edu/~garrett/m/mfms/notes_2015-16/04_Guinand_explicit_fml.pdf}{Guinand--Weil explicit formula} to $f_t$. Since $\widehat f_t(\log n/(2\pi))=(2\pi/L)\ph(\log n/L)(n^{it}+n^{-it})$, the prime-power term is $-2S(t)$. The gamma and constant terms are $O_\phi(1+\log(2+|t|))$ by Stirling and rapid decay. The remaining terms evaluate $f_t$ at $\pm i/2$ and at $\gamma-i(\beta-1/2)$ for $\rho=\beta+i\gamma$ a nontrivial zeta zero.
+
+For any fixed $A>2$, integrating the Fourier inversion integral by parts gives
+\[
+ \left|\phi\left(\frac{L(a+id)}{2\pi}\right)\right|
+ \ll_{A,\phi} e^{bL|d|}(1+L|a|)^{-A}.
+\]
+The poles therefore cost $O(T^b)$ after integration in $t$. Zeros with $|\gamma|>2U$ cost $O(1)$ by this bound with $A$ large and the standard $O(V\log V)$ zero count. A nearer zero costs $O(T^{2b|\beta-1/2|})$. Reflect to $\beta\ge1/2$ using the functional equation.
+
+\subh{A zero-density estimate suffices}
+\href{https://arxiv.org/pdf/2507.15184\#page=1}{Ingham's unconditional bound} gives $N(\sigma,2U)\ll U^{3(1-\sigma)/(2-\sigma)}\log^5 U$ for $1/2\le\sigma\le1$. Split this interval into bins of width at most $1/\log T$, using the count at the left endpoint. The exponent in any bin is at most
+\[
+ 2b(\sigma-1/2)+3(1-\sigma)\le\max(3/2,b)<2 .
+\]
+Thus $\int_{-U}^U |S(t)|\,\dd t\ll T^{\max(3/2,b)+o(1)}$. The extra logarithms are harmless. This yields $o(T^2)$ for the weighted prime contribution \emph{before} dividing by the spectral mass.
+
+\clearpage
+\pagehead{7}{REPLACEMENT ARGUMENT \quad / \quad 4 OF 4}{Recovering the support in Theorem 1.2}
+Take $b<2-2/(2M+1)$ large enough to contain the Fourier support in $[-b,b]$. All constants may depend on the fixed weights. We apply the trace formula on \at{4} with the bounds on \at{5} and \at{6}.
+
+\subh{Kloosterman terms}
+Weil's bound gives $|S(1,n;c)|/c\ll_\epsilon c^{-1/2+\epsilon}$. Split at $C=4\pi\sqrt n$ so the argument of $D_T$ crosses 1. For $0<\epsilon<1/4$, (B) gives
+\[
+ |\mathcal K_T(n)|\ll T^{1-2m}\left(
+ n^{m/2}\sum_{c\le C}c^{-m-1/2+\epsilon}
+ +\sqrt n\sum_{c>C}c^{-3/2+\epsilon}\right)
+ \ll T^{1-2m} n^{m/2}.
+\]
+With the prime weights from (2.2), absolute summation therefore gives
+\begin{align*}
+ \sum_{p\le T^{2b}}\frac{\log p}{L\sqrt p}|\mathcal K_T(p)|
+   &\ll T^{1-2m+b(m+1)},\\
+ \sum_{p\le T^b}\frac{\log p}{Lp}|\mathcal K_T(p^2)|
+   &\ll T^{1-2m+bm}.
+\end{align*}
+The first exponent is below 2 since $b<2-1/(M+1/2)<2-1/(m+1)$, and the second is below 1. The prime-square continuous term is $O(T\log^2 T)$ by $|\tau_{it}(p^2)|\le3$ and $\sum_{p\le T^b}(\log p)/p\ll L$. The prime continuous term is $o(T^2)$ by \at{6}.
+
+\subh{Mass and conductor}
+For $n=1$ the continuous term is also $O(T\log^2T)$. In the diagonal integral substitute $t=Tv$ and use dominated convergence to get
+\[
+ \MT(1)\sim c_h T^2,\qquad c_h=\pi^{-2}\int_\R |v|W(v)\,\dd v>0.
+\]
+The argument works for every sufficiently large real scale. Since $W$ is positive on some interval $[a,d]\subset(0,\infty)$, summing the mass upper bound on geometric scales of ratio $d/a$ gives $\sum_{t_u\le V}\omega_u\ll 1+V^2$. Thus with $\av$ denoting the normalized weighting of \at{4},
+$\av\log(1+t_u^2)=L+O(1)$. Indeed, the dyadic shells $t_u/T\asymp2^{-j}$ contribute $O((j+1)2^{-(2m+2)j})$ to the absolute log difference for $1\le t_u\le T$. The bounded initial range is negligible and shells above $T$ decay exponentially.
+
+\subh{Return to the zeros}
+For $R=T^2$, the standard explicit formula for the completed function (1.12) gives
+\begin{align*}
+ \av D_1(u;\phi,R)
+ &=\ph(0)\frac{\av\log(1+t_u^2)}{L}+\frac{\phi(0)}2\\
+ &\quad-\frac{2}{L}\sum_{j=1}^2\sum_p
+ \frac{\log p}{p^{j/2}}\ph\left(\frac{j\log p}{L}\right)
+ \frac{\MT(p^j)}{\MT(1)}+o(1).
+\end{align*}
+Stirling gives the conductor term uniformly with error $O(1/L)$. The Kim--Sarnak bound $|\alpha_p|,|\beta_p|\le p^{7/64}$ makes the powers $j\ge3$ absolutely summable before division by $L$. Since $\alpha_p^2+\beta_p^2=\lambda_{p^2}-1$, the prime number theorem gives the remaining constant $\int_0^\infty\ph(v)\,\dd v=\phi(0)/2$. Both displayed prime sums vanish in the limit. This proves the intended harmonic limit $\boxed{\ph(0)+\phi(0)/2}$ under the stated conventions.
+
+\clearpage
+\pagehead{8}{VERIFICATION NOTES}{What changes in the printed argument}
+\subh{Checks that matter when reproducing the proof}
+\textbf{Explicit formula.} In \amref{7}{(2.1)} the two prime terms have coefficient $-2/\log T$. With the printed arguments of $\ph$ and $R=T^2$, this should be $-2/\log R=-1/\log T$ in the derivation. The factor does not affect the limits after the prime terms are controlled. The explicit formula can be obtained by integrating the logarithmic derivative of (1.12) against $\phi((s-1/2)L/(2\pi i))$, moving the line across the zeros and using the functional equation. The two vertical lines give equal prime contributions for even $\phi$. On the central line the two gamma factors contribute $\log(1+t_u^2)+O(1+\log(2+|v|))$ in the integration variable $v=\Im s$, by Stirling. The scaled Schwartz weight makes the indicated error integrable uniformly after division by $L$.
+
+\textbf{Extending the sum to negative indices.} In \amref{11}{(3.12)} the full sum $V_J$ equals $2S_J$ exactly. On odd $k$, the two changes of sign from $J_{-k}$ and $g(-x)$ cancel. Even $k$ outside $2T\Z$ vanish after summing over $\alpha$. The terms at nonzero multiples of $2T$ cancel in pairs because $J_{-2kT}=J_{2kT}$ and $g$ is odd. This gives a way to fix the erroneous factor and extra term in that line.
+
+\textbf{Taylor expansion.} In \amref{11}{(3.16)} the coefficients of the quadratic and cubic terms are missing $1/2!$ and $1/3!$. Later unspecified constants could absorb these factors. This does not explain the incorrect powers of $T$ in Lemma 3.6.
+
+\textbf{The last split.} The last range of \amref{16}{(4.4)} allows $p<T^2/(4\pi^2)$, hence $X=4\pi\sqrt p/c$ can approach $2T$ when $c=1$. Proposition 3.1 only covers $X\le T$. Splitting at $p=T^2/(16\pi^2)$ instead, or directly by $X$, resolves this. The support arithmetic of \amref{17}{(4.6)} itself is consistent.
+
+\subh{What survives}
+Estimate (B) implies both target Bessel bounds. For $1\le X\le T$ it gives $O(X T^{-m})$. For $T/8\le X\le T^2$, its ratio to $X^{M-1/2}T^{2-2M}$ is bounded by $(X/T^2)^{m-M+1/2}$. For $X\ge T^2$ use $D_T\ll T$. These bounds and \at{6} avoid the disputed steps. The derivation on \at{7} even allows $b<2-1/(m+1)$, but the review only needs the narrower claimed interval.
+
+\subh{Sources and reproducibility}
+The central references are \amref{6}{Alpoge--Miller v2}, \liuqi{18}{Liu--Qi, Appendix A}, the \href{https://arxiv.org/abs/2507.15184}{statement of Ingham's estimate} and the \dl{10.19}{NIST Bessel formulas}. For the Hecke bound see \href{https://doi.org/10.1090/S0894-0347-02-00410-1}{Kim, Appendix 2 by Kim and Sarnak}. The complex ordinates in (1.1) are evaluated using the entire extension of $\phi$. None of the replacement estimates assumes a Riemann hypothesis.
+
+Run \texttt{python3 check.py} with \texttt{mpmath} installed. It computes the three finite sums using moments of the smooth bump, integrates the limiting expressions separately and tests both Bessel limits. The file \texttt{checks.txt} records the output. The proof of the density limit uses the analytic estimates above.
+\end{document}
