@@ -1,8 +1,8 @@
 # Kuznetsov on the modular surface
 
-[first_kuznetsov](Maass/FirstMode.lean#L56) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper's windows on the level-one cusp space. **The result is conditional.** The hypotheses are unit norms, discreteness and [continuous automorphic representatives](Maass/FirstMode.lean#L17) for the cusp basis with the first Fourier mode and the Hecke eigenrelations. Lean proves the geometric expansion, all three window identities and both [incomplete Eisenstein pairings](#incomplete-eisenstein-pairings) independently of these hypotheses.
+[Maass.Kuz.levelOne_kuznetsov](Maass/Unconditional.lean#L18) proves the [prime-power trace identity](Maass/TracePowers.lean#L481) unconditionally on a single level-one cusp basis. For each admissible window with $M\ge 1$ and all sufficiently large real $T$, the formula holds simultaneously at indices $(1,p^j)$ for every prime $p$ and every $j\ge0$. The case $j=0$ gives the diagonal. This is the version used in the [harmonic density theorem](THEOREM12.md).
 
-[ModeBasis.trace_formula](Maass/BasisDensity.lean#L81) derives all of those hypotheses from the [geometric basis](Maass/BasisDensity.lean#L16), including [discreteness](THEOREM12.md#discreteness-from-the-modes). Constructing this basis remains open. [ModeBasis.density](Maass/BasisDensity.lean#L86) uses the resulting identity in the [density theorem](THEOREM12.md). The same eigenvectors give the [Mellin transforms and their zeros](THEOREM12.md#zero-counts-and-contours). [ScalarParseval.window_kuznetsov](Maass/ScalarParseval.lean#L126) is a second route based on a global isometry.
+[Hyperbolic.basis](Maass/GaussianSeparation.lean#L108) constructs the [geometric basis](Maass/BasisDensity.lean#L16) on the modular surface using [Gaussian operators](#the-gaussian-operators-on-the-modular-surface). [ModeBasis.trace_formula](Maass/BasisDensity.lean#L81) derives the hypotheses of [first_kuznetsov](Maass/FirstMode.lean#L56), including [discreteness](THEOREM12.md#discreteness-from-the-modes). The geometric expansion, all three window identities and both [incomplete Eisenstein pairings](#incomplete-eisenstein-pairings) enter that proof. The same basis gives the [Mellin transforms and their zeros](THEOREM12.md#zero-counts-and-contours).
 
 ## Recovering the positive Fourier coefficients
 
@@ -76,7 +76,7 @@ Lean derives the convergence needed here from square integrability on the modula
 
 Let $L_u=\partial_u^2-(2\pi e^u)^2$. The [symmetric kernel](Maass/RadialWeight.lean) satisfies $L_uP=L_vP$. [Differentiation under the integral](Maass/RadialIntegral.lean) transfers that equality to the transform. Choose $v$ with $\chi(v)\ne0$ by separation. The integral gives decay of $F$ at positive infinity. Symmetry in $u,v$ then gives the [same equation](Maass/RadialEquation.lean) $L_uF=qF$ throughout the eigenspace, with $q=\operatorname{Re}(L_v\chi(v)/\chi(v))$. The case $F=0$ also satisfies this equation.
 
-The candidate kernel for $S_v$ on the upper half-plane is $\sqrt{a}\exp[-\pi a(y/z+z/y+x^2/(yz))]$, where $a=e^v$, $y=e^u$, $z=e^w$ and $x$ is horizontal displacement. Its [horizontal Fourier integral](Maass/RadialGaussian.lean) at frequency one is $\sqrt y\sqrt z\, P(u,v,w)$. For $G_a(y,z,x)$ equal to this Gaussian, define
+The kernel for $S_v$ on the upper half-plane is $\sqrt{a}\exp[-\pi a(y/z+z/y+x^2/(yz))]$, where $a=e^v$, $y=e^u$, $z=e^w$ and $x$ is horizontal displacement. Its [horizontal Fourier integral](Maass/RadialGaussian.lean) at frequency one is $\sqrt y\sqrt z\, P(u,v,w)$. For $G_a(y,z,x)$ equal to this Gaussian, define
 
 $$
 (C_v W)(u,b) = \int_{\mathbb R^2} G_{e^v}(e^u,e^w,x)W(e^w,b+x)\,e^{-w}\,dw\,dx.
@@ -124,7 +124,32 @@ $$
 
 where $A=e^{t+u}+e^{v+r}$ and $B=e^{t-u}+e^{u-t}+e^{v-r}+e^{r-v}$. Interchanging $u$ and $v$ leaves $AB$ unchanged. Thus the two products differ by a translation in $s$. The [absolute convergence proof](Maass/RadialCompose.lean) uses the weighted strip estimate to justify exchanging the two integrations. The Hecke relation then transfers equality to all positive modes, reflection gives the negative modes and cuspidality gives zero. [Fourier uniqueness](Maass/GaussianCommutation.lean) and the same symmetry argument give commutation on the entire space.
 
-**What remains.** Construct bounded symmetric operators on the cusp space with this Gaussian action. Produce a sequence of scales with continuous representatives in the ranges and trivial common kernel.
+## The Gaussian operators on the modular surface
+
+Let $D$ be the open fundamental domain, $dA$ hyperbolic area, and $\pi_D$ the projection to quotient coordinates. For $z,w\in\mathbb H$ put
+
+$$
+K_u(z,w)=\sqrt{e^u}\exp[-2\pi e^u\cosh d(z,w)],\qquad
+m_u=\int_{\mathbb H} K_u(z,w)\,dA(w).
+$$
+
+The [mass](Maass/UpperGaussian.lean) is positive, finite and independent of $z$. On $D\times\mathbb H$ use the measure with density $K_u/m_u$ against product area. Project both points to the quotient. [Unfolding](Maass/AutomorphicLift.lean#L185) exchanges the two points, with the two signs of each matrix accounted for. The [projected measure](Maass/GaussianLaw.lean#L61) is symmetric and has quotient area as each marginal. Pulling back along either coordinate gives an isometry on $L^2$. The adjoint of the first composed with the second, multiplied by $m_u$, gives a bounded symmetric operator $S_u$.
+
+**Regularity.** For an input $v$ let $\widetilde v$ be its invariant lift. Testing against [arbitrary vectors and then indicators](Maass/GaussianAction.lean#L62) identifies the output almost everywhere with
+$$
+(S_u v)(z)=\int_{\mathbb H} K_u(z,w)\widetilde v(w)\,dA(w).
+$$
+Near any $z$ a constant times a wider Gaussian at scale $u-2$, centred at a nearby point of absolute convergence, dominates the integrand after multiplication by $|\widetilde v(w)|$. Thus the integral converges everywhere and is [continuous](Maass/GaussianRegular.lean#L66). [Logarithmic coordinates](Maass/LogArea.lean) give exactly the [convolution used above](Maass/GaussianRegular.lean#L119).
+
+**Cusp preservation.** If $v$ belongs to the cusp space, unfold its inner product against every compactly supported height test. Only finitely many translates contribute on $D$, uniformly for each test. The fundamental lemma of the calculus of variations gives
+$$
+\int_0^1 \widetilde v(x+iy)\,dx=0
+$$
+for [almost every positive height](Maass/CuspLift.lean#L141). Centre the integration variable horizontally at $x$ in the Gaussian integral. The kernel then has no $x$ dependence. The integral of the absolute value is continuous in the centre and bounded on each compact period, so Fubini applies. Periodicity leaves the displayed average unchanged by the horizontal displacement. The smoothed output therefore has [zero constant coefficient at every height](Maass/GaussianCusp.lean#L112).
+
+**Separation.** Take $u_n=\log(n+1)$. The ratio $K_{u_n}/K_0$ at distance $d$ is $\sqrt{n+1}\exp(-2\pi n\cosh d)$. For $r>0$, its maximum outside the ball of radius $r$ divided by its lower bound on the ball of radius $r/2$ tends to zero. The smaller ball has positive $K_0$ mass, so the normalized operators $S_{u_n}/m_{u_n}$ [concentrate at the centre](Maass/GaussianConcentration.lean#L120). On a bounded continuous test in quotient coordinates they converge pointwise inside $D$ and are bounded by the supremum norm. [Dominated convergence](Maass/GaussianSeparation.lean#L52) gives convergence against every $L^2$ vector. Symmetry shows that a vector killed by every $S_{u_n}$ is orthogonal to all these tests. Their density gives [trivial common kernel](Maass/GaussianSeparation.lean#L80), also after restriction to the cusp space.
+
+These properties supply [all fields of the Gaussian family](Maass/GaussianSeparation.lean#L99), giving the simultaneous basis used in the trace and density theorems.
 
 ## The geometric calculation
 
@@ -330,9 +355,9 @@ $$
 
 At $n=p^j$, [reversing the divisor index](Maass/Eisenstein.lean#L64) gives the finite wave $\sum_{k=0}^j p^{(2k-j)it}$. [Gamma reflection](Maass/Eisenstein.lean#L55) gives the squared amplitude $\cosh(\pi t)/(\pi|\zeta(1+2it)|^2)$ away from the pole. The hypothesis on the waves is almost everywhere in $t$, so no value at the pole is needed. The constant term drops out at every positive frequency. [Cusp coefficient extraction](Maass/Eisenstein.lean#L244) uses the same bound on both signs of the frequency.
 
-## What remains for the global isometry
+## An alternative via a global isometry
 
-The [constructed analysis map](Maass/ScalarParseval.lean#L99) meets the [Plancherel interface](Maass/Plancherel.lean#L242) used in [the window theorem](Maass/OrbitalWindow.lean#L267). For the concrete inclusion of the cusp space, we must still produce the modular waves representing the basis and the Eisenstein spectrum, prove their Fourier expansions, and establish bounded-height square integrability and the norm identity. The norm identity is the central global spectral assertion.
+The [constructed analysis map](Maass/ScalarParseval.lean#L99) meets the [Plancherel interface](Maass/Plancherel.lean#L242) used in [the window theorem](Maass/OrbitalWindow.lean#L267). This alternative would require a full spectral representation of the Eisenstein part with a norm identity on bounded-height tests. The unconditional proof uses the two incomplete Eisenstein pairings directly.
 
 ## The three local identities
 

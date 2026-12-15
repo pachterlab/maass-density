@@ -55,10 +55,12 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
   IO.println s!"Passed {root}"
   (← IO.getStdout).flush
 
+-- The list of checks elaborates to nested monadic binds.
+set_option maxRecDepth 8192 in
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.FirstMode},
-    {module := `Maass.GaussianCommutation}] {}
+    {module := `Maass.GaussianCommutation}, {module := `Maass.Unconditional}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -596,3 +598,52 @@ def main : IO Unit := do
     `Maass.Kuz.Joint.RadialFamily.circle_unique] seriesInputs
   check env `Maass.Kuz.Joint.RadialFamily.basis [radialCommute, gaussianCompact,
     `Maass.Kuz.Joint.GaussianFamily.basis, decay, gap, family] (spectral ++ separated)
+  let unfoldGaussian := `Maass.Kuz.Automorphic.swap
+  let gaussianMass := `Maass.Kuz.Hyperbolic.mass_pos
+  let surfaceSymmetry := `Maass.Kuz.Hyperbolic.symmetric
+  let surfaceIntegral := `Maass.Kuz.Hyperbolic.smooth_rep
+  let surfaceWave := `Maass.Kuz.Hyperbolic.wave_ae
+  let surfaceFormula := `Maass.Kuz.Hyperbolic.gaussian_formula
+  check env unfoldGaussian [`Maass.Kuz.Automorphic.unfold_nonneg,
+    `Maass.Kuz.Tri.two_signs] seriesInputs
+  check env gaussianMass [`Maass.Kuz.Hyperbolic.K_integrable, `Maass.Kuz.LogArea.integrable_iff,
+    `Maass.Kuz.LogArea.preserving, `Maass.Kuz.Hyperbolic.K_log] seriesInputs
+  check env surfaceSymmetry [unfoldGaussian, gaussianMass, `Maass.Kuz.Hyperbolic.K_mass,
+    `Maass.Kuz.Hyperbolic.swap_preserving, `Maass.Kuz.Hyperbolic.fst_preserving,
+    `Maass.Kuz.Hyperbolic.snd_preserving] seriesInputs
+  check env surfaceIntegral [`Maass.Kuz.Hyperbolic.pairing, `Maass.Kuz.Hyperbolic.indicator_test,
+    `Maass.Kuz.Automorphic.proj_meas] seriesInputs
+  check env surfaceWave [`Maass.Kuz.Hyperbolic.smooth_cont, `Maass.Kuz.Hyperbolic.local_bound,
+    `Maass.Kuz.Hyperbolic.represents] seriesInputs
+  check env surfaceFormula [`Maass.Kuz.Automorphic.up_wave, `Maass.Kuz.LogArea.integral,
+    `Maass.Kuz.Hyperbolic.K_log] seriesInputs
+  let liftMean := `Maass.Kuz.Hyperbolic.cusp_mean
+  let keepsCusp := `Maass.Kuz.Hyperbolic.invariant_cusp
+  let cuspGaussian := `Maass.Kuz.Hyperbolic.cuspAction
+  check env liftMean [`Maass.Kuz.Hyperbolic.height_test, `Maass.Kuz.Hyperbolic.constant_local,
+    `Maass.Kuz.incomplete_finite, `Maass.Kuz.levelCusp_iff] seriesInputs
+  check env keepsCusp [liftMean, surfaceWave, `Maass.Kuz.Hyperbolic.row_int,
+    `Maass.Kuz.Hyperbolic.abs_cont, `Maass.Kuz.Radial.shift_period,
+    `Maass.Kuz.levelCusp_iff_zero] seriesInputs
+  check env cuspGaussian [keepsCusp, surfaceFormula, surfaceWave] seriesInputs
+  check env `Maass.Kuz.Hyperbolic.cuspSymmetric [keepsCusp, surfaceSymmetry] seriesInputs
+  check env `Maass.Kuz.Hyperbolic.cuspRegular [keepsCusp, surfaceWave] seriesInputs
+  let concentrates := `Maass.Kuz.Hyperbolic.concentration
+  let approximate := `Maass.Kuz.Hyperbolic.approximate
+  let separatesSurface := `Maass.Kuz.Hyperbolic.separates
+  let levelBasis := `Maass.Kuz.Hyperbolic.basis
+  let levelKuz := `Maass.Kuz.levelOne_kuznetsov
+  let mainDensity := `Maass.Kuz.harmonic_one_level_density
+  check env concentrates [`Maass.Kuz.Hyperbolic.inner_lower, `Maass.Kuz.Hyperbolic.ratio_decay,
+    `Maass.Kuz.Hyperbolic.innerMass_pos] seriesInputs
+  check env approximate [concentrates, `Maass.Kuz.Hyperbolic.normalized_estimate,
+    `Maass.Kuz.Hyperbolic.section_int] seriesInputs
+  check env separatesSurface [approximate, surfaceSymmetry, `Maass.Kuz.Hyperbolic.weak_test,
+    `Maass.Kuz.Hyperbolic.pairing, `Maass.Kuz.Hyperbolic.proj_cont] seriesInputs
+  check env levelBasis [separatesSurface, keepsCusp, cuspGaussian, radialCommute,
+    gaussianCompact, gap, family, `Maass.Kuz.Joint.RadialFamily.basis] (spectral ++ separated)
+  check env levelKuz [levelBasis, basisTrace, firstKuz, primePair, pairing,
+    `Maass.Kuz.window_transforms] (formula :: separated ++ noExpansion)
+  check env mainDensity
+    (levelKuz :: levelBasis :: basisTrace :: `Maass.Kuz.ModeBasis.density :: formula ::
+     zeroList :: heights :: axisProfile :: direct) (separated ++ noExpansion)
