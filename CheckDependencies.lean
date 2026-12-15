@@ -58,7 +58,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.FirstMode},
-    {module := `Maass.ModeRescaling}] {}
+    {module := `Maass.RadialEnergy}, {module := `Maass.RadialGaussian}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -544,3 +544,18 @@ def main : IO Unit := do
     `Maass.Kuz.Tri.reflected_ae] seriesInputs
   check env `Maass.Kuz.Joint.Smoothing.of_first [rescale, firstODE, gap,
     `Maass.Kuz.Joint.Smoothing.of_equations, smoothFull, family] (spectral ++ separated)
+  let radialL := `Maass.Kuz.Radial.L_swap
+  let decay := `Maass.Kuz.Radial.Eigen.decaying
+  let admissible := `Maass.Kuz.Radial.admissible
+  check env radialL [`Maass.Kuz.Radial.identity, `Maass.Kuz.Radial.bounds,
+    `Maass.Kuz.Radial.integral_diff, `Maass.Kuz.Radial.diff₂] seriesInputs
+  check env decay [radialL, `Maass.Kuz.Radial.Eigen.equation, `Maass.Kuz.Radial.conj_deriv,
+    `Maass.Kuz.Radial.transform_limit] (gap :: besselODE :: seriesInputs)
+  check env admissible [`Maass.Kuz.Radial.mean_integrable, `Maass.Kuz.Radial.energy_bound,
+    `Maass.Kuz.StripWeight.bessel, `Maass.Kuz.StripWeight.chart_estimate] seriesInputs
+  check env `Maass.Kuz.Joint.Smoothing.of_transform [admissible, decay, gap, firstODE, rescale,
+    `Maass.Kuz.Joint.Smoothing.of_first, `Maass.Kuz.Joint.Smoothing.real_eigen, family]
+    (spectral ++ separated)
+  let horizontalGaussian := `Maass.Kuz.Radial.horizontal
+  check env horizontalGaussian [`Maass.Kuz.Radial.gaussian_fourier, `Maass.Kuz.Radial.weight_eq,
+    `Maass.Kuz.gaussian_phase] seriesInputs

@@ -44,7 +44,7 @@ $$
 
 ## The spectral parameter and the first mode
 
-Write $y=e^u$ and $F_k(u)=e^{-u/2}\int_0^1 W(e^u,x)e(-kx)\,dx$. The [remaining input](Maass/ModeRescaling.lean) on this route is a smoothing family as above and, for each simultaneous eigenspace of the smoothing operators, a common real $q$ such that
+Write $y=e^u$ and $F_k(u)=e^{-u/2}\int_0^1 W(e^u,x)e(-kx)\,dx$. The [differential equation reduction](Maass/ModeRescaling.lean) uses a smoothing family as above and, for each simultaneous eigenspace of the smoothing operators, a common real $q$ such that
 
 $$
 F_1''(u)=\big((2\pi e^u)^2+q\big)F_1(u),\qquad
@@ -62,6 +62,21 @@ $$
 where $\widehat W_k(y)=\sqrt y\,F_k(\log y)$. At $y\ge1/2$, the sum of the bounds over both signs is at most $2(10/7)\sum_{k\ge1}4^{-k}=20/21$ times the horizontal supremum at $y/2$. Cuspidality removes the zero coefficient. [Fourier inversion and modular reduction](Maass/CuspContraction.lean) first give boundedness by starting on $1/4\le y\le1/2$. Every orbit meets $y\ge1/2$, so the global supremum is at most $20/21$ times itself. The wave must vanish. Thus a nonzero vector satisfying the equations has $q<0$ and $\lambda=1/4-q>1/4$.
 
 **Identifying the solution.** Put $t=\sqrt{-q}$. [Two differentiations under the integral](Maass/BesselDerivatives.lean) and [integration by parts](Maass/BesselEquation.lean) show that $K_{it}(2\pi e^u)$ solves the same equation and decays. Its Mellin transform rules out identical vanishing. [Uniqueness](Maass/BesselUniqueness.lean) follows by matching values sufficiently far to the right, where the potential is positive. The maximum principle gives equality on that half-line, and uniqueness for a linear system gives equality everywhere. This proves the required first-mode formula up to the scalar coefficient.
+
+## From the radial integral to the differential equation
+
+It suffices to construct the smoothing family $S_v$ for $v\in\mathbb R$ and prove one [integral identity](Maass/RadialEnergy.lean) on its simultaneous eigenvectors. If $S_v W=\chi(v)W$ for every $v$, write $F=F_1$. The identity is
+
+$$
+\int_{\mathbb R} P(u,v,w)F(w)\,dw=\chi(v)F(u),\quad
+P(u,v,w)=\exp\left[-\pi\left(e^{u+v-w}+e^{u+w-v}+e^{v+w-u}\right)\right].
+$$
+
+Lean derives the convergence needed here from square integrability on the modular surface. [Tiling the strip](Maass/RadialEnergy.lean) bounds the integral of $\int_0^1 |W(y,x)|^2\,dx$ against $dy/(1+y^2)$. Bessel's inequality then gives integrability of $|F(w)|$ against $\exp[-d(e^w+e^{-w})]$ for every $d>0$.
+
+Let $L_u=\partial_u^2-(2\pi e^u)^2$. The [symmetric kernel](Maass/RadialWeight.lean) satisfies $L_uP=L_vP$. [Differentiation under the integral](Maass/RadialIntegral.lean) transfers that equality to the transform. Choose $v$ with $\chi(v)\ne0$ by separation. The integral gives decay of $F$ at positive infinity. Symmetry in $u,v$ then gives the [same equation](Maass/RadialEquation.lean) $L_uF=qF$ throughout the eigenspace, with $q=\operatorname{Re}(L_v\chi(v)/\chi(v))$. The case $F=0$ also satisfies this equation.
+
+The candidate kernel for $S_v$ on the upper half-plane is $\sqrt{a}\exp[-\pi a(y/z+z/y+x^2/(yz))]$, where $a=e^v$, $y=e^u$, $z=e^w$ and $x$ is horizontal displacement. Its [horizontal Fourier integral](Maass/RadialGaussian.lean) at frequency one is $\sqrt y\sqrt z\, P(u,v,w)$. This local computation still has to be connected to operators on the cusp space with the compactness, commutation and separation properties above.
 
 ## The geometric calculation
 
