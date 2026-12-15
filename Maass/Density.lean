@@ -188,13 +188,13 @@ lemma weighted_zeros (z : Zeros) (hZ : Ingham z) {b : ℝ} (hb : 0 < b) (h2 : b 
 /-! ## The off-diagonal part of the trace formula -/
 
 /-- K n c is the Kloosterman sum already divided by the modulus c. -/
-def Weil (K : ℕ → ℕ → ℂ) : Prop :=
-  ∃ A : ℝ, 0 < A ∧ ∀ n c : ℕ, 1 ≤ n → 1 ≤ c → ‖K n c‖ ≤ A * (c:ℝ)^(-(3/8:ℝ))
+def KloostermanBound (K : ℕ → ℕ → ℂ) : Prop :=
+  ∃ A : ℝ, 0 < A ∧ ∀ n c : ℕ, 1 ≤ n → 1 ≤ c → ‖K n c‖ ≤ A * (c:ℝ)^(-(1/8:ℝ))
 
 /-- A little less than a full power of X at zero is sufficient. -/
 def KernelBound (D : ℝ → ℝ → ℂ) (m : ℝ) : Prop :=
   ∃ B : ℝ, 0 < B ∧ ∀ᶠ T : ℝ in atTop, ∀ X : ℝ, 0 < X →
-    ‖D T X‖ ≤ B * T^(1-2*m) * (X^(3/4:ℝ) + X^m)
+    ‖D T X‖ ≤ B * T^(1-2*m) * (X^(15/16:ℝ) + X^m)
 
 def klTerm (K : ℕ → ℕ → ℂ) (D : ℝ → ℝ → ℂ) (T : ℝ) (n k : ℕ) : ℂ :=
   K n (k+1) * D T (4*π*(n:ℝ)^(1/2:ℝ)/((k+1:ℕ):ℝ))
@@ -203,25 +203,25 @@ def offDiag (K : ℕ → ℕ → ℂ) (D : ℝ → ℝ → ℂ) (T : ℝ) (n : �
   ∑' k, klTerm K D T n k
 
 lemma compare_kernel {u c m : ℝ} (hu : 1 ≤ u) (hc : 1 ≤ c) (hm : 1 ≤ m) :
-    (u/c)^(3/4:ℝ) + (u/c)^m ≤ 2*u^m * c^(-(3/4:ℝ)) := by
+    (u/c)^(15/16:ℝ) + (u/c)^m ≤ 2*u^m * c^(-(15/16:ℝ)) := by
   have hu0 : 0 < u := by linarith
   have hc0 : 0 < c := by linarith
-  have hm' : (3/4:ℝ) ≤ m := by linarith
+  have hm' : (15/16:ℝ) ≤ m := by linarith
   rw [div_rpow hu0.le hc0.le,div_rpow hu0.le hc0.le,rpow_neg hc0.le]
   have h1 := div_le_div_of_nonneg_right (rpow_le_rpow_of_exponent_le hu hm')
-    (show 0 ≤ c^(3/4:ℝ) by positivity)
+    (show 0 ≤ c^(15/16:ℝ) by positivity)
   have h2 := div_le_div_of_nonneg_left (show 0 ≤ u^m by positivity) (by positivity)
     (rpow_le_rpow_of_exponent_le hc hm')
   simp only [div_eq_mul_inv] at *
   linarith
 
-def modulusMajorant (k : ℕ) := ((k+1:ℕ):ℝ)^(-(9/8:ℝ))
+def modulusMajorant (k : ℕ) := ((k+1:ℕ):ℝ)^(-(17/16:ℝ))
 
 lemma moduli_sum : Summable modulusMajorant :=
-  (summable_nat_add_iff 1).mpr (Real.summable_nat_rpow.mpr (by norm_num : -(9/8:ℝ) < -1))
+  (summable_nat_add_iff 1).mpr (Real.summable_nat_rpow.mpr (by norm_num : -(17/16:ℝ) < -1))
 
 lemma offDiag_bound {K : ℕ → ℕ → ℂ} {D : ℝ → ℝ → ℂ} {m : ℝ}
-    (hK : Weil K) (hD : KernelBound D m) (hm : 1 ≤ m) :
+    (hK : KloostermanBound K) (hD : KernelBound D m) (hm : 1 ≤ m) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ T : ℝ in atTop, ∀ n : ℕ, 1 ≤ n →
       Summable (klTerm K D T n) ∧
       ‖offDiag K D T n‖ ≤ C * T^(1-2*m) * (n:ℝ)^(m/2) := by
@@ -248,8 +248,8 @@ lemma offDiag_bound {K : ℕ → ℕ → ℂ} {D : ℝ → ℝ → ℂ} {m : ℝ
     apply le_trans (mul_le_mul (hk n (k+1) hn (by omega))
       ((ht (u/c) (by positivity)).trans (mul_le_mul_of_nonneg_left
         (compare_kernel hu hc hm) (by positivity))) (norm_nonneg _) (by positivity))
-    change A * c^(-(3/8:ℝ)) * (B * T^(1-2*m) * (2 * u^m * c^(-(3/4:ℝ)))) ≤ L * c^(-(9/8:ℝ))
-    have he : c^(-(9/8:ℝ)) = c^(-(3/8:ℝ)) * c^(-(3/4:ℝ)) := by
+    change A * c^(-(1/8:ℝ)) * (B * T^(1-2*m) * (2 * u^m * c^(-(15/16:ℝ)))) ≤ L * c^(-(17/16:ℝ))
+    have he : c^(-(17/16:ℝ)) = c^(-(1/8:ℝ)) * c^(-(15/16:ℝ)) := by
       rw [← rpow_add hc0]; norm_num
     unfold L R u
     rw [he,mul_rpow (by positivity : 0 ≤ 4*π) (by positivity : 0 ≤ (n:ℝ)^(1/2:ℝ)),
@@ -309,7 +309,7 @@ lemma wt_bound {F : ℝ → ℂ} {A T d : ℝ} {p : ℕ} (j : ℕ)
     (le_trans (by positivity) hw)) (by positivity)
 
 lemma prime_blocks {K : ℕ → ℕ → ℂ} {D : ℝ → ℝ → ℂ} {F : ℝ → ℂ}
-    {m d : ℝ} {j : ℕ} (hK : Weil K) (hD : KernelBound D m) (hm : 1 ≤ m)
+    {m d : ℝ} {j : ℕ} (hK : KloostermanBound K) (hD : KernelBound D m) (hm : 1 ≤ m)
     (hf : BoundedTest F) (hd : 0 < d)
     (he : 1-2*m + d + d*j*((m-1)/2) < 2) :
     BelowMass (fun T => ‖block F (offDiag K D) j d T‖) := by
@@ -671,7 +671,7 @@ def TraceFormula (s : Spectrum) (w : ℝ → ℝ) (K : ℕ → ℕ → ℂ) (D :
 theorem mass_limit {s : Spectrum} {w : ℝ → ℝ} {m : ℝ}
     {K : ℕ → ℕ → ℂ} {D : ℝ → ℝ → ℂ}
     (hw : Integrable (fun v => v * w v)) (hW : WeightControl (zetaWeight w))
-    (hm : 1 ≤ m) (hk : Weil K) (hd : KernelBound D m) (ht : TraceFormula s w K D) :
+    (hm : 1 ≤ m) (hk : KloostermanBound K) (hd : KernelBound D m) (ht : TraceFormula s w K D) :
     Tendsto (fun T : ℝ => trace s w T 1 / (T:ℂ)^2) atTop (𝓝 (massConst w : ℂ)) := by
   obtain ⟨C,_,hc⟩ := offDiag_bound hk hd hm
   obtain ⟨A,_,he⟩ := e_bound hW
@@ -726,7 +726,7 @@ theorem block_limits {s : Spectrum} {w : ℝ → ℝ}
     {K : ℕ → ℕ → ℂ} {D : ℝ → ℝ → ℂ} {F : ℝ → ℂ} {m b : ℝ}
     {z : Zeros} {γ : ℝ → ℕ → ℝ}
     (hm : 1 ≤ m) (hb : 0 < b) (hs : b < 2-2/(2*m+1)) (hf : BoundedTest F)
-    (hk : Weil K) (hd : KernelBound D m) (ht : TraceFormula s w K D)
+    (hk : KloostermanBound K) (hd : KernelBound D m) (ht : TraceFormula s w K D)
     (hw : WeightControl (zetaWeight w)) (hg : ShiftedFormulaBound z γ b F) (hz : Ingham z) :
     BelowMass (fun T => ‖block F (trace s w) 1 (2*b) T + block F (trace s w) 2 b T‖) := by
   obtain ⟨h2,h1,h2'⟩ := support_arithmetic hm hb hs
@@ -922,7 +922,7 @@ structure Inputs (s : Spectrum) (w : ℝ → ℝ) (F : ℝ → ℂ) (m b : ℝ)
   weyl : WeylUpper s
   summable : SpectralSummability s w
   kuznetsov : TraceFormula s w K D
-  weil : Weil K
+  kloosterman : KloostermanBound K
   kernel : KernelBound D m
   reciprocal : WeightControl (zetaWeight w)
   shifted : ShiftedFormulaBound z γ b F
@@ -937,8 +937,8 @@ theorem density_of_analytic_inputs (hm : 1 ≤ m) (hb : 0 < b)
     (hs : b < 2-2/(2*m+1)) (hc : Continuous F) (hf : tsupport F ⊆ Set.Icc (-b) b)
     (h : Inputs s w F m b K D z γ) :
     Tendsto (average s w F) atTop (𝓝 (orthogonal F)) := by
-  have hmass := mass_limit h.integrable h.reciprocal hm h.weil h.kernel h.kuznetsov
-  have hblocks := block_limits hm hb hs (bounded_test hc hf) h.weil h.kernel h.kuznetsov
+  have hmass := mass_limit h.integrable h.reciprocal hm h.kloosterman h.kernel h.kuznetsov
+  have hblocks := block_limits hm hb hs (bounded_test hc hf) h.kloosterman h.kernel h.kuznetsov
     h.reciprocal h.shifted h.ingham
   have hnum := numerator_limit h.summable h.window_bound h.weyl h.explicit_formula h.primes
     hmass hblocks

@@ -12,4 +12,4 @@ rev = "v4.30.0-rc2"
 
 [[lean_lib]]
 name = "Maass"
-roots = ["Maass", "Maass.Typo", "Maass.Theorem12"]
+roots = ["Maass", "Maass.Typo", "Maass.TracePowers"]

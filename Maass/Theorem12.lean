@@ -1,5 +1,6 @@
 import Maass.Density
 import Maass.Kernel
+import Maass.Kloosterman
 import Maass.Mertens
 
 /-! # Application to the harmonic formulation of Alpoge–Miller, Theorem 1.2 -/
@@ -38,10 +39,12 @@ theorem square_correction {F : ℝ → ℂ} (hc : ContDiff ℝ 1 F) (he : Functi
   push_cast
   ring
 
-/-- K(n,c) = S(1,n;c)/c, using all pairs of inverse residues. -/
-def kl (n c : ℕ) : ℂ :=
-  (∑ xy ∈ (range c ×ˢ range c).filter (fun xy => xy.1 * xy.2 ≡ 1 [MOD c]),
-    Complex.exp (2*π*Complex.I * (xy.1 + (n:ℂ)*xy.2) / c)) / c
+/-- S(1,n;c)/c using the standard additive character on the residues mod c. -/
+abbrev kl := Maass.Kloosterman.normalized
+
+theorem kl_bound : KloostermanBound kl := by
+  obtain ⟨A,hA,h⟩ := Maass.Kloosterman.bound
+  exact ⟨A,hA,fun m c _ hc => h m c hc⟩
 
 /-- Real Fourier transform of the even weight with the prefactor from
 the trace formula included, so that osc (transform w) is the entire kernel. -/
@@ -264,7 +267,6 @@ structure AnalyticData (s : Spectrum) (h : ℂ → ℂ) (F : ℝ → ℂ) (M : �
   weyl : WeylUpper s
   summable : SpectralSummability s (window h)
   trace_identity : TraceFormula s (window h) kl (osc (transform (window h)))
-  weil : Weil kl
   fourier : Moments (transform (window h)) M
   reciprocal : WeightControl (zetaWeight (window h))
   ingham : Ingham z
@@ -279,7 +281,7 @@ theorem denominator_nonzero (hm : 4 ≤ M) (a : AnalyticData s h F M z d γ) :
   have hm' : (1:ℝ) ≤ M := by exact_mod_cast (show 1 ≤ M by omega)
   have hd : KernelBound (osc (transform (window h))) M :=
     oscillatory_bound (by omega) a.fourier
-  have he := mass_limit a.admissible.integrable a.reciprocal hm' a.weil hd a.trace_identity
+  have he := mass_limit a.admissible.integrable a.reciprocal hm' kl_bound hd a.trace_identity
   have hn := Complex.ofReal_ne_zero.mpr a.admissible.positive.ne'
   filter_upwards [he.eventually (eventually_ne_nhds hn)] with T ht
   intro ht'
@@ -308,7 +310,7 @@ theorem harmonic_density (hm : 4 ≤ M) (hc : ContDiff ℝ ∞ F) (he : Function
     weyl := a.weyl
     summable := a.summable
     kuznetsov := a.trace_identity
-    weil := a.weil
+    kloosterman := kl_bound
     kernel := oscillatory_bound (by omega) a.fourier
     reciprocal := a.reciprocal
     shifted := shifted_formula_bound hc hf hz

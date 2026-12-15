@@ -16,7 +16,7 @@ namespace Maass.Density
 def osc (G : ℝ → ℝ → ℝ) (T X : ℝ) : ℂ :=
   ↑(∫ v : ℝ, G T v * cos (X * cosh v))
 
-def size (m : ℕ) (v : ℝ) := |v|^(2*m) * exp (|v| * (3/4))
+def size (m : ℕ) (v : ℝ) := |v|^(2*m) * exp (|v| * (15/16))
 
 def Moments (G : ℝ → ℝ → ℝ) (m : ℕ) : Prop :=
   ∃ A : ℝ, 0 < A ∧ ∀ᶠ T : ℝ in atTop,
@@ -44,7 +44,7 @@ lemma size_lower (m : ℕ) (v : ℝ) : |v|^(2*m) ≤ size m v :=
   le_mul_of_one_le_right (by positivity) (one_le_exp_iff.mpr (by positivity))
 
 lemma tail_bound (m : ℕ) {X : ℝ} (hx : 0 < X) (v : ℝ) :
-    |cos (X*cosh v) - cos (X+X*cut v)| ≤ 2 * X^(3/4:ℝ) * size m v := by
+    |cos (X*cosh v) - cos (X+X*cut v)| ≤ 2 * X^(15/16:ℝ) * size m v := by
   unfold cut size
   split
   · rw [show X+X*(cosh v - 1) = X*cosh v by ring,sub_self,abs_zero]
@@ -63,11 +63,11 @@ lemma tail_bound (m : ℕ) {X : ℝ} (hx : 0 < X) (v : ℝ) :
       constructor <;> linarith [neg_one_le_cos X,cos_le_one X,
         neg_one_le_cos (X*cosh v),cos_le_one (X*cosh v)]
     calc
-      _ ≤ 2 * (X*exp |v|)^(3/4:ℝ) := by
+      _ ≤ 2 * (X*exp |v|)^(15/16:ℝ) := by
         rcases le_total 1 (X*exp |v|) with h|h
-        · nlinarith [one_le_rpow h (show (0:ℝ) ≤ 3/4 by norm_num)]
+        · nlinarith [one_le_rpow h (show (0:ℝ) ≤ 15/16 by norm_num)]
         · have h' := rpow_le_rpow_of_exponent_ge (show 0 < X*exp |v| by positivity)
-            h (show (3/4:ℝ) ≤ 1 by norm_num)
+            h (show (15/16:ℝ) ≤ 1 by norm_num)
           rw [rpow_one] at h'
           exact hl.trans (h'.trans (le_mul_of_one_le_left (by positivity) (by norm_num)))
       _ ≤ _ := by
@@ -162,13 +162,13 @@ lemma approximate (m k : ℕ) :
 def approxCos (n : ℕ) (X v : ℝ) :=
   (∑ k ∈ range n, (a (k+1) X * X^(k+1)) * poly (n+1) (k+1) v) + cos X
 
-def scale (m : ℕ) (X : ℝ) := X^(3/4:ℝ) + X^m
+def scale (m : ℕ) (X : ℝ) := X^(15/16:ℝ) + X^m
 
 lemma scale_bound {X : ℝ} (hx : 0 < X) {j m : ℕ} (hj : 1 ≤ j) (hm : j ≤ m) :
     X^j ≤ scale m X := by
   unfold scale
   rcases le_total X 1 with h|h
-  · have he : (3/4:ℝ) ≤ (j:ℝ) := by
+  · have he : (15/16:ℝ) ≤ (j:ℝ) := by
       have : (1:ℝ) ≤ j := by exact_mod_cast hj
       linarith
     have hh := rpow_le_rpow_of_exponent_ge hx h he
@@ -187,7 +187,7 @@ lemma pointwise (n : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ X : ℝ, 0 < X → ∀ v 
   have hv : 0 ≤ size (n+1) v := by unfold size; positivity
   have h1 : |cos (X*cosh v) - cos (X+X*cut v)| ≤ 2 * R * size (n+1) v := by
     refine (tail_bound (n+1) hx v).trans ?_
-    have : X^(3/4:ℝ) ≤ R := le_add_of_nonneg_right (by positivity)
+    have : X^(15/16:ℝ) ≤ R := le_add_of_nonneg_right (by positivity)
     gcongr
   let Q := ∑ k ∈ range n, a (k+1) X * (X*cut v)^(k+1)
   have h2 : |cos (X+X*cut v) - (Q + cos X)| ≤ R * size (n+1) v := by
@@ -254,7 +254,7 @@ end Kernel
 open Kernel in
 theorem oscillatory_bound {m : ℕ} (hm : 0 < m) {G : ℝ → ℝ → ℝ} (hg : Moments G m) :
     ∃ B : ℝ, 0 < B ∧ ∀ᶠ T : ℝ in atTop, ∀ X : ℝ, 0 < X →
-      ‖osc G T X‖ ≤ B * T^(1-2*(m:ℝ)) * (X^(3/4:ℝ) + X^(m:ℝ)) := by
+      ‖osc G T X‖ ≤ B * T^(1-2*(m:ℝ)) * (X^(15/16:ℝ) + X^(m:ℝ)) := by
   obtain ⟨n,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
   obtain ⟨A,ha,he⟩ := hg
   obtain ⟨C,hc,hk⟩ := pointwise n
