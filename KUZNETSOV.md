@@ -110,7 +110,21 @@ The [strip estimate](Maass/CuspAverage.lean) now bounds the smoothed wave unifor
 
 **Passing to compact operators.** Point evaluation of $A^2$ on continuous representatives gives a bounded linear functional at each point of the fundamental domain. [Bessel's inequality and integration](Maass/SquareCompact.lean) bound the sum of $\|A^2b_i\|^2$ over any finite subset of a Hilbert basis. Truncations therefore converge to $A^2$ in operator norm. Finally $\|A(x-y)\|^2\le \|A^2(x-y)\|\,\|x-y\|$ transfers finite covers of the image of the unit ball to the image under $A$. Thus [$A$ is compact](Maass/GaussianCompact.lean).
 
-**What remains.** [Joint.GaussianFamily.basis](Maass/GaussianCompact.lean) constructs the mode basis from bounded symmetric operators on the whole cusp space with the prescribed action. The outstanding construction must preserve cuspidality, commute across scales and with reflection and Hecke, and supply a separating sequence with continuous automorphic representatives in its ranges.
+## Commutation of the Gaussian operators
+
+[Joint.RadialFamily.basis](Maass/GaussianCommutation.lean) derives all the commutation relations from symmetry, the specified action on continuous cusp waves, and a separating sequence with continuous output.
+
+**Affine maps.** The map $(y,x)\mapsto (|c|y,cx+b)$ for $c\ne 0$ preserves the Gaussian kernel. In the integral it takes $(w,d)$ to $(w+\log|c|,cd)$. The [Jacobian](Maass/GaussianAffine.lean) cancels the change in the hyperbolic density. The case $c=-1$, $b=0$ gives reflection. Summing over the triangular representatives gives the Hecke relation. To extend commutation from continuous cusp waves to arbitrary vectors, [test the difference](Maass/GaussianOperators.lean) against the ranges of the separating sequence. Symmetry moves both operators onto the continuous test vector.
+
+**Changing scales.** At frequency one the two successive kernels have product
+
+$$
+P(t,u,s)P(s,v,r)=\exp[-\pi(Ae^{-s}+Be^s)],
+$$
+
+where $A=e^{t+u}+e^{v+r}$ and $B=e^{t-u}+e^{u-t}+e^{v-r}+e^{r-v}$. Interchanging $u$ and $v$ leaves $AB$ unchanged. Thus the two products differ by a translation in $s$. The [absolute convergence proof](Maass/RadialCompose.lean) uses the weighted strip estimate to justify exchanging the two integrations. The Hecke relation then transfers equality to all positive modes, reflection gives the negative modes and cuspidality gives zero. [Fourier uniqueness](Maass/GaussianCommutation.lean) and the same symmetry argument give commutation on the entire space.
+
+**What remains.** Construct bounded symmetric operators on the cusp space with this Gaussian action. Produce a sequence of scales with continuous representatives in the ranges and trivial common kernel.
 
 ## The geometric calculation
 

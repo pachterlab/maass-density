@@ -58,7 +58,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.FirstMode},
-    {module := `Maass.GaussianCompact}] {}
+    {module := `Maass.GaussianCommutation}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -579,3 +579,20 @@ def main : IO Unit := do
     `Maass.Kuz.Cancellation.compact_of_wave] seriesInputs
   check env `Maass.Kuz.Joint.GaussianFamily.basis [gaussianCompact,
     `Maass.Kuz.Joint.Smoothing.of_gaussian, convolution, decay, gap, family] (spectral ++ separated)
+  let affine := `Maass.Kuz.Covariance.Matches.moved_ae
+  let radialHecke := `Maass.Kuz.Joint.RadialFamily.hecke
+  let radialReflection := `Maass.Kuz.Joint.RadialFamily.reflection
+  let pairSwap := `Maass.Kuz.Radial.Compose.commute
+  let radialCommute := `Maass.Kuz.Joint.RadialFamily.commute
+  check env affine [`Maass.Kuz.Covariance.change_density,
+    `Maass.Kuz.Covariance.change_measure, convergence] seriesInputs
+  check env radialHecke [affine, `Maass.Kuz.Covariance.Matches.hecke,
+    `Maass.Kuz.Joint.RadialFamily.extend, cuspAction] seriesInputs
+  check env radialReflection [affine, `Maass.Kuz.Covariance.Matches.reflect,
+    `Maass.Kuz.Joint.RadialFamily.extend, `Maass.Kuz.Tri.reflected_ae] seriesInputs
+  check env pairSwap [`Maass.Kuz.Radial.Compose.invariant, `Maass.Kuz.Radial.Compose.kernel,
+    `Maass.Kuz.Radial.Compose.pair_int, `Maass.Kuz.Radial.mean_integrable] seriesInputs
+  check env radialCommute [pairSwap, convolution, radialHecke, radialReflection,
+    `Maass.Kuz.Joint.RadialFamily.circle_unique] seriesInputs
+  check env `Maass.Kuz.Joint.RadialFamily.basis [radialCommute, gaussianCompact,
+    `Maass.Kuz.Joint.GaussianFamily.basis, decay, gap, family] (spectral ++ separated)
