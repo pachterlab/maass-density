@@ -1,6 +1,6 @@
 # The harmonic one-level density
 
-The target is [Alpoge–Miller, Theorem 1.2](https://arxiv.org/pdf/1301.5702v2#page=6), with the harmonic normalization on [page 4 of the review](review/Alpoge.pdf#page=4). The main Lean result is [`Maass.Density.harmonic_one_level`](Maass/TracePowers.lean#L504). It is a **conditional theorem**. Its arguments display the outstanding inputs. Constructing them for the level-one Maass spectrum remains open in this project.
+The target is [Alpoge–Miller, Theorem 1.2](https://arxiv.org/pdf/1301.5702v2#page=6), with the harmonic normalization on [page 4 of the review](review/Alpoge.pdf#page=4). The main Lean result is [`KernelModel.from_mellin`](Maass/MellinCompletion.lean#L191), with an intermediate version [`KernelModel.from_completion`](Maass/ExplicitFormula.lean#L108). It is a **conditional theorem**. Its arguments display the outstanding inputs. Constructing them for the level-one Maass spectrum remains open in this project.
 
 ## Statement and conventions
 
@@ -38,7 +38,7 @@ The quantities here are given by explicit sums and integrals. This arithmetic re
 |---|---|
 | [`Spectrum`](Maass/Density.lean#L588), [`Discrete`](Maass/Weyl.lean#L13) | Realize the [operator model](Maass/Cuspidal.lean#L278) on level-one cusp forms of both parities. Identify the first Fourier coefficient and the complex numbers `s.rho u j` with the nontrivial zeros of the corresponding completed $L$-function, with multiplicity. `Spectrum` alone stores arrays of numbers. |
 | [`PrimePowerKuznetsov`](Maass/TracePowers.lean#L481) | Establish Kuznetsov at $n=p^j$ for every prime and every $j\ge0$, with the correct constants, the transformation of the paired Bessel integral and the integral interchange. See [Liu–Qi, (A.4)–(A.14)](https://arxiv.org/pdf/1908.06348v2#page=19) and [Streipel, Section 2.1 and Lemma 12](https://arxiv.org/pdf/2202.01911#page=5). |
-| [`HeckeFormula`](Maass/TracePowers.lean#L199) | Establish the per-form explicit formula with convergence of the zero sum, all Euler terms expressed through Hecke eigenvalues, the conductor term $F(0)\log(1+t_u^2)/L$ and a uniform gamma error $O(1/\log T)$. |
+| [`HeckeData`](Maass/ExplicitFormula.lean#L18) | Supply the [normalized Fourier data](#constructing-the-completion-by-mellin-transform), zero counts, good heights and Euler expansion, or directly verify the [analytic inputs](#the-explicit-formula) on the completions. Lean derives `HeckeFormula` from these data. |
 
 ### The spectral construction
 
@@ -49,7 +49,80 @@ The quantities here are given by explicit sums and integrals. This arithmetic re
 3. Choose an orthonormal basis of every joint eigenspace. At each $\epsilon>0$ the images of distinct basis vectors with $|z|\ge\epsilon$ under $R$ are at least $\epsilon$ apart. Compactness makes this set [finite](Maass/Cuspidal.lean#L23), counting multiplicity. The union over $\epsilon=1/(n+1)$ is countable, and infinite dimension makes it infinite. [Enumeration](Maass/Cuspidal.lean#L86) produces a Hilbert basis without assuming separability or a counting law.
 4. For $R=(1+\Delta)^{-1}$ and an eigenvalue $z$ of $R$, [put](Maass/Cuspidal.lean#L165) $t=\sqrt{1/z-5/4}$. Positivity, injectivity and the norm bound give $0<z\le4/5$. The same finiteness argument gives $t_n\to\infty$ in any enumeration. The squared norms equal one and $|\lambda_n(m)|\le\|T_m\|$.
 
-The [operator reduction](Maass/Cuspidal.lean#L313) asks for the two formula identities on joint eigenbases with the specified coefficient and zero maps. It returns one basis with both density limits. Those maps are still free inputs. The concrete task includes constructing the cuspidal space, proving infinite dimension, realizing its resolvent and verifying the factorization, positivity, injectivity, spectral gap and Hecke laws. The bound $4/5$ encodes $\Delta\ge1/4$. No lower bound for the modular Laplacian follows from compactness alone. A factorization on the cuspidal space suffices, so this approach makes no compactness assumption on the continuous spectrum.
+The [combined reduction](Maass/ExplicitFormula.lean#L108) asks for the trace identity and completed functions on joint eigenbases with the specified coefficient and zero maps. It returns one basis with both density limits. Those maps are still free inputs. The concrete task includes constructing the cuspidal space, proving infinite dimension, realizing its resolvent and verifying the factorization, positivity, injectivity, spectral gap and Hecke laws. The bound $4/5$ encodes $\Delta\ge1/4$. No lower bound for the modular Laplacian follows from compactness alone. A factorization on the cuspidal space suffices, so this approach makes no compactness assumption on the continuous spectrum.
+
+### The explicit formula
+
+[HeckeData.formula](Maass/ExplicitFormula.lean#L67) proves the [explicit formula used in the averaging proof](Maass/TracePowers.lean#L199). The data for a given spectrum are fixed before choosing $F$, $T$ or the support bound $b$. Write $\Lambda_u$ for the completed function, $t=t_u$ and $\delta\in\{0,1\}$ for the parity. The precise inputs are as follows.
+
+* Each $\Lambda_u$ is entire and satisfies $\Lambda_u(1-z)=\epsilon_u\Lambda_u(z)$ with $\epsilon_u\ne0$. Its zeros lie in $0\le\Re z\le1$. The [list of zeros](Maass/ZeroContour.lean#L95) contains each zero as many times as its analytic order. Its count through height $V\ge1$ is $O_u(V^2)$.
+* Fix a common $c>1$. For each form there is a [sequence of heights](Maass/ZeroContour.lean#L266) $Y\to\infty$ such that the two horizontal segments from $1-c$ to $c$ at heights $\pm Y$ avoid zeros and $|\Lambda_u'/\Lambda_u|\le K_u Y$ there. The constants and heights can depend on the form.
+* On $\Re z=c$, the [logarithmic derivative](Maass/ExplicitFormula.lean#L18) has the following expansion with an absolutely convergent prime-power series. Here $\psi=\Gamma'/\Gamma$.
+
+$$
+\frac{\Lambda'_u}{\Lambda_u}(z)
+= \frac12\sum_{\pm}\psi\left(\frac{z+\delta\pm it}{2}\right)
+  -\log\pi-\sum_p\sum_{j\ge1}(\log p)\,a_u(p,j)\,p^{-jz}.
+$$
+
+The [coefficient](Maass/EulerLine.lean#L99) is $\lambda_u(p)$ at $j=1$, $\lambda_u(p^2)-1$ at $j=2$, and $\lambda_u(p^j)-\lambda_u(p^{j-2})$ at higher powers. The expansion specifies the function on a single line. It contains no zero sum or test function.
+
+**Counting the zeros.** Set $H(z)=\int F(v)e^{Lv(z-1/2)}\,dv$, with $L=2\log T$. The [weighted argument principle](Maass/Contour.lean#L666) gives the finite sum in each rectangle. The [matching of multiplicities](Maass/ZeroContour.lean#L130) groups the list by the complex value of each zero. Fourth-order decay and the quadratic count give [absolute convergence](Maass/ZeroContour.lean#L173). Evenness of $F$ and the functional equation make the oriented vertical integrals equal. At the selected heights the horizontal integrals are $O_{u,F,T}(1/Y)$. The [limiting identity](Maass/ZeroContour.lean#L330) is
+
+$$
+\sum_j H(\rho_{u,j})
+=\frac1\pi\int_{\mathbb R} H(c+iy)\frac{\Lambda_u'}{\Lambda_u}(c+iy)\,dy.
+$$
+
+**Evaluating the prime powers.** [Fourier inversion](Maass/EulerLine.lean#L49) applied to $F(v)e^{Lv(c-1/2)}$ gives, for every real $x$,
+
+$$
+\int_{\mathbb R} H(c+iy)e^{-x(c+iy)}\,dy
+=\frac{2\pi}{L}F(x/L)e^{-x/2}.
+$$
+
+Apply this at $x=j\log p$. Lean [justifies termwise integration](Maass/EulerLine.lean#L161) and uses support to [recover the finite sums](Maass/EulerLine.lean#L218) with the exact factor $-2$ in front of `heckeEuler`.
+
+**Bounding the gamma remainder.** The [digamma series](Maass/Digamma.lean#L327) gives a [uniform estimate](Maass/Digamma.lean#L462) for $\Re w\ge1/4$,
+
+$$
+\left|\psi(w)-\log(1+|w|)\right|\le 15+|\gamma|.
+$$
+
+Splitting at $\lceil |w|\rceil+1$ isolates a harmonic sum. The remaining finite sum of reciprocals has norm at most 9, the tail at most 4, and replacing the harmonic sum by the logarithm costs at most 2. This works when $y$ is close to either $t$ or $-t$. On $1/2\le\Re z\le c$ the two gamma terms together, including $-\log\pi$, differ from $\frac12\log(1+t^2)$ by $O_c(1+y^2)$. The [contour shift](Maass/GammaLine.lean#L234) moves this remainder to $\Re z=1/2$. There the product with $H$ is bounded by $C_{F,c}/(1+L^2y^2)$. [Integration](Maass/GammaLine.lean#L269) gives an error $O_{F,c}(1/\log T)$ uniform in $u$. The frequency-zero calculation gives the conductor term. Thus [the per-form sum](Maass/ExplicitFormula.lean#L57) equals
+
+$$
+F(0)\frac{\log(1+t^2)}{L}
+-2\sum_p\sum_{j\ge1}\frac{(\log p)\,a_u(p,j)}{L p^{j/2}}
+F\left(\frac{j\log p}{L}\right)+O_{F,c}(1/\log T).
+$$
+
+The [combined proof](Maass/ExplicitFormula.lean#L108) takes the operator model, the prime-power trace identity and these analytic data. It constructs the joint basis and derives the explicit formula on that basis before averaging.
+
+### Constructing the completion by Mellin transform
+
+[KernelModel.from_mellin](Maass/MellinCompletion.lean#L191) supplies the completed functions in the preceding proof from [normalized Fourier data](Maass/MellinCompletion.lean#L57). The new hypotheses refer to a locally integrable function $f$ on the positive real axis, intended to come from the restriction of an even form or the horizontal derivative of an odd form. For $\delta=0$ or $1$ define
+
+$$
+B_{\delta,t}(y)=4y^\delta K_{it}(2\pi y),\qquad
+f(y)=\sum_{n\ge1}\lambda_u(n)B_{\delta,t}(ny).
+$$
+
+We use [Schläfli's integral](Maass/MellinK.lean#L19) to define $K$ on positive arguments. The [Mellin calculation](Maass/MellinK.lean#L211) gives
+
+$$
+\mathcal M B_{\delta,t}(s)
+=\pi^{-(s+\delta)}
+\Gamma\left(\frac{s+\delta-it}{2}\right)
+\Gamma\left(\frac{s+\delta+it}{2}\right)
+\quad(\Re s>0).
+$$
+
+The factor 4 cancels the factor $1/4$ coming from the change of scale. The [integral of the norm](Maass/MellinK.lean#L232) of each term scales by $|\lambda_u(n)|n^{-\Re s}$. Absolute convergence of the ordinary Dirichlet series for $\Re s>1$ therefore gives the [product formula](Maass/MellinK.lean#L262) for $\Lambda_u(s)=\mathcal M f(s)$ there. The [logarithmic derivative of the product](Maass/MellinCompletion.lean#L122) recovers exactly the two shifted digamma terms and $-\log\pi$.
+
+Assume rapid decay of $f$ at infinity and $f(1/y)=\epsilon y f(y)$ for $y>0$ with $\epsilon\ne0$. Lean derives [rapid decay at zero](Maass/MellinCompletion.lean#L73), entireness, and $\Lambda_u(1-s)=\epsilon^{-1}\Lambda_u(s)$. Nonvanishing of the ordinary Dirichlet series on $\Re s>1$ then confines the zeros to the [closed strip](Maass/MellinCompletion.lean#L116).
+
+To apply this proof, the actual eigenforms must have these Fourier expansions, decay and inversion laws. The [remaining inputs](Maass/MellinCompletion.lean#L143) include the ordinary Dirichlet series properties, its logarithmic derivative expansion on one line, the enumeration and growth of the zeros of the resulting transform, and the good heights. Neither the identification of this $K$ with the Fourier modes on the modular surface nor the odd-form differentiation has been formalized.
 
 ## 1. A fourth moment in place of Weil's bound
 
@@ -252,4 +325,4 @@ The [averaging argument](Maass/TracePowers.lean#L235) proves summability of the 
 
 ## Checking the result
 
-Run `lake build` from the repository root, followed by `lake env lean --run CheckDependencies.lean`. The [dependency check](CheckDependencies.lean) follows project declarations in the compiled terms and tests which route each theorem uses. The output of `#print axioms` identifies the logical dependencies of each proof. In particular, it leaves the hypotheses in the type of `harmonic_one_level`. The analytic constructions in the table still have to be supplied to obtain an unconditional result.
+Run `lake build` from the repository root, followed by `lake env lean --run CheckDependencies.lean`. The [dependency check](CheckDependencies.lean) follows project declarations in the compiled terms and tests which route each theorem uses. The output of `#print axioms` identifies the logical dependencies of each proof. The checker also verifies the three expected logical axioms for each target. The hypotheses remain in the types of `KernelModel.from_completion` and `KernelModel.from_mellin`. The analytic constructions in the table still have to be supplied to obtain an unconditional result.
