@@ -16,7 +16,7 @@ Lean checks that $f$ is real and even, $f(0)=1$, $v$ is a smooth even nonnegativ
 
 Fix $Y=1/6$ and $T=12n+1$. Each sampled argument $x=(\pi Y/T)\cos(\pi\alpha/T)$ is positive. For $j=2,3,4$ the proof gives $q^{(j)}(x)\ge c_j x^{10-j}$ near zero. On the $n$ indices $2n<\alpha\le 3n$, both sine and cosine of $\pi\alpha/T$ are at least $1/2$. The imaginary component of (2) and the real components of (3) and (4) have a fixed sign throughout the grid. Each selected term contributes at least a positive constant times $T^{-9}$, including its prefactor.
 
-Consequently $T^9 |A_g^{(j)}|$ is unbounded for all three sums. At this fixed $Y$, every asserted bound would keep it bounded. This is sufficient to refute all three claims. The numerical example in the review uses $Y=1/8$ and Riemann sums instead.
+Consequently $T^9 |A_g^{(j)}|$ is unbounded for all three sums. At this fixed $Y$, every asserted bound would keep it bounded. This is sufficient to refute all three claims. The [numerical illustration](review/check.py) uses the same $Y=1/6$ and $T=12n+1$ with a concrete bump of the same support. It also checks the limiting Riemann sums.
 
 ## Lemma 3.7
 
@@ -34,7 +34,7 @@ $$
 A(t)^2 = \frac{1-e^{-2\pi t}}{2\pi}.
 $$
 
-The formula under review would give $A(t)=|c_{14}|(1-1/(12t))+O(t^{-2})$. Its leading constant is forced to be $1/\sqrt{2\pi}$ in modulus. The term of order $1/t$ is then impossible. This proof avoids any assumed asymptotic for the Bessel function. The earlier review gives a separate argument along $x=r^6$.
+The formula under review would give $A(t)=|c_{14}|(1-1/(12t))+O(t^{-2})$. Its leading constant is forced to be $1/\sqrt{2\pi}$ in modulus. The term of order $1/t$ is then impossible. This proof avoids any assumed asymptotic for the Bessel function. The [manuscript](review/Alpoge.pdf#page=21) gives a separate argument along $x=r^6$.
 
 ## Proposition 3.3
 
@@ -80,4 +80,4 @@ The Bessel functions in these tests are defined in the representation used in ea
 
 ## Subsequent work
 
-The [density proof](THEOREM12.md) uses the [review's](review/Alpoge.pdf) harmonic normalization $|a_1|^2/(\cosh(\pi t_u)\|u\|_2^2)$ in the standard Fourier expansion. Lean proves the limit on the arithmetic side without a zeta zero-density estimate. The remaining work is to construct the Maass spectrum and its zeros and prove the required Kuznetsov identity and per-form explicit formula. No priority claim is made here.
+The [density proof](THEOREM12.md) uses the [review's](review/Alpoge.pdf) harmonic normalization $|a_1|^2/(\cosh(\pi t_u)\|u\|_2^2)$ in the standard Fourier expansion. The [proof](Maass/Unconditional.lean#L28) constructs the basis, the completed functions and their zero lists. It proves the level-one prime-power Kuznetsov identity and the per-form explicit formula, then uses the [direct prime estimate](Maass/PrimeMean.lean#L244). The one-level limit holds at real scales and along the odd integers. It does not settle the unweighted average on an orthonormal basis.

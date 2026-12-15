@@ -1,0 +1,362 @@
+{
+  "direction": "input to result",
+  "displayed_edges": [
+    [
+      "average",
+      "combine"
+    ],
+    [
+      "basis",
+      "trace"
+    ],
+    [
+      "basislimit",
+      "density"
+    ],
+    [
+      "combine",
+      "basislimit"
+    ],
+    [
+      "formula",
+      "combine"
+    ],
+    [
+      "gram",
+      "tracebasis"
+    ],
+    [
+      "mean",
+      "twist"
+    ],
+    [
+      "mertens",
+      "average"
+    ],
+    [
+      "mixed",
+      "tracebasis"
+    ],
+    [
+      "moduli",
+      "average"
+    ],
+    [
+      "moduli",
+      "tracebasis"
+    ],
+    [
+      "osc",
+      "average"
+    ],
+    [
+      "primes",
+      "average"
+    ],
+    [
+      "trace",
+      "density"
+    ],
+    [
+      "tracebasis",
+      "basislimit"
+    ],
+    [
+      "tracebasis",
+      "trace"
+    ],
+    [
+      "twist",
+      "primes"
+    ],
+    [
+      "zeros",
+      "basislimit"
+    ],
+    [
+      "zeta",
+      "primes"
+    ]
+  ],
+  "isolated": [
+    "bessel",
+    "exp",
+    "pole",
+    "three"
+  ],
+  "lean_decls": {
+    "average": "Maass.Density.harmonic_one_level",
+    "basis": "Maass.Kuz.Hyperbolic.basis",
+    "basislimit": "Maass.Kuz.ModeBasis.density",
+    "bessel": "Maass.Bessel.lemma37_false",
+    "combine": "Maass.Density.Explicit.HeckeData.harmonic",
+    "density": "Maass.Kuz.harmonic_one_level_density",
+    "exp": "Maass.Laplace.no_exp",
+    "formula": "Maass.Density.Explicit.HeckeData.formula",
+    "gram": "Maass.Kuz.incomplete_gram",
+    "mean": "Maass.Dirichlet.mean_square",
+    "mertens": "Maass.Mertens.weighted",
+    "mixed": "Maass.Kuz.prime_pairings",
+    "moduli": "Maass.Kloosterman.bound",
+    "osc": "Maass.Density.oscillatory_bound",
+    "pole": "Maass.clockwise",
+    "primes": "Maass.Density.prime_eisenstein",
+    "three": "Maass.lemma36_false",
+    "trace": "Maass.Kuz.levelOne_kuznetsov",
+    "tracebasis": "Maass.Kuz.ModeBasis.trace_formula",
+    "twist": "Maass.Dirichlet.twisted_mean",
+    "zeros": "Maass.Kuz.ModeBasis.completion",
+    "zeta": "Maass.OneLine.reciprocal_bound"
+  },
+  "paper_ids": {
+    "bessel": "prop:bessel",
+    "density": "thm:density",
+    "exp": "prop:exp",
+    "mertens": "lem:mertens",
+    "moduli": "lem:moduli",
+    "osc": "lem:osc",
+    "pole": "lem:pole",
+    "primes": "prop:primes",
+    "three": "prop:three",
+    "trace": "thm:trace"
+  },
+  "reachable_pairs": [
+    [
+      "average",
+      "basislimit"
+    ],
+    [
+      "average",
+      "combine"
+    ],
+    [
+      "average",
+      "density"
+    ],
+    [
+      "basis",
+      "density"
+    ],
+    [
+      "basis",
+      "trace"
+    ],
+    [
+      "basislimit",
+      "density"
+    ],
+    [
+      "combine",
+      "basislimit"
+    ],
+    [
+      "combine",
+      "density"
+    ],
+    [
+      "formula",
+      "basislimit"
+    ],
+    [
+      "formula",
+      "combine"
+    ],
+    [
+      "formula",
+      "density"
+    ],
+    [
+      "gram",
+      "basislimit"
+    ],
+    [
+      "gram",
+      "density"
+    ],
+    [
+      "gram",
+      "trace"
+    ],
+    [
+      "gram",
+      "tracebasis"
+    ],
+    [
+      "mean",
+      "average"
+    ],
+    [
+      "mean",
+      "basislimit"
+    ],
+    [
+      "mean",
+      "combine"
+    ],
+    [
+      "mean",
+      "density"
+    ],
+    [
+      "mean",
+      "primes"
+    ],
+    [
+      "mean",
+      "twist"
+    ],
+    [
+      "mertens",
+      "average"
+    ],
+    [
+      "mertens",
+      "basislimit"
+    ],
+    [
+      "mertens",
+      "combine"
+    ],
+    [
+      "mertens",
+      "density"
+    ],
+    [
+      "mixed",
+      "basislimit"
+    ],
+    [
+      "mixed",
+      "density"
+    ],
+    [
+      "mixed",
+      "trace"
+    ],
+    [
+      "mixed",
+      "tracebasis"
+    ],
+    [
+      "moduli",
+      "average"
+    ],
+    [
+      "moduli",
+      "basislimit"
+    ],
+    [
+      "moduli",
+      "combine"
+    ],
+    [
+      "moduli",
+      "density"
+    ],
+    [
+      "moduli",
+      "trace"
+    ],
+    [
+      "moduli",
+      "tracebasis"
+    ],
+    [
+      "osc",
+      "average"
+    ],
+    [
+      "osc",
+      "basislimit"
+    ],
+    [
+      "osc",
+      "combine"
+    ],
+    [
+      "osc",
+      "density"
+    ],
+    [
+      "primes",
+      "average"
+    ],
+    [
+      "primes",
+      "basislimit"
+    ],
+    [
+      "primes",
+      "combine"
+    ],
+    [
+      "primes",
+      "density"
+    ],
+    [
+      "trace",
+      "density"
+    ],
+    [
+      "tracebasis",
+      "basislimit"
+    ],
+    [
+      "tracebasis",
+      "density"
+    ],
+    [
+      "tracebasis",
+      "trace"
+    ],
+    [
+      "twist",
+      "average"
+    ],
+    [
+      "twist",
+      "basislimit"
+    ],
+    [
+      "twist",
+      "combine"
+    ],
+    [
+      "twist",
+      "density"
+    ],
+    [
+      "twist",
+      "primes"
+    ],
+    [
+      "zeros",
+      "basislimit"
+    ],
+    [
+      "zeros",
+      "density"
+    ],
+    [
+      "zeta",
+      "average"
+    ],
+    [
+      "zeta",
+      "basislimit"
+    ],
+    [
+      "zeta",
+      "combine"
+    ],
+    [
+      "zeta",
+      "density"
+    ],
+    [
+      "zeta",
+      "primes"
+    ]
+  ],
+  "revision": "ce1c641c34ce6425e609a6d41093ede483c0dfcd"
+}

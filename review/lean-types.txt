@@ -1,0 +1,51 @@
+Maass.Kuz.harmonic_one_level_density :
+  ∃ m zeros,
+    have s := m.spec zeros;
+    Nonempty (Maass.Density.Explicit.MellinData s) ∧
+      Maass.Density.Discrete s ∧
+        (∀ {h : ℂ → ℂ} {M : ℕ},
+            Maass.Density.PaleyWiener h M → 1 ≤ M → Maass.Density.PrimePowerKuznetsov s (Maass.Density.window h)) ∧
+          ∀ {F : ℝ → ℂ} {h : ℂ → ℂ} {M : ℕ},
+            4 ≤ M →
+              Maass.Density.PaleyWiener h M →
+                ContDiff ℝ (↑⊤) F →
+                  Function.Even F →
+                    tsupport F ⊆ Set.Ioo (-Maass.Density.radius M) (Maass.Density.radius M) →
+                      (∀ᶠ (Y : ℝ) in Filter.atTop, Maass.Density.trace s (Maass.Density.window h) Y 1 ≠ 0) ∧
+                        Filter.Tendsto (Maass.Density.average s (Maass.Density.window h) F) Filter.atTop
+                            (nhds (F 0 + Maass.Density.test F 0 / 2)) ∧
+                          Filter.Tendsto (fun n => Maass.Density.average s (Maass.Density.window h) F ↑(2 * n + 1))
+                            Filter.atTop (nhds (F 0 + Maass.Density.test F 0 / 2))
+'Maass.Kuz.harmonic_one_level_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+Maass.Kuz.levelOne_kuznetsov :
+  ∃ m,
+    ∀ (zeros : ↥Maass.Kuz.levelCusp → ℕ → ℂ) {h : ℂ → ℂ} {M : ℕ},
+      Maass.Density.PaleyWiener h M → 1 ≤ M → Maass.Density.PrimePowerKuznetsov (m.spec zeros) (Maass.Density.window h)
+'Maass.Kuz.levelOne_kuznetsov' depends on axioms: [propext, Classical.choice, Quot.sound]
+Maass.Kloosterman.bound : ∃ A, 0 < A ∧ ∀ (m c : ℕ), 1 ≤ c → ‖Maass.Kloosterman.normalized m c‖ ≤ A * ↑c ^ (-(1 / 8))
+'Maass.Kloosterman.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Maass.Density.oscillatory_bound {m : ℕ} (hm : 0 < m) {G : ℝ → ℝ → ℝ} (hg : Maass.Density.Moments G m) :
+  ∃ B,
+    0 < B ∧
+      ∀ᶠ (T : ℝ) in Filter.atTop,
+        ∀ (X : ℝ), 0 < X → ‖Maass.Density.osc G T X‖ ≤ B * T ^ (1 - 2 * ↑m) * (X ^ (15 / 16) + X ^ ↑m)
+'Maass.Density.oscillatory_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Maass.Density.prime_eisenstein {h : ℂ → ℂ} {m : ℕ} {b : ℝ} {F : ℝ → ℂ} (hw : Maass.Density.PaleyWiener h m) (hm : 1 ≤ m)
+  (hf : Maass.Density.BoundedTest F) (hb : 0 < b) (h2 : b < 2) :
+  Maass.Density.BelowMass fun T =>
+    ‖Maass.Density.block F (Maass.Density.eisenstein (Maass.Density.zetaWeight (Maass.Density.window h))) 1 (2 * b) T‖
+'Maass.Density.prime_eisenstein' depends on axioms: [propext, Classical.choice, Quot.sound]
+Maass.Mertens.weighted {F : ℝ → ℂ} (hc : ContDiff ℝ 1 F) {b : ℝ} (hb : 0 < b) :
+  Filter.Tendsto (Maass.Mertens.smoothSum F b) Filter.atTop (nhds (∫ (x : ℝ) in 0..b, F x))
+'Maass.Mertens.weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+Maass.clockwise {T : ℕ} (hT : Odd T) (k : ℕ) (F : ℂ → ℂ) (hF : ContinuousAt F (Maass.pole T k)) :
+  Filter.Tendsto (fun z => -2 * ↑Real.pi * Complex.I * (z - Maass.pole T k) * Maass.integrand T F z)
+    (nhdsWithin (Maass.pole T k) {Maass.pole T k}ᶜ) (nhds (2 * Complex.I * ↑T ^ 2 * ↑k ^ 2 * F (Maass.pole T k)))
+'Maass.clockwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+Maass.Laplace.no_exp (b : ℕ → ℝ) (hs : Summable fun k => |b k|) (hb : b 0 ≠ 0) : ¬Maass.Laplace.Small b
+'Maass.Laplace.no_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Maass.lemma36_false :
+  ∃ h, Maass.TestWeight h ∧ ¬Maass.Estimate h 2 5 9 ∧ ¬Maass.Estimate h 3 5 10 ∧ ¬Maass.Estimate h 4 6 11
+'Maass.lemma36_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+Maass.Bessel.lemma37_false : ¬Maass.Bessel.Printed
+'Maass.Bessel.lemma37_false' depends on axioms: [propext, Classical.choice, Quot.sound]

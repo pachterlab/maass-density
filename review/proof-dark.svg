@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1052" viewBox="0 0 1080 1052" role="img" aria-labelledby="title desc">
+<title id="title">Figure 1. Proof of harmonic one-level density</title>
+<desc id="desc">Proof of harmonic one-level density. The Kloosterman bound enters both the trace and the prime-power average. The cosine kernel estimate, Eisenstein prime sum and weighted prime sum also enter that average. The explicit formula and the average give a density criterion. This criterion, the trace for a given basis and the completion of its L-functions give the density for that basis. Constructing a joint basis supplies the level-one Kuznetsov theorem. The last two results together give the density theorem. Four checks of the earlier proof are independent of this argument.</desc>
+<rect x="1" y="1" width="1078" height="1050" rx="16" stroke="#3B4D57" fill="#0D2430"/>
+<g font-family="Arial, Helvetica, DejaVu Sans, sans-serif" text-anchor="middle">
+<g text-anchor="start" font-weight="bold"><text x="29" y="50" font-size="17" letter-spacing="2.2" fill="#8FC1DD">FIGURE 1  ·  SPAN</text>
+<text x="28" y="90" font-size="32" fill="#F2F3F4">The density theorem</text>
+<path d="M28 864 H1052" stroke="#3B4D57" stroke-width="2"/>
+<text x="28" y="909" font-size="25" fill="#F2F3F4">Independent checks of the argument of Alpöge and Miller</text></g>
+<g stroke="#B4BBBF" stroke-width="2.1" fill="none" stroke-linejoin="round">
+<path d="M610 460 C610 477 555 474 555 491"/>
+<path d="M550 489 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M135 573 C135 590 182 586 182 603"/>
+<path d="M177 601 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M706 695 C706 721 641 714 641 740"/>
+<path d="M636 738 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M615 573 C615 596 706 590 706 613"/>
+<path d="M701 611 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M913 460 C913 477 675 474 675 491"/>
+<path d="M670 489 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M116 206 C116 305 104 279 104 378"/>
+<path d="M99 376 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M792 96 C792 112 792 108 792 124"/>
+<path d="M787 122 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M956 339 C956 361 700 356 700 378"/>
+<path d="M695 376 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M235 206 C235 305 187 279 187 378"/>
+<path d="M182 376 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M378 339 C378 361 520 356 520 378"/>
+<path d="M515 376 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M302 339 C302 361 270 356 270 378"/>
+<path d="M265 376 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M544 339 C544 361 580 356 580 378"/>
+<path d="M575 376 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M750 339 C750 361 640 356 640 378"/>
+<path d="M635 376 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M251 705 C251 725 439 720 439 740"/>
+<path d="M434 738 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M319 460 C319 595 383 560 573 594 Q591 598 591 613"/>
+<path d="M586 611 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M279 460 C279 542 320 521 320 603"/>
+<path d="M315 601 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M792 206 C792 223 789 220 789 237"/>
+<path d="M784 235 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M931 573 C931 596 821 590 821 613"/>
+<path d="M816 611 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+<path d="M540 206 C540 223 711 220 711 237"/>
+<path d="M706 235 l5 10 5 -10 Z" stroke="none" fill="#B4BBBF"/>
+</g>
+<g id="mean" transform="translate(792 59)">
+<rect x="-142" y="-35" width="284" height="70" rx="9" fill="#172D39" stroke="#849096" stroke-width="1.5"/>
+<text y="-4.5" font-size="20" fill="#F2F3F4">Dirichlet polynomial</text>
+<text y="18.5" font-size="20" fill="#F2F3F4">mean square</text>
+</g>
+<g id="gram" transform="translate(116 169)">
+<rect x="-88" y="-35" width="176" height="70" rx="9" fill="#172D39" stroke="#849096" stroke-width="1.5"/>
+<text y="-4.5" font-size="20" fill="#F2F3F4">Eisenstein</text>
+<text y="18.5" font-size="20" fill="#F2F3F4">inner products</text>
+</g>
+<g id="mixed" transform="translate(313 169)">
+<rect x="-89" y="-35" width="178" height="70" rx="9" fill="#172D39" stroke="#849096" stroke-width="1.5"/>
+<text y="-4.5" font-size="20" fill="#F2F3F4">Mixed</text>
+<text y="18.5" font-size="20" fill="#F2F3F4">pairings</text>
+</g>
+<g id="zeta" transform="translate(540 169)">
+<rect x="-100" y="-35" width="200" height="70" rx="9" fill="#172D39" stroke="#849096" stroke-width="1.5"/>
+<text y="-4.5" font-size="20" fill="#F2F3F4">Reciprocal zeta</text>
+<text y="18.5" font-size="20" fill="#F2F3F4">bound</text>
+</g>
+<g id="twist" transform="translate(792 169)">
+<rect x="-142" y="-35" width="284" height="70" rx="9" fill="#172D39" stroke="#849096" stroke-width="1.5"/>
+<text y="-4.5" font-size="20" fill="#F2F3F4">Twisted mean</text>
+<text y="18.5" font-size="20" fill="#F2F3F4">square</text>
+</g>
+<g id="moduli" transform="translate(340 292)">
+<rect x="-93" y="-45" width="186" height="90" rx="9" fill="#0A354D" stroke="#61A8CF" stroke-width="2"/>
+<text y="-19" font-size="18" font-weight="bold" fill="#8FC1DD">Lemma 3.1</text>
+<text y="6.5" font-size="20" fill="#F2F3F4">Kloosterman</text>
+<text y="29.5" font-size="20" fill="#F2F3F4">sums</text>
+</g>
+<g id="osc" transform="translate(544 292)">
+<rect x="-93" y="-45" width="186" height="90" rx="9" fill="#0A354D" stroke="#61A8CF" stroke-width="2"/>
+<text y="-19" font-size="18" font-weight="bold" fill="#8FC1DD">Lemma 3.2</text>
+<text y="18" font-size="20" fill="#F2F3F4">Cosine kernel</text>
+</g>
+<g id="primes" transform="translate(750 292)">
+<rect x="-95" y="-45" width="190" height="90" rx="9" fill="#0A354D" stroke="#61A8CF" stroke-width="2"/>
+<text y="-19" font-size="18" font-weight="bold" fill="#8FC1DD">Proposition 4.1</text>
+<text y="6.5" font-size="20" fill="#F2F3F4">Eisenstein</text>
+<text y="29.5" font-size="20" fill="#F2F3F4">prime sum</text>
+</g>
+<g id="mertens" transform="translate(956 292)">
+<rect x="-96" y="-45" width="192" height="90" rx="9" fill="#0A354D" stroke="#61A8CF" stroke-width="2"/>
+<text y="-19" font-size="18" font-weight="bold" fill="#8FC1DD">Lemma 5.1</text>
+<text y="6.5" font-size="20" fill="#F2F3F4">Weighted</text>
+<text y="29.5" font-size="20" fill="#F2F3F4">prime sum</text>
+</g>
+<g id="tracebasis" transform="translate(187 423)">
+<rect x="-152" y="-35" width="304" height="70" rx="9" fill="#172D39" stroke="#849096" stroke-width="1.5"/>
+<text y="-4.5" font-size="20" fill="#F2F3F4">Kuznetsov identity</text>
+<text y="18.5" font-size="20" fill="#F2F3F4">for a given basis</text>
+</g>
+<g id="average" transform="translate(610 423)">
+<rect x="-147" y="-35" width="294" height="70" rx="9" fill="#172D39" stroke="#849096" stroke-width="1.5"/>
+<text y="-4.5" font-size="20" fill="#F2F3F4">Averaging the</text>
+<text y="18.5" font-size="20" fill="#F2F3F4">prime-power sums</text>
+</g>
+<g id="formula" transform="translate(913 423)">
+<rect x="-139" y="-35" width="278" height="70" rx="9" fill="#172D39" stroke="#849096" stroke-width="1.5"/>
+<text y="-4.5" font-size="20" fill="#F2F3F4">Explicit formula</text>
+<text y="18.5" font-size="20" fill="#F2F3F4">for one form</text>
+</g>
+<g id="basis" transform="translate(135 536)">
+<rect x="-107" y="-35" width="214" height="70" rx="9" fill="#172D39" stroke="#849096" stroke-width="1.5"/>
+<text y="-4.5" font-size="20" fill="#F2F3F4">Construction of</text>
+<text y="18.5" font-size="20" fill="#F2F3F4">the Hecke basis</text>
+</g>
+<g id="combine" transform="translate(615 536)">
+<rect x="-146" y="-35" width="292" height="70" rx="9" fill="#172D39" stroke="#849096" stroke-width="1.5"/>
+<text y="-4.5" font-size="20" fill="#F2F3F4">Density from the trace</text>
+<text y="18.5" font-size="20" fill="#F2F3F4">and explicit formula</text>
+</g>
+<g id="zeros" transform="translate(931 536)">
+<rect x="-121" y="-35" width="242" height="70" rx="9" fill="#172D39" stroke="#849096" stroke-width="1.5"/>
+<text y="-4.5" font-size="20" fill="#F2F3F4">Completion and</text>
+<text y="18.5" font-size="20" fill="#F2F3F4">lists of zeros</text>
+</g>
+<g id="trace" transform="translate(251 658)">
+<rect x="-169" y="-45" width="338" height="90" rx="9" fill="#0A354D" stroke="#61A8CF" stroke-width="2"/>
+<text y="-19" font-size="18" font-weight="bold" fill="#8FC1DD">Theorem 2.1</text>
+<text y="6.5" font-size="20" fill="#F2F3F4">Level-one Kuznetsov</text>
+<text y="29.5" font-size="20" fill="#F2F3F4">at prime powers</text>
+</g>
+<g id="basislimit" transform="translate(706 658)">
+<rect x="-210" y="-35" width="420" height="70" rx="9" fill="#172D39" stroke="#849096" stroke-width="1.5"/>
+<text y="-4.5" font-size="20" fill="#F2F3F4">Density for a given basis</text>
+<text y="18.5" font-size="20" fill="#F2F3F4">with its own zero lists</text>
+</g>
+<g id="density" transform="translate(540 795)">
+<rect x="-247" y="-45" width="494" height="90" rx="9" fill="#8FC1DD" stroke="#8FC1DD" stroke-width="2"/>
+<text y="-10" font-size="18" font-weight="bold" fill="#001825">Theorem 1.1</text>
+<text y="22" font-size="26" font-weight="bold" fill="#001825">Harmonic one-level density</text>
+</g>
+<g id="pole" transform="translate(148 980)">
+<rect x="-120" y="-45" width="240" height="90" rx="9" fill="#272C2A" stroke="#E59B61" stroke-width="2"/>
+<text y="-19" font-size="18" font-weight="bold" fill="#EDB88F">Lemma 7.1</text>
+<text y="6.5" font-size="20" fill="#F2F3F4">Local contour</text>
+<text y="29.5" font-size="20" fill="#F2F3F4">factor</text>
+</g>
+<g id="exp" transform="translate(409 980)">
+<rect x="-120" y="-45" width="240" height="90" rx="9" fill="#272C2A" stroke="#E59B61" stroke-width="2"/>
+<text y="-19" font-size="18" font-weight="bold" fill="#EDB88F">Proposition 7.2</text>
+<text y="6.5" font-size="20" fill="#F2F3F4">Exponential</text>
+<text y="29.5" font-size="20" fill="#F2F3F4">remainder</text>
+</g>
+<g id="three" transform="translate(671 980)">
+<rect x="-120" y="-45" width="240" height="90" rx="9" fill="#272C2A" stroke="#E59B61" stroke-width="2"/>
+<text y="-19" font-size="18" font-weight="bold" fill="#EDB88F">Proposition 7.3</text>
+<text y="6.5" font-size="20" fill="#F2F3F4">Three failed</text>
+<text y="29.5" font-size="20" fill="#F2F3F4">decay estimates</text>
+</g>
+<g id="bessel" transform="translate(932 980)">
+<rect x="-120" y="-45" width="240" height="90" rx="9" fill="#272C2A" stroke="#E59B61" stroke-width="2"/>
+<text y="-19" font-size="18" font-weight="bold" fill="#EDB88F">Proposition 7.4</text>
+<text y="6.5" font-size="20" fill="#F2F3F4">Bessel</text>
+<text y="29.5" font-size="20" fill="#F2F3F4">expansion</text>
+</g>
+</g>
+</svg>

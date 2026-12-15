@@ -1,6 +1,6 @@
 # The harmonic one-level density
 
-[Maass.Kuz.harmonic_one_level_density](Maass/Unconditional.lean#L28) proves the harmonic formulation of [Alpoge–Miller, Theorem 1.2](https://arxiv.org/pdf/1301.5702v2#page=6) unconditionally. The normalization follows [page 4 of the review](review/Alpoge.pdf#page=4). The proof constructs the cusp basis and its zeros, then proves both the [prime-power Kuznetsov identity](Maass/Unconditional.lean#L18) and the density limit for this same spectrum. Neither RH nor GRH is a hypothesis.
+[Maass.Kuz.harmonic_one_level_density](Maass/Unconditional.lean#L28) proves the harmonic formulation of [Alpöge–Miller, Theorem 1.2](https://arxiv.org/pdf/1301.5702v2#page=6). The manuscript defines the harmonic weight on [page 3](review/Alpoge.pdf#page=3) and explains the correction in [Section 7.1.1](review/Alpoge.pdf#page=18). The proof constructs the cusp basis and its zeros, then proves both the [prime-power Kuznetsov identity](Maass/Unconditional.lean#L18) and the density limit for this same spectrum. Neither RH nor GRH is a hypothesis.
 
 ## Statement and conventions
 
@@ -55,7 +55,7 @@ For every compact height test $F$, the packet inner products tend to zero by ort
 
 There are two reductions to operator questions. [Joint.Family.basis](Maass/JointKernels.lean#L130) accepts commuting bounded symmetric operators with a sequence of compact members whose common kernel is zero. On a nonzero eigenspace of any compact member, all the operators can be diagonalized simultaneously. A vector perpendicular to the resulting span is killed by every compact member of the sequence and must vanish. Compactness gives countability by taking a union over the sequence and over positive thresholds tending to zero. [Joint.mode_basis](Maass/JointKernels.lean#L198) applies this on the cusp space. Lean constructs [reflection](Maass/Reflection.lean) and the [bounded symmetric Hecke operators](KUZNETSOV.md#the-hecke-operators-on-the-quotient). For a commuting family containing those operators, [Joint.with_operators](Maass/HeckeRepresentatives.lean) obtains pointwise parity and the normalized Hecke eigenrelations from the Hilbert space equations. The [smoothing reduction](Maass/JointSmoothing.lean) proves commutation among the Hecke operators and reflection given a separating sequence of compact smoothing operators commuting with them. The [first-mode equation](KUZNETSOV.md#the-spectral-parameter-and-the-first-mode) suffices for this route. Lean derives this equation and decay from an [integral identity](KUZNETSOV.md#from-the-radial-integral-to-the-differential-equation) and proves the sign of the spectral parameter and the Bessel formula. The [Gaussian convolution formula](Maass/RadialConvolution.lean) gives this integral at frequency one. The [compactness proof](KUZNETSOV.md#compactness-in-the-cusp) uses cancellation of the constant term. [Commutation](KUZNETSOV.md#commutation-of-the-gaussian-operators) follows from the affine change of variables and an identity between the radial transforms. The [concrete Gaussian family](KUZNETSOV.md#the-gaussian-operators-on-the-modular-surface) has the required action, regularity and separation.
 
-The second reduction is an alternative, conditional construction using a single injective resolvent with a norm bound. The unconditional proof uses the first construction.
+The second reduction is an alternative, conditional construction using a single injective resolvent with a norm bound. The proof uses the first construction.
 
 Lean [constructs the cusp space](KUZNETSOV.md#the-level-one-cusp-space) and proves its infinite dimensionality. On this space, [cuspOperator](Maass/OddCusp.lean#L228) takes a square-integrable kernel on the product of the modular surface with itself and compresses its integral operator by the inclusion and its adjoint. [cuspOperator_basis](Maass/OddCusp.lean#L252) specializes the following argument to this compression.
 
@@ -190,7 +190,7 @@ On the right edge, the [digamma estimate and the Euler expansion](Maass/Vertical
 
 ## 1. A fourth moment in place of Weil's bound
 
-This part is unconditional. Let $K(a,b)$ be the [finite sum](Maass/Kloosterman.lean#L228) over units $x$ modulo $c$ of the standard additive character evaluated at $ax+bx^{-1}$. [Orthogonality in both variables](Maass/Kloosterman.lean#L265) gives
+Let $K(a,b)$ be the [finite sum](Maass/Kloosterman.lean#L228) over units $x$ modulo $c$ of the standard additive character evaluated at $ax+bx^{-1}$. [Orthogonality in both variables](Maass/Kloosterman.lean#L265) gives
 
 $$
 \sum_{a,b\bmod c}|K(a,b)|^4 = c^2\,N(c),
@@ -253,7 +253,7 @@ $$
 |G_T(v)|e^{15|v|/16}\ll T^2(1+(Tv)^2)^{-M-1}.
 $$
 
-The shift in the original $t$ coordinate is $15/32$, short of the first pole at distance $1/2$. This avoids the residue calculation in the earlier review. [Differentiating the Fourier inversion identity](Maass/Fourier.lean#L140) uses the zero of $f_T$ at the origin. [`transform_moments`](Maass/Fourier.lean#L216) proves
+The shift in the original $t$ coordinate is $15/32$, short of the first pole at distance $1/2$. This avoids the residue calculation in Alpöge and Miller, Proposition 3.3. [Differentiating the Fourier inversion identity](Maass/Fourier.lean#L140) uses the zero of $f_T$ at the origin. [`transform_moments`](Maass/Fourier.lean#L216) proves
 
 $$
 \int v^jG_T(v)\,dv=0\quad(0\le j\le 2M),\qquad

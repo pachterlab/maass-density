@@ -1,6 +1,6 @@
 # Kuznetsov on the modular surface
 
-[Maass.Kuz.levelOne_kuznetsov](Maass/Unconditional.lean#L18) proves the [prime-power trace identity](Maass/TracePowers.lean#L481) unconditionally on a single level-one cusp basis. For each admissible window with $M\ge 1$ and all sufficiently large real $T$, the formula holds simultaneously at indices $(1,p^j)$ for every prime $p$ and every $j\ge0$. The case $j=0$ gives the diagonal. This is the version used in the [harmonic density theorem](THEOREM12.md).
+[Maass.Kuz.levelOne_kuznetsov](Maass/Unconditional.lean#L18) proves the [prime-power trace identity](Maass/TracePowers.lean#L481) on a single level-one cusp basis. For each admissible window with $M\ge 1$ and all sufficiently large real $T$, the formula holds simultaneously at indices $(1,p^j)$ for every prime $p$ and every $j\ge0$. The case $j=0$ gives the diagonal. This is the version used in the [harmonic density theorem](THEOREM12.md).
 
 [Hyperbolic.basis](Maass/GaussianSeparation.lean#L108) constructs the [geometric basis](Maass/BasisDensity.lean#L16) on the modular surface using [Gaussian operators](#the-gaussian-operators-on-the-modular-surface). [ModeBasis.trace_formula](Maass/BasisDensity.lean#L81) derives the hypotheses of [first_kuznetsov](Maass/FirstMode.lean#L56), including [discreteness](THEOREM12.md#discreteness-from-the-modes). The geometric expansion, all three window identities and both [incomplete Eisenstein pairings](#incomplete-eisenstein-pairings) enter that proof. The same basis gives the [Mellin transforms and their zeros](THEOREM12.md#zero-counts-and-contours).
 
@@ -357,7 +357,7 @@ At $n=p^j$, [reversing the divisor index](Maass/Eisenstein.lean#L64) gives the f
 
 ## An alternative via a global isometry
 
-The [constructed analysis map](Maass/ScalarParseval.lean#L99) meets the [Plancherel interface](Maass/Plancherel.lean#L242) used in [the window theorem](Maass/OrbitalWindow.lean#L267). This alternative would require a full spectral representation of the Eisenstein part with a norm identity on bounded-height tests. The unconditional proof uses the two incomplete Eisenstein pairings directly.
+The [constructed analysis map](Maass/ScalarParseval.lean#L99) meets the [Plancherel interface](Maass/Plancherel.lean#L242) used in [the window theorem](Maass/OrbitalWindow.lean#L267). This alternative would require a full spectral representation of the Eisenstein part with a norm identity on bounded-height tests. The proof uses the two incomplete Eisenstein pairings directly.
 
 ## The three local identities
 

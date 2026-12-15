@@ -1,0 +1,31 @@
+\DocumentMetadata{lang=en,pdfstandard=ua-2,tagging=on,check-tagging-status}
+\documentclass[10pt]{article}
+\usepackage[paperwidth=6.55in,paperheight=4.91in,margin=0.25in,noheadfoot]{geometry}
+\usepackage{amsmath,unicode-math}
+\setmainfont{texgyrepagella-regular.otf}[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\setmathfont{texgyrepagella-math.otf}
+\usepackage{tikz}
+\usepackage{hyperref}
+\definecolor{inkblue}{HTML}{114D78}
+\title{An admissible weight for level-one Maass forms}
+\hypersetup{pdftitle={An admissible weight for level-one Maass forms},colorlinks=true,urlcolor=inkblue}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1em}
+\begin{document}
+\input{panels.tex}\par
+\vspace{9pt}
+\noindent\textbf{A replacement for \href{https://arxiv.org/pdf/1301.5702v2\#page=5}{Alpöge and Miller’s Figure~1}}\par
+\vspace{3pt}
+\noindent\textbf{A.} For \(v=r/101\) we plot \(W(v)=v h_*(\mathrm{i}v)/\sinh(\pi v)\) with \(W(0)=0\). We apply no multiplier.
+We take \(h_*(x)=x^8\widehat b(x)^4\) and use the Fourier kernel \(\exp(-2\pi\mathrm{i}xt)\).
+The bump \(b(t)=C\exp(-1/(1-1024t^2))\) on \(|t|<1/32\) vanishes elsewhere, and \(C\)
+makes \(\int b=1\). Thus \(h_*\) has a real square root \(x^4\widehat b(x)^2\) and \(\widehat h_*\) has support in \([-1/8,1/8]\).
+\par\vspace{3pt}
+\noindent\textbf{B.} In the original example \(h_{\mathrm{AM}}(\xi)=\xi^8\widehat b_{\mathrm{AM}}(\xi)\),
+where \(b_{\mathrm{AM}}(t)=\exp(-1/(0.01-t^2))\) for \(|t|<0.1\) and zero elsewhere.
+The shaded region rules out a real square root. The original figure samples
+\(h_{\mathrm{AM}}\) on the imaginary axis. At \(r=290\) its caption gives \(2.116\times10^{-45}\).
+The \href{https://arxiv.org/src/1301.5702v2}{plotting code} uses Mathematica’s Fourier convention and multiplies by \(10^{46}\), giving
+\(8.378\). All quantities are dimensionless.
+\end{document}

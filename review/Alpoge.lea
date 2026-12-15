@@ -1,0 +1,116 @@
+{
+  "schema": "span/1",
+  "revision": "ce1c641c34ce6425e609a6d41093ede483c0dfcd",
+  "entries": [
+    {
+      "id": "align:density",
+      "kind": "theorem",
+      "paper_ids": [
+        "thm:density"
+      ],
+      "lean_decls": [
+        "Maass.Kuz.harmonic_one_level_density"
+      ],
+      "file": "Maass/Unconditional.lean"
+    },
+    {
+      "id": "align:trace",
+      "kind": "theorem",
+      "paper_ids": [
+        "thm:trace"
+      ],
+      "lean_decls": [
+        "Maass.Kuz.levelOne_kuznetsov"
+      ],
+      "file": "Maass/Unconditional.lean"
+    },
+    {
+      "id": "align:moduli",
+      "kind": "lemma",
+      "paper_ids": [
+        "lem:moduli"
+      ],
+      "lean_decls": [
+        "Maass.Kloosterman.bound"
+      ],
+      "file": "Maass/Kloosterman.lean"
+    },
+    {
+      "id": "align:osc",
+      "kind": "lemma",
+      "paper_ids": [
+        "lem:osc"
+      ],
+      "lean_decls": [
+        "Maass.Density.oscillatory_bound"
+      ],
+      "file": "Maass/Kernel.lean"
+    },
+    {
+      "id": "align:primes",
+      "kind": "proposition",
+      "paper_ids": [
+        "prop:primes"
+      ],
+      "lean_decls": [
+        "Maass.Density.prime_eisenstein"
+      ],
+      "file": "Maass/PrimeMean.lean"
+    },
+    {
+      "id": "align:mertens",
+      "kind": "lemma",
+      "paper_ids": [
+        "lem:mertens"
+      ],
+      "lean_decls": [
+        "Maass.Mertens.weighted"
+      ],
+      "file": "Maass/Mertens.lean"
+    },
+    {
+      "id": "align:pole",
+      "kind": "lemma",
+      "paper_ids": [
+        "lem:pole"
+      ],
+      "lean_decls": [
+        "Maass.clockwise"
+      ],
+      "file": "Maass.lean"
+    },
+    {
+      "id": "align:exp",
+      "kind": "proposition",
+      "paper_ids": [
+        "prop:exp"
+      ],
+      "lean_decls": [
+        "Maass.Laplace.no_exp"
+      ],
+      "file": "Maass.lean"
+    },
+    {
+      "id": "align:three",
+      "kind": "proposition",
+      "paper_ids": [
+        "prop:three"
+      ],
+      "lean_decls": [
+        "Maass.lemma36_false"
+      ],
+      "file": "Maass.lean"
+    },
+    {
+      "id": "align:bessel",
+      "kind": "proposition",
+      "paper_ids": [
+        "prop:bessel"
+      ],
+      "lean_decls": [
+        "Maass.Bessel.lemma37_false"
+      ],
+      "file": "Maass/Bessel.lean"
+    }
+  ]
+}

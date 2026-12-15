@@ -6,7 +6,7 @@ import math
 from mpmath import mp
 
 mp.dps = 50
-Y = mp.mpf(1) / 8
+Y = mp.mpf(1) / 6
 
 
 def moment(j):
@@ -20,7 +20,7 @@ def moment(j):
 
 def coefficients(n):
     # Taylor approximation for x^2 g(x)=x^10 b_hat(x)^4 on x>0.
-    # Largest argument in the sums below is pi/(8*11) < 0.036.
+    # Largest argument in the sums below is pi/(6*13) < 0.041.
     norm = moment(0)
     c = [(-1)**j * (2*mp.pi)**(2*j) * moment(j) /
          (math.factorial(2*j)*norm) for j in range(n)]
@@ -68,12 +68,12 @@ def asymptotic(r):
 
 if __name__ == "__main__":
     c = coefficients(12)
-    print("Lemma 3.6, Y=1/8. T^8 times absolute values for (2), (3), (4)")
+    print("Lemma 3.6, Y=1/6. T^8 times absolute values for (2), (3), (4)")
     expected = limits()
-    for T in (11,21,41,81,161):
+    for T in (13,25,49,97,193):
         row = scaled_sums(T,c)
         print(f"{T:>5}", *(mp.nstr(x,12) for x in row))
-        if T == 11:
+        if T == 13:
             assert max(abs(x-y) for x,y in zip(row,scaled_sums(T,c[:8]))) < mp.mpf("1e-25")
     print("limit", *(mp.nstr(x,12) for x in expected))
     assert all(abs(a/b-1)<mp.mpf("1e-6") for a,b in zip(row,expected))
@@ -89,3 +89,23 @@ if __name__ == "__main__":
     expected = mp.root(2,3)*mp.airyai(0)
     print("limit",mp.nstr(expected,12))
     assert abs(a-expected) < mp.mpf("1e-4")
+
+    # The figure source uses Mathematica's default Fourier transform.
+    a,b = 1,-100
+    for k in range(2,31):
+        a,b = b,(2*k-102)*b-(k-1)*(k-2)*a
+    assert b < 0
+    print("Figure 1, D_30 =", b)
+    v = mp.mpf(290)/101
+    def scaled_b(t):
+        if abs(t) >= mp.mpf(".1"):
+            return 0
+        return mp.exp(100-1/(mp.mpf(".01")-t*t))
+    def transform(freq):
+        return 2*mp.exp(-100)*mp.quad(
+            lambda t: scaled_b(t)*mp.cosh(freq*t), [0,mp.mpf(".03"),mp.mpf(".1")])
+    prefactor = v**9/mp.sinh(mp.pi*v)
+    plotted = mp.mpf("1e46")*prefactor*transform(v)/mp.sqrt(2*mp.pi)
+    print("Figure 1, scaled value at 290", mp.nstr(plotted,14))
+    print("Figure 1, caption with article convention", mp.nstr(prefactor*transform(2*mp.pi*v),14))
+    assert 8.37 < plotted < 8.39

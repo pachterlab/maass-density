@@ -1,18 +1,56 @@
-# Low-lying zeros of level-one Maass forms
+<h1 align="center">Harmonic one-level density<br>for Maass forms of level one</h1>
 
-This project checks the proof in Levent Alpoge and Steven J. Miller, [*Low-lying zeroes of Maass form L-functions*, arXiv 1301.5702v2](https://arxiv.org/abs/1301.5702v2). Equation numbers refer to that version. The [journal article](https://doi.org/10.1093/imrn/rnu012) uses different numbering.
+<p align="center"><em>Alan Smithee</em></p>
 
-**The proof as written fails.** Lean refutes three uniform estimates in Lemma 3.6 and the expansion in Lemma 3.7. It also checks the errors in Proposition 3.3 and several intermediate steps. Pages 4–7 of the [mathematical review](review/Alpoge.pdf) give a proposed replacement argument for the intended harmonic version of Theorem 1.2.
+<h2 align="center"><a href="review/Alpoge.pdf">Read the manuscript (PDF, 25 pages)</a></h2>
 
-## Theorem 1.2
+<p align="center">
+  <a href="review/Alpoge.tex">LaTeX source</a> &nbsp;·&nbsp;
+  <a href="Maass/Unconditional.lean#L28">Lean proof</a> &nbsp;·&nbsp;
+  <a href="review/ALIGNMENT.md">Paper and Lean correspondence</a> &nbsp;·&nbsp;
+  <a href="review/README.md">Reproduce the results</a>
+</p>
 
-**Lean proves the [harmonic one-level density theorem](Maass/Unconditional.lean#L28) unconditionally.** The limit is $\widehat\phi(0)+\phi(0)/2$ for real $T\to\infty$ and along the odd integers. For $M\ge4$ the Fourier support lies in $(-r,r)$, where $r=2-2/(2M+1)$. The [statement and conventions](THEOREM12.md#statement-and-conventions) give the precise window class and the harmonic normalization with $\cosh(\pi t_u)$. Page 4 of the [review](review/Alpoge.pdf#page=4) explains the significance of the missing $\pi$ in the printed normalization.
+How many zeros of a Maass $L$-function should one expect within a few mean spacings of the central point? For the harmonic average over even and odd forms of level one, we prove the prediction for the full orthogonal group. The proof is formalized in Lean and requires neither RH nor GRH.
+
+<a href="review/Alpoge.pdf#page=5">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="review/proof-dark.svg">
+    <img width="100%" src="review/proof-light.svg" alt="Figure 1. The prime-power Kuznetsov formula and the density result for a fixed basis give Theorem 1.1. The four checks of Alpöge and Miller below the line are independent of this proof.">
+  </picture>
+</a>
+
+**Figure 1.** Each arrow points from an input to a result that uses it. The [Span ledger](review/Alpoge.lea) pairs the ten numbered statements with their Lean proofs. [Download the PDF](https://github.com/pachterlab/maass-density/raw/refs/heads/main/review/Alpoge.pdf) to follow the links in all 22 boxes on page 5.
+
+## The main result
+
+For an admissible spectral weight with a zero of order at least $2M$, where $M\geq 4$, [Theorem 1.1](review/Alpoge.pdf#page=4) gives the limit $\widehat\phi(0)+\phi(0)/2$ for even test functions with smooth Fourier transform supported in $(-r,r)$, where $r=2-2/(2M+1)$. At $M=4$ the endpoint is already $16/9$, which allows a single test function to distinguish the three orthogonal symmetry predictions. These predictions agree when the Fourier support lies in $(-1,1)$.
+
+The [proof guide](THEOREM12.md#statement-and-conventions) specifies the harmonic normalization and the admissible weights. The corresponding average with unit weights remains open here.
+
+## What went wrong in the earlier proof?
+
+[Section 7](review/Alpoge.pdf#page=18) examines the argument in Levent Alpöge and Steven J. Miller’s [*Low-lying zeroes of Maass form L-functions*](https://arxiv.org/abs/1301.5702v2). It distinguishes five serious errors or gaps from eighteen local corrections. [Liu and Qi](https://arxiv.org/pdf/1908.06348v2#page=19) previously identified the gap in the Eisenstein estimate. We obtain the required saving by [summing over primes](Maass/PrimeMean.lean#L244) before estimating the error.
+
+The [formal counterexamples](#checks-of-the-printed-proof) include three failed bounds in Lemma 3.6 and the expansion in Lemma 3.7. References to the earlier proof use the numbering of arXiv v2, which differs from the [journal article](https://doi.org/10.1093/imrn/rnu012).
+
+## A guide to the Lean proof
 
 The [level-one Kuznetsov formula](Maass/Unconditional.lean#L18) holds for the first index 1 and every second index $p^j$, including 1, simultaneously for all sufficiently large scales for each admissible window. The proof [constructs the spectral basis](Maass/GaussianSeparation.lean#L108) on the modular surface. One choice of this basis and its zero lists works for every admissible window, test and scale in the density result.
 
+The [arithmetic limit](Maass/TracePowers.lean#L575) proves that the mass has a positive leading coefficient and that the prime, prime-square and higher-power error terms vanish after normalization. The prime-square correction contributes $\phi(0)/2$.
+
+<details>
+<summary>Construction of the cusp space and Hecke basis</summary>
+
+Lean constructs the [level-one cusp space](Maass/Incomplete.lean#L187) as the orthogonal complement of the incomplete Eisenstein series. For continuous automorphic representatives, membership is [equivalent to vanishing of the constant Fourier mode](Maass/Incomplete.lean#L232) at every height. [Odd functions on disjoint bands](Maass/OddCusp.lean#L211) prove that this space is infinite-dimensional. The [family construction](Maass/JointKernels.lean#L130) gives a simultaneous basis for a commuting symmetric family with a countable collection of compact operators whose common kernel is zero. [Reflection](Maass/Reflection.lean) acts as a symmetric involution on the cusp space. Its eigenvectors have pointwise parity whenever they have continuous automorphic representatives. Alternatively, given a suitable resolvent kernel and commuting operators, Lean constructs a [countable simultaneous eigenbasis on this space](Maass/OddCusp.lean#L252). The [operator version of the density theorem](Maass/ExplicitFormula.lean#L108) derives all four discreteness conditions, including escape of the spectral parameters. The [proof guide](THEOREM12.md#the-spectral-construction) explains both constructions. [External Lean results](SOURCES.md) records the Spectra revision and the role of each library.
+
 The [Gaussian operators](KUZNETSOV.md#the-gaussian-operators-on-the-modular-surface) preserve the cusp space. Their normalized averages converge on bounded continuous tests, so their common kernel is zero. Lean proves [compactness](KUZNETSOV.md#compactness-in-the-cusp) and [all commutation relations](KUZNETSOV.md#commutation-of-the-gaussian-operators). The [first Fourier coefficient](KUZNETSOV.md#from-the-radial-integral-to-the-differential-equation) satisfies a differential equation with decay. Lean excludes exceptional parameters for these modes, identifies the Bessel solution and derives [discreteness](Maass/BasisDensity.lean#L57).
 
-The [arithmetic limit](Maass/TracePowers.lean#L575) proves that the mass has a positive leading coefficient and that the prime, prime-square and higher-power error terms vanish after normalization. The prime-square correction contributes $\phi(0)/2$.
+</details>
+
+<details>
+<summary>The Kuznetsov formula and the completion of the L-functions</summary>
 
 Lean proves the [geometric side of Kuznetsov](KUZNETSOV.md#the-geometric-calculation) on the standard modular fundamental region. This includes its hyperbolic area measure, tiling of the strip, the square-integrable Poincaré series and the sum over all moduli with the factor $S(1,n;c)/c$. For the paper’s windows, Lean constructs an [admissible height profile](Maass/KLProfile.lean#L113) and proves [pointwise Kontorovich–Lebedev inversion](Maass/KLForward.lean#L232). This gives the spectral product and diagonal for the same profile. The [orbital identity](KUZNETSOV.md#the-orbital-identity) follows by Gaussian integration, Macdonald’s product formula and uniqueness of the Laplace transform. These results prove [all three window identities](Maass/OrbitalWindow.lean#L260). The [bilinear version](Maass/Archimedean.lean#L262) for pairs of height functions avoids the window identities.
 
@@ -20,15 +58,24 @@ For the level-one cusp space, [first_kuznetsov](Maass/FirstMode.lean#L56) derive
 
 For this basis Lean [derives boundedness](Maass/BoundedModes.lean#L122) using square integrability on the quotient. It constructs the [normalized Fourier restriction for either parity](Maass/AxisInversion.lean#L116) and the completed $L$-functions. It proves the [Euler expansion](Maass/EulerDerivative.lean#L124), obtains [good heights](Maass/AvoidZeros.lean) and [enumerates infinitely many zeros with multiplicity](Maass/InfiniteZeros.lean). These results supply the inputs to the [per-form explicit formula](Maass/ExplicitFormula.lean#L67), including the uniform $O(1/\log T)$ gamma error. The [proof guide](THEOREM12.md#zero-counts-and-contours) explains how the estimates fit together. [Provenance](THIRD_PARTY.md) records the parts adapted from PNT+, zeta23 and lean-DLMF.
 
-Lean constructs the [level-one cusp space](Maass/Incomplete.lean#L187) as the orthogonal complement of the incomplete Eisenstein series. For continuous automorphic representatives, membership is [equivalent to vanishing of the constant Fourier mode](Maass/Incomplete.lean#L232) at every height. [Odd functions on disjoint bands](Maass/OddCusp.lean#L211) prove that this space is infinite-dimensional. The [family construction](Maass/JointKernels.lean#L130) gives a simultaneous basis for a commuting symmetric family with a countable collection of compact operators whose common kernel is zero. [Reflection](Maass/Reflection.lean) acts as a symmetric involution on the cusp space. Its eigenvectors have pointwise parity whenever they have continuous automorphic representatives. Alternatively, given a suitable resolvent kernel and commuting operators, Lean constructs a [countable simultaneous eigenbasis on this space](Maass/OddCusp.lean#L252). The [operator version of the density theorem](Maass/ExplicitFormula.lean#L108) derives all four discreteness conditions, including escape of the spectral parameters. The [proof guide](THEOREM12.md#the-spectral-construction) explains both constructions. [External Lean results](SOURCES.md) records the Spectra revision and the role of each library.
+</details>
+
+<details>
+<summary>Estimates for the geometric term and the continuous spectrum</summary>
 
 None of these results assumes RH or GRH. A [direct estimate for the Eisenstein prime sum](Maass/PrimeMean.lean#L244) avoids both a density estimate for zeta zeros and a shifted zeta explicit formula.
 
 * [Kloosterman](Maass/Kloosterman.lean#L265) proves $|S(1,n;c)|/c\ll c^{-1/8}$ for every positive modulus by a fourth moment. [StripEstimate](Maass/StripEstimate.lean#L609) proves the necessary short-strip estimates by Cauchy's inequalities on two scales. [Strip](Maass/Strip.lean), [Fourier](Maass/Fourier.lean) and [Kernel](Maass/Kernel.lean) turn them into [bounds for every off-diagonal block](Maass/TracePowers.lean#L527).
+
 * [Reciprocal](Maass/Reciprocal.lean#L406) proves a polylogarithmic bound for the reciprocal of zeta on the line of real part one. [MeanSquare](Maass/MeanSquare.lean), [Mobius](Maass/Mobius.lean) and [Twisted](Maass/Twisted.lean) control the error from a finite Möbius approximation.
+
 * [TracePowers](Maass/TracePowers.lean#L373) uses all prime powers to avoid a uniform bound for the individual Satake parameters. The [two-power alternative](Maass/TracePowers.lean#L356) uses a $p^{1/8}$ bound and needs Kuznetsov only at $1,p,p^2$.
+
 * [Application](Maass/Application.lean) and [Window](Maass/Window.lean) derive properties of the weight. [Mertens](Maass/Mertens.lean) and [PrimePowers](Maass/PrimePowers.lean) handle the Euler terms. [Weyl](Maass/Weyl.lean) recovers a cumulative mass bound and summability from the weighted trace.
+
 * [Density](Maass/Density.lean) and [Theorem12](Maass/Theorem12.lean) supply the basic reductions. [LevelOne](Maass/LevelOne.lean) also records the earlier conditional argument via zeta zeros.
+
+</details>
 
 ## Run the checks
 
@@ -42,7 +89,7 @@ lake env lean --run CheckDependencies.lean
 
 The [dependency check](CheckDependencies.lean) follows references in compiled statements and proofs. It checks that the combined theorem uses the residue theorem, the Euler calculation, the gamma estimate and the direct prime estimate. It separately verifies that the arithmetic limit has no spectral inputs and that the per-form formula is independent of Kuznetsov. It rejects any unexpected transitive axioms.
 
-The check follows the density theorem through modular tiling, Fourier coefficient extraction, continuous extension from bounded-height tests, the Hilbert space limit, both contour shifts, pointwise inversion and the Gaussian transform of the orbital integral. It tests the independence of the geometric and spectral steps. It also verifies that the Gaussian basis proof is independent of the trace and explicit formulas and that the alternative resolvent construction uses Spectra's integral operator theorem. The toolchain and dependency revisions are pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). The [counterexamples](Maass.lean#L1328), [sign check](Maass/Typo.lean) and [two unconditional theorems](Maass/Unconditional.lean) print their logical dependencies. The expected set is `propext`, `Classical.choice` and `Quot.sound`. The proofs use no numerical input, Riemann hypothesis, project axioms or admitted lemmas. The axiom report lists logical dependencies. It leaves all arguments of a conditional theorem, including its analytic hypotheses, in the type of the theorem.
+The check follows the density theorem through modular tiling, Fourier coefficient extraction, continuous extension from bounded-height tests, the Hilbert space limit, both contour shifts, pointwise inversion and the Gaussian transform of the orbital integral. It tests the independence of the geometric and spectral steps. It also verifies that the Gaussian basis proof is independent of the trace and explicit formulas and that the alternative resolvent construction uses Spectra's integral operator theorem. The toolchain and dependency revisions are pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). The [counterexamples](Maass.lean#L1328), [sign check](Maass/Typo.lean) and [two main theorems](Maass/Unconditional.lean) print their logical dependencies. The expected set is `propext`, `Classical.choice` and `Quot.sound`. The proofs use no numerical input, Riemann hypothesis, project axioms or admitted lemmas. The axiom report lists logical dependencies. It leaves all arguments of a conditional theorem, including its analytic hypotheses, in the type of the theorem.
 
 ## Checks of the printed proof
 
@@ -64,13 +111,8 @@ The check follows the density theorem through modular tiling, Fourier coefficien
 
 * [Maass.lean](Maass.lean) contains the Fourier construction, sums, residue computation, Laplace transform and checks of the other steps.
 * [Maass/Bessel.lean](Maass/Bessel.lean) gives a self-contained test of the imaginary-order formula starting from the defining series.
-* [review/Alpoge.tex](review/Alpoge.tex) and [review/Alpoge.pdf](review/Alpoge.pdf) record the earlier analytic review. Its numerical examples use different paths from some of the Lean proofs.
-* [review/check.py](review/check.py) reproduces [the numerical checks](review/checks.txt) with Python and mpmath 1.3.0. The [hashes](review/source-sha256.txt) identify the copies used in that review. The external papers themselves are not bundled.
+* [Manuscript](review/Alpoge.pdf) and [LuaLaTeX source](review/Alpoge.tex). The proof of the averaged Eisenstein estimate uses the short Möbius sum.
+* [Alignment report](review/ALIGNMENT.md) and [Span ledger](review/Alpoge.lea) connect the mathematical statements to the compiled project.
+* [Numerical checks](review/check.py) reproduce the examples in [checks.txt](review/checks.txt), including the Figure 1 normalization. The [hashes](review/source-sha256.txt) identify the papers examined.
 
-To reproduce the numerical checks and rebuild the report with pdfLaTeX, run
-
-```sh
-cd review
-python3 check.py | diff -u checks.txt -
-latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build Alpoge.tex
-```
+See [the manuscript build instructions](review/README.md) for the PDF, Span and Dragon’s Teeth checks.

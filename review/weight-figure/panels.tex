@@ -1,0 +1,55 @@
+% Use at natural size in a 6.05 in text block. Requires TikZ, unicode-math and curves.tex.
+\begingroup
+\input{curves.tex}\relax\ignorespaces%
+% Put the picture origin 251 pt to the right of the left edge. The upper
+% coordinates are then both 185 pt. This gives a correct Figure /BBox even
+% on versions of latex-lab that substitute the maximum x for the maximum y.
+\begin{tikzpicture}[alt={A. The unscaled replacement spectral weight at T equal to 101 rises from zero to 3.552 at r near 296 and decays. B. The original auxiliary function on the real axis crosses zero near 176.72 and 187.39. At 180 its value is about minus 1.054 times ten to the minus 43, so it cannot be a real square.},
+    x=1pt,y=1pt,xshift=-251pt,inner sep=0pt,outer sep=0pt,
+    wf tick/.style={font=\fontsize{\WFticksize}{10pt}\selectfont},
+    wf label/.style={font=\fontsize{\WFlabelsize}{11pt}\selectfont},
+    wf title/.style={font=\fontsize{\WFtitlesize}{12pt}\selectfont\bfseries,anchor=west},
+    wf axis/.style={draw=WFaxis,line width=\WFaxiswidth},
+    wf grid/.style={draw=WFgridline,line width=0.55pt},
+    wf line/.style={line width=\WFplotwidth,line cap=round,line join=round},
+    wf rule/.style={draw=WFaxis,line width=0.48pt}]
+\path[use as bounding box] (0,0) rectangle (436,185);
+\node[wf title] at (0,177) {A\quad An admissible spectral weight};
+\node[wf title] at (259,177) {B\quad The original function on \(\mathbb{R}\)};
+% A. r is the same dimensionless spectral parameter as in the original plot.
+\foreach \i in {1,2,3,4}
+    \draw[wf grid] (33,{35+30*\i}) -- (237,{35+30*\i});
+\draw[wf axis] (33,155) -- (33,35) -- (237,35);
+\foreach \i in {0,1,2,3,4}{
+    \draw[wf axis] (30,{35+30*\i}) -- (33,{35+30*\i});
+    \node[wf tick,anchor=east] at (27,{35+30*\i}) {\(\i\)};}
+\foreach \i in {0,200,400,600,800,1000}{
+    \draw[wf axis] ({33+0.204*\i},35) -- +(0,-3);
+    \node[wf tick] at ({33+0.204*\i},24) {\(\i\)};}
+\node[wf label,rotate=90] at (8,95) {Weight \(W(r/101)\)};
+\node[wf label] at (135,7) {Spectral parameter \(r\)};
+\draw[wf line,WeightBlue] \WFweightpath;
+\draw[wf rule] \WFpeak -- (122,145) -- (130,145);
+\fill[WeightBlue] \WFpeak circle[radius=\WFmark];
+\node[wf label,anchor=west] at (134,145) {\(\WFpeakvalue\) at \(r\approx296\)};
+% B. The displayed ordinate is scaled by 10^43. Only the negative lobe is filled.
+\foreach \i in {-1,1,2} \draw[wf grid] (298,{75+34*\i}) -- (427,{75+34*\i});
+\fill[NegativeOrange!17] \WFbelow -- cycle;
+\draw[wf axis] (298,155) -- (298,35) -- (427,35);
+\draw[wf rule] (298,75) -- (427,75);
+\foreach \i in {-1,0,1,2}{
+    \draw[wf axis] (295,{75+34*\i}) -- (298,{75+34*\i});
+    \node[wf tick,anchor=east] at (292,{75+34*\i}) {\(\i\)};}
+\foreach \i in {175,180,185,190}{
+    \draw[wf axis] ({298+8.6*(\i-175)},35) -- +(0,-3);
+    \node[wf tick] at ({298+8.6*(\i-175)},24) {\(\i\)};}
+\node[wf label,rotate=90] at (266,95) {Value \(10^{43}h_{\mathrm{AM}}(\xi)\)};
+\node[wf label] at (362.5,7) {Real argument \(\xi\)};
+\draw[wf line,WFaxis] \WForiginalpath;
+\draw[wf line,NegativeOrange] \WFbelow;
+\draw[wf rule] \WFnegative -- (381,99) -- (381,110);
+\fill[NegativeOrange] \WFnegative circle[radius=\WFmark];
+\node[wf label,align=center] at (376,129)
+    {\(h_{\mathrm{AM}}(180)\)\\[3pt]\(\approx\WFnegativevalue\times10^{-43}\)};
+\end{tikzpicture}%
+\endgroup

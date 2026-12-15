@@ -1,293 +1,2251 @@
+\DocumentMetadata{
+  lang=en, pdfstandard=ua-2, tagging=on, check-tagging-status
+}
 \documentclass[11pt,letterpaper]{article}
-\usepackage[T1]{fontenc}
-\usepackage[letterpaper,left=.88in,right=.88in,top=.91in,bottom=.9in,headheight=15pt,headsep=17pt,footskip=30pt]{geometry}
-\usepackage{amsmath,amssymb,mathtools}
-\usepackage{newpxtext,newpxmath}
-\usepackage{booktabs,tabularx,array,microtype,xcolor,fancyhdr}
-\definecolor{ink}{HTML}{17283A}
-\definecolor{link}{HTML}{145FA0}
-\definecolor{teal}{HTML}{006D67}
-\definecolor{brick}{HTML}{A13E28}
-\definecolor{pale}{HTML}{EAF4F2}
-\usepackage[colorlinks=true,urlcolor=link,linkcolor=link,bookmarksopen=true,pdftitle={The low-lying zeros of Maass forms: a review of Alpoge and Miller},pdfauthor={Mathematical review}]{hyperref}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\bfseries\color{teal}MATHEMATICAL REVIEW\quad\textcolor{ink}{/}\quad ALPOGE AND MILLER}
-\fancyhead[R]{\sffamily\footnotesize\color{ink}arXiv 1301.5702v2}
-\fancyfoot[L]{\sffamily\footnotesize\color{ink}14 December 2026\quad / \quad Equation numbers in parentheses refer to arXiv v2.}
-\fancyfoot[R]{\sffamily\footnotesize\bfseries\thepage}
-\renewcommand{\headrulewidth}{.35pt}
-\setlength{\parindent}{0pt}\setlength{\parskip}{5.6pt}
-\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
-\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
-\renewcommand{\arraystretch}{1.18}
-\newcommand{\pagehead}[3]{\pdfbookmark[1]{#3}{#1}\hypertarget{a#1}{}{\sffamily\bfseries\small\color{teal}#2\par}\vspace{1pt}{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont #3\par}\vspace{3pt}}
-\newcommand{\subh}[1]{\par\smallskip{\sffamily\bfseries\large\color{teal}#1\par}\nobreak}
-\newcommand{\aside}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par\smallskip}
-\newcommand{\amref}[2]{\href{https://arxiv.org/pdf/1301.5702v2\#page=#1}{#2}}
-\newcommand{\liuqi}[2]{\href{https://arxiv.org/pdf/1908.06348v2\#page=#1}{#2}}
-\newcommand{\dl}[2]{\href{https://dlmf.nist.gov/#1}{#2}}
-\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}
-\newcommand{\ph}{\widehat\phi}\newcommand{\dd}{\mathop{}\!d}
-\newcommand{\ii}{\mathrm i}\newcommand{\e}{\mathrm e}
-\newcommand{\DT}{D_T}\newcommand{\MT}{\mathcal M_T}
-\newcommand{\ot}{\omega_u}\newcommand{\av}{\mathbb E_T}
-\newcommand{\at}[1]{\hyperlink{a#1}{p.\,#1}}
-\newcommand{\bigO}{\mathrm{O}}
-\newcommand{\smallo}{\mathrm{o}}
+\usepackage[textwidth=6.05in,textheight=8.93in,centering,headheight=14pt,headsep=20pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{unicode-math}
+\setmainfont{texgyrepagella-regular.otf}[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\setmathfont{texgyrepagella-math.otf}
+\usepackage{xcolor,booktabs}
+\definecolor{inkblue}{HTML}{114D78}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,allcolors=inkblue,bookmarksnumbered=true,linktoc=all,
+ pdfauthor={Alan Smithee},
+ pdftitle={Harmonic one-level density for Maass forms of level one},
+ pdfsubject={A proof in Lean and a review of the argument of Alpöge and Miller}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\wh}{\widehat}
+\newcommand{\om}{\omega}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tr}{\mathcal T}
+\newcommand{\cont}{\mathcal E}
+\newcommand{\geom}{\mathcal K}
+\newcommand{\diag}{\mathcal D}
+\newcommand{\av}{\mathcal A}
+\newcommand{\ind}{\mathbf{1}}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\sgn}{sgn}
 \DeclareMathOperator{\arsinh}{arsinh}
-\allowdisplaybreaks[1]\raggedbottom
+\newcommand{\amref}[2]{\href{https://arxiv.org/pdf/1301.5702v2\#page=#1}{#2}}
+\newcommand{\src}[2]{\href{\repourl#1}{#2}}
+\newcommand{\anchor}[2]{\expandafter\def\csname ledger#1\endcsname{#2}}
+\newcommand{\lean}[1]{\unskip\hfill\mbox{\normalfont\footnotesize
+  \src{\csname ledger#1\endcsname}{Lean \thetheorem}}\par\nobreak}
+% BEGIN SPAN LINKS
+\newcommand{\repourl}{https://github.com/pachterlab/maass-density/blob/ce1c641c34ce6425e609a6d41093ede483c0dfcd/}
+\anchor{thm:density}{Maass/Unconditional.lean\#L28}
+\anchor{thm:trace}{Maass/Unconditional.lean\#L18}
+\anchor{lem:moduli}{Maass/Kloosterman.lean\#L329}
+\anchor{lem:osc}{Maass/Kernel.lean\#L255}
+\anchor{prop:primes}{Maass/PrimeMean.lean\#L244}
+\anchor{lem:mertens}{Maass/Mertens.lean\#L275}
+\anchor{lem:pole}{Maass.lean\#L589}
+\anchor{prop:exp}{Maass.lean\#L877}
+\anchor{prop:three}{Maass.lean\#L1257}
+\anchor{prop:bessel}{Maass/Bessel.lean\#L202}
+% END SPAN LINKS
+\title{Harmonic one-level density for Maass forms of level one}
+\author{Alan Smithee\thanks{Codex Astra~6.3 assisted in proving the theorems,
+drafting the manuscript, and formalizing the results in Lean. In other words, it did pretty much
+everything. Alan Smithee directed Codex. In other words, he did pretty much nothing.
+Questions should be directed to Lior Pachter (\href{mailto:lpachter@caltech.edu}{lpachter@caltech.edu}),
+who will run them through Codex because he has never worked in analytic number theory
+(although he did take a class from Tom Apostol once). On the positive side, this means
+he has no competing interests. However, he discloses
+that in a \href{https://liorpachter.wordpress.com/2020/11/22/williams-math-professor-investigating-voter-fraud-in-pennsylvania-finds-no-evidence/}{2020 post on \emph{Bits of DNA}}
+he argued that Steven J.~Miller had misunderstood and misused elementary statistics
+in his analysis of mail-in ballots in Pennsylvania.}}
+\date{}
+\pagestyle{myheadings}
+\markright{\small\itshape Harmonic one-level density for Maass forms of level one}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\parindent}{1.4em}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\allowdisplaybreaks[1]
 \begin{document}
-\pagehead{1}{ASSESSMENT}{Does the proof establish the density theorem?}
-\textbf{Levent Alpoge and Steven J. Miller.} \href{https://arxiv.org/abs/1301.5702}{\emph{Low-lying zeroes of Maass form $L$-functions}}, version 2, 20 January 2014. Published in \href{https://doi.org/10.1093/imrn/rnu012}{\emph{International Mathematics Research Notices} (2015), 2678--2701}.
+% Keep the byline, abstract, full contents and author note together on page one.
+\makeatletter
+\patchcmd{\@maketitle}{\vskip 2em}{\vskip -1.5em}{}{}
+\patchcmd{\@maketitle}{\vskip 1.5em}{\vskip .7em}{}{}
+\setlength{\skip\footins}{15pt plus 1pt minus 1pt}
+\makeatother
+\maketitle
+\vspace*{-2.7em}
+\begin{abstract}
+We prove that the harmonic one-level density of the low-lying zeros of
+level-one Maass \(L\)-functions agrees with the prediction for the full
+orthogonal group. For admissible spectral weights vanishing to order at least
+\(2M\), \(M\ge4\), the Fourier support may lie in
+\((-2+2/(2M+1),2-2/(2M+1))\). We give counterexamples to several
+estimates used by Alpöge and Miller to obtain this range. Our proof
+uses vanishing moments for the geometric term and a mean-square
+estimate for a short Möbius sum to control the continuous spectrum
+after summation over primes. We formalize the proof in Lean, including
+the Kuznetsov formula used here.
+\end{abstract}
 
-\aside{\textbf{Verdict.} The proof in arXiv v2 fails as written. Three estimates in Lemma 3.6 are false, two other Bessel formulas fail checks, and the paper omits a needed estimate for the continuous spectrum. I find the intended theorem recoverable with the standard harmonic weights. Pages 4--7 give a replacement argument for independent scrutiny.}
-
-\subh{What is at stake}
-The authors study the zeros nearest the central point of level-one Maass $L$-functions. For even Schwartz tests $\phi$, they predict the weighted limit $\ph(0)+\phi(0)/2$. The point of \amref{6}{Theorem 1.2} is to prove it when $\operatorname{supp}\ph\subset(-\eta,\eta)$ with
-\[
-  \eta<2-\frac{2}{2M+1},\qquad \operatorname{ord}_0 h\ge 2M\ge8.
-\]
-For $M=4$ this gives $\eta<16/9$. Support beyond 1 separates the full orthogonal prediction from the two special orthogonal predictions. The result concerns this statistic and range of test functions. It does not establish the full distribution of zeros.
-
-\subh{Findings and consequences}
-{\small
-\begin{tabularx}{\linewidth}{@{}p{1.23in} X p{1.70in}@{}}
-\toprule
-\textbf{Location} & \textbf{What the check shows} & \textbf{Consequence}\\\midrule
-\amref{16}{(4.2)--(4.3)} & A factor $p^{-1/2}$ in the continuous term has no justification in the cited argument. \liuqi{19}{Liu and Qi, Remark A.2}, previously raised this. & Serious gap beyond support 1. See \at{6}.\\[3pt]
-\amref{12}{Lemma 3.6} & For an admissible weight, parts (2)--(4) all have size $T^{-8}$ at fixed $Y$. The claimed bounds are $T^{-9},T^{-10},T^{-11}$. & Explicit counterexamples, \at{2}. The final bound can be weaker.\\[3pt]
-\amref{9}{Proposition 3.3} & A residue has the wrong power of $T$ and sign pattern. The exponential error needs a range restriction. & The small-argument use survives a repair. See \at{3}.\\[3pt]
-\amref{14}{Lemma 3.7} & The complex correction in the large-argument expansion disagrees with the Bessel equation. & Invalid input to the proof of Proposition 3.2. See \at{3}.\\[3pt]
-\amref{3}{(1.8)--(1.9)}, \amref{8}{(2.3)} & The Fourier coefficient convention, norm and trace formula are inconsistent. & The choice changes the actual average. See \at{4}.\\
-\bottomrule
-\end{tabularx}}
-\smallskip
-
-\textbf{Scope.} I checked the linked preprint, its TeX source and \href{https://alpo.ge/papers/imrn\%20paper.pdf}{Alpoge's posted copy}. The two v2 PDF text extractions agree. \href{https://arxiv.org/pdf/1301.5702v1}{Version 1} gives different support statements. I have not verified every line against the journal typesetting. I have not established priority for the other findings. The alternative proof has not undergone external peer review or formal verification.
-
-\clearpage
-\begingroup\setlength{\parskip}{3.5pt}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
-\pagehead{2}{DIRECT COUNTEREXAMPLE \quad / \quad EQUATION (3.19)}{Three sums with the wrong decay rate}
-\amref{12}{Lemma 3.6} bounds four oscillatory sums uniformly for $0<Y\le T/(2\pi)$. Take $Y=1/8$ and let $T$ tend to infinity through odd integers. The phase then lies between $-\pi/4$ and $\pi/4$. We can compute the leading term without stationary phase.
-
-\subh{An admissible test weight}
-Take $b(u)=C\exp[-1/(1-1024u^2)]$ for $|u|<1/32$ and zero elsewhere, with $\int b=1$. Put $f=\widehat b$ using the paper's convention, and $h(x)=x^8f(x)^4$. Its nonnegative even square root $x^4 f(x)^2$ is Paley--Wiener, and $\widehat h$ has support in $[-1/8,1/8]$. Here $h$ vanishes to order exactly eight. For $x>0$, the function denoted by two tildes on $g$ in (3.19) is
-\[
- q(x)=x^2\operatorname{sgn}(x)h(x)=x^{10}+O(x^{12}),\qquad
- q^{(j)}(x)=\frac{10!}{(10-j)!}x^{10-j}+O(x^{12-j}).
-\]
-The differentiated expansion follows from analyticity on the positive side. Every sampled argument is positive since $|\alpha|<T/2$.
-
-\subh{Take the Riemann sums}
-Write $s=\sin(\pi u)$, $c=\cos(\pi u)$, $E=\exp(2\pi iYs)$, and integrate over $-1/2<u<1/2$. Substituting $x=(\pi Y/T)c$ at $u=\alpha/T$ gives
-\begin{align*}
- T^8 A_g^{(2)}(Y)&\longrightarrow 90Y(\pi Y)^8\int E\,s c^8\,\dd u,\\
- T^8 A_g^{(3)}(Y)&\longrightarrow 720Y(\pi Y)^7\int E\,c^8\,\dd u,\\
- T^8 A_g^{(4)}(Y)&\longrightarrow 5040Y^2(\pi Y)^6\int E\,s^2 c^6\,\dd u.
-\end{align*}
-For example, part (4) has a prefactor $Y^2/T^3$, $T$ summands and a fourth derivative of size $T^{-6}$ away from the endpoints. The Taylor errors above contribute $O(T^{-2})$ after multiplication by $T^8$. The first integral has positive imaginary part, since $s\sin(\pi s/4)>0$ for $s\ne0$. The other two have positive real parts since $\cos(\pi s/4)>0$.
-
-\aside{\textbf{Contradiction.} Each limit is nonzero. For the same fixed $Y$, all three bounds on the right of (3.19) would force these limits to be zero. No choice of fixed implied constants can resolve this.}
-
-\subh{Independent numerical check of the scaling}
-{\centering\small
-\begin{tabular}{@{}rrrr@{}}
-\toprule
-$T$ & $T^8|A_g^{(2)}|$ & $T^8|A_g^{(3)}|$ & $T^8|A_g^{(4)}|$\\\midrule
-11 & 0.00013316474 & 0.034362063 & 0.010259585\\
-41 & 0.00013316686 & 0.034362885 & 0.010259833\\
-161 & 0.00013316702 & 0.034362944 & 0.010259851\\
-Limit & 0.00013316703 & 0.034362948 & 0.010259852\\\bottomrule
-\end{tabular}
-\par}
-\small The proof on \amref{13}{p.\,13} assigns a $Y/T^2$ gain even to differentiation of a bare sine or cosine, which costs $1/T$. The integral also runs over an interval of length $T$. The counterexample invalidates the lemma. Its size at fixed $Y$ still fits the much weaker $O(Y/T^2)$ needed in (3.18).
-
-\clearpage
+\begingroup
+\makeatletter
+\patchcmd{\l@section}{1.0em}{.5em}{}{}
+\makeatother
+\fontsize{9.5pt}{11pt}\selectfont
+\tableofcontents
 \endgroup
-\pagehead{3}{CHECKS OF THE BESSEL FORMULAS}{Two failures in the analytic inputs}
-Write $W(u)=u h(iu)/\sinh(\pi u)$, so $h_T(r)=W(r/T)$. Let
-\[
- D_T(X)=\int_{\R}J_{2ir}(X)\frac{r W(r/T)}{\cosh(\pi r)}\,\dd r,\qquad X>0.
-\]
-\subh{Proposition 3.3. The second family of residues}
-At $r=-ikT$ with $k\ge1$, the numerator $r^2 h(ir/T)/T$ becomes $-k^2T h(k)$. The derivative of $\sinh(\pi r/T)$ is $(\pi/T)(-1)^k$, and $\cosh(\pi r)=(-1)^{kT}$. For odd $T$ the signs cancel. Including the clockwise factor $-2\pi i$ gives
-\[
- D_T(X)=-i\!\sum_{j\ge0}(-1)^j(2j+1)J_{2j+1}(X)h_T\big(i(j+1/2)\big)
-       +2iT^2\!\sum_{k\ge1} k^2 h(k)J_{2kT}(X).
-\]
-In \amref{9}{(3.3)} the second sum has $c_2 T(-1)^k$ in place of $2iT^2$. One can justify the shift for fixed $X,T$ on $\Im r=-N-1/4$. For $r=t-i(N+1/4)$ the series for $J$ gives an upper bound
-$C_X(X/2)^{2N+1/2}\sqrt{\cosh(2\pi t)}/\Gamma(2N+3/2)$
-by the gamma recurrence from $1/2+2it$. The cosh denominator cancels the exponential growth. The remaining weight has exponential decay in $|t|$ times a polynomial in $N,|t|$, and Stirling's formula handles the vertical sides first.
-
-For $X\le T$ the second sum is exponentially small by (3.5), even with the corrected factor. For $X=2T$, the $k=1$ term has size $\asymp T^{5/3}$ by the \dl{10.19\#E8}{turning-point asymptotic} for $J_n(n)$, since $h(1)>0$ for the weight on \at{2}. Higher $k$ give exponentially small terms. Thus the exponential error in (3.3) cannot hold unrestrictedly.
-
-\subh{Lemma 3.7. A test at $x=r^6$}
-Set $w(x)=\sqrt{x}J_{2ir}(x)$, $Q=4r^2+1/4$, and $A_\pm=\exp(\pm\pi r\mp i\pi/4)/\sqrt{2\pi}$. The Bessel equation gives $w''+w=-Qw/x^2$. For each $r$, the \dl{10.17\#E3}{fixed-order asymptotic} at infinity supplies the boundary data, hence
-\[
- w(x)=A_+e^{ix}+A_-e^{-ix}-Q\int_x^\infty \frac{\sin(t-x)}{t^2}w(t)\,\dd t .
-\]
-The integral operator has sup norm at most $Q/x$ on $[x,\infty)$. At $x=r^6$ one iteration leaves an error $O(|A_+|Q^2/x^2)$. Inserting $e^{it}$ gives $i e^{ix}/(2x)+O(x^{-2})$ by integration by parts. The reflected term has relative size $O(e^{-2\pi r})$. Thus $w/(A_+e^{ix})=1-iQ/(2x)+o(x^{-1})$ along this path.
-
-The phase $\Phi=2r\xi(x/(2r))$ equals $\sqrt{x^2+4r^2}-2r\arsinh(2r/x)=x-2r^2/x+O(r^4/x^3)$. Put $B=A_+e^{i\Phi}(x^2+4r^2)^{-1/4}$. It follows that
-\[
- \boxed{\displaystyle x\big(J_{2ir}(x)/B-1\big)\longrightarrow -i/8.}
-\]
-The leading term forces $c_{14}=e^{-i\pi/4}/\sqrt{2\pi}$. Then \amref{14}{(3.28)} predicts $+1/8$, with both its error terms vanishing after this normalization. For $r=10$, the computed value is $-7.03\cdot10^{-8}-0.12499999989i$.
-
 \clearpage
-\pagehead{4}{REPLACEMENT ARGUMENT \quad / \quad 1 OF 4}{Specify the average before taking the limit}
-\textbf{Interpretation.} Use a nonzero $h$ as in \amref{4}{Section 1.2}, with real even Paley--Wiener square root and $\widehat h\in C_c^\infty((-1/4,1/4))$, the support condition invoked in (1.16). Write $2m=\operatorname{ord}_0h$, so $m\ge M\ge4$. The function $W(z)=zh(iz)/\sinh(\pi z)$ is even, holomorphic for $|\Im z|<1$, nonnegative on the real axis and vanishes to order $2m$ at zero. On each closed substrip $W$ and all its fixed derivatives decay exponentially as $|\Re z|\to\infty$ by (1.16) and Cauchy's estimates.
 
-\subh{The harmonic normalization}
-For each level-one cusp eigenform use the expansion at $z=x+iy$ with terms $\sqrt y\,a_n K_{it_u}(2\pi|n|y)e^{2\pi i n x}$. Set
+\section{Introduction}\label{sec:intro}
+
+How many zeros of a Maass \(L\)-function should one expect within a
+few mean spacings of its central point? At level one the answer depends
+on whether one averages over even forms, odd forms, or both, since the
+functional equation forces a zero at the centre for every odd form
+and imposes no such condition on an even form. We consider both
+parities together as the Laplace eigenvalue tends to infinity.
+
+Let \(u\) be a Hecke--Maass cusp form on the modular surface, with
+eigenvalue \(1/4+t_u^2\). When \(t_u\) is of order \(T\), the analytic
+conductor is of order \(T^2\), so the natural unit for measuring
+distances from \(1/2\) is \(2\pi/\log(T^2)\). Writing each zero of the
+completed \(L\)-function as \(\rho=1/2+\ii\gamma\), we give it weight
+\(\phi(\gamma\log(T^2)/(2\pi))\), where \(\phi\) is even and its Fourier
+transform \(F=\wh\phi\) is smooth and compactly supported. Summing
+these weights with multiplicity gives the one-level statistic, which
+we then average over forms as in Section~\ref{sec:statement}.
+
+The Katz--Sarnak density conjecture~\cite{KS} relates the statistics
+of zeros near the central point in a family of \(L\)-functions to
+those of eigenvalues near \(1\) in a classical compact group. In our
+setting there are three candidate groups, whose predictions in the
+Fourier convention of Section~\ref{sec:statement} are~\cite{ILS,KS}
+\begin{equation}\label{eq:ensembles}
+\begin{aligned}
+ \mathrm{SO}(\text{even})&\qquad F(0)+\tfrac12\int_{-1}^1 F(v)\dd v,\\
+ \mathrm{O}&\qquad F(0)+\tfrac12\phi(0),\\
+ \mathrm{SO}(\text{odd})&\qquad F(0)+\phi(0)-\tfrac12\int_{-1}^1 F(v)\dd v .
+\end{aligned}
+\end{equation}
+For \(F\) supported in \((-1,1)\), the integral in the first and
+third lines equals \(\phi(0)\) by Fourier inversion, so that the three
+predictions coincide. To see what is gained by crossing \(1\), take
+a nonnegative even \(F\) of integral one supported in \(1<|v|<16/9\).
+Now \(F(0)\) and the integral over \([-1,1]\) both vanish, while
+\(\phi(0)=1\), giving \(0\), \(1/2\) and \(1\), respectively.
+Theorem~\ref{thm:density} gives \(1/2\) already for \(M=4\).
+Although a single test thus distinguishes the three predictions, it
+also weights zeros away from the centre, so the answer does not give
+the proportion of forms with a central zero.
+
+Iwaniec, Luo and Sarnak~\cite{ILS} combined the explicit formula with
+a trace formula for families of holomorphic forms, and Shin and
+Templier~\cite{ST} placed small-support results in a general theory
+of automorphic families. For Maass forms of level one, Amersi, Iyer,
+Lazarev, Miller and Zhang~\cite{AILMZ} studied both the one- and
+two-level statistics. Alpöge, Amersi, Iyer, Lazarev, Miller and
+Zhang~\cite{AAILMZ} obtained one-level support up to \(1\) at fixed
+level and used the two-level statistic to distinguish the orthogonal
+groups. When the level varies, they reached \(3/2\) for squarefree
+levels, and Čech, Devin, Fiorilli, Matomäki and Södergren~\cite{CDFMS}
+have since reached \(15/8\) for prime levels. Here the level stays
+equal to one throughout.
+
+\subsection{Why a new proof is needed}\label{sec:why}
+
+Alpöge and Miller~\cite{AM} proposed to cross \(1\) at fixed level
+by introducing a zero of high order at the origin of the spectral
+weight. According to Theorem~1.2 of their preprint (arXiv v2), the
+range of Fourier support then approaches \((-2,2)\) as the order of
+vanishing increases. We set out to determine whether this range can
+be justified for their weights.
+
+The difficulty is that widening the support increases the range of
+primes in the explicit formula. When one applies the Kuznetsov formula
+to average the resulting Hecke eigenvalues, one has to sum both a
+geometric term involving Kloosterman sums and an integral over the
+continuous spectrum. The proof in~\cite{AM} fails at both steps.
+In the treatment of the geometric term, the second family of residues
+in Proposition~3.3 has the wrong coefficient, and the stated uniform
+exponential error is untenable. A single admissible weight contradicts
+three bounds in Lemma~3.6, while the expansion in Lemma~3.7 introduces
+a spurious term of order \(1/t\) in the normalized modulus of a Bessel
+function. Even with these problems resolved, the estimate for the
+Eisenstein integral would still be insufficient to sum over the primes.
+
+There is a further difficulty in identifying the average itself, since
+the first Fourier coefficient and the norm of an eigenform cannot be
+prescribed independently. We use the scale-invariant harmonic weight
+\eqref{eq:harmonic} and explain in Section~\ref{sec:errors} how the
+choice of normalization affects the statement.
+
+\emph{Where the Riemann hypothesis enters.}
+For Fourier support in \((-b,b)\) the primes run up to \(T^{2b}\).
+Bounding the Eisenstein integral by its length, of order \(T\) up to
+logarithms, and summing with the factor \(p^{-1/2}\) gives a bound
+of order \(T^{1+b}\) up to logarithms. As soon as \(b>1\), this
+exceeds the main term of order \(T^2\).
+
+Liu and Qi~\cite[Remark A.2]{LQ} identified this gap and, for windows
+of width \(T^\mu\), \(0<\mu<1\), proved the full-family prediction
+for support in \((-1-\mu,1+\mu)\) under the Riemann hypothesis (RH)
+for \(\zeta\)~\cite[Theorem A.1]{LQ}. Their contour shift~\cite[(A.19)]{LQ}
+replaces \(p^{\ii t}\) by \(p^{\ii t-\delta}\), \(0<\delta<1/4\).
+The gain of \(p^{-\delta}\) at each prime comes at the cost of
+controlling \(1/\zeta(1-2\delta+2\ii t)\) inside the critical strip,
+which is where they use RH.
+
+We keep the integral on the original line and sum over primes before
+estimating the error in approximating \(1/\zeta\) by a short Möbius
+polynomial. A mean-square estimate suffices for this error, and for
+large primes none of the frequencies in the squared modulus of the
+polynomial can cancel \(\pm\log p\). This gives the required saving
+for every \(b<2\) (Proposition~\ref{prop:primes}). On the geometric
+side the zero of the spectral weight forces moments of its associated
+cosine transform to vanish, allowing us to subtract a Taylor
+polynomial from the kernel (Lemma~\ref{lem:osc}).
+
+The generalized Riemann hypothesis (GRH) for the Maass \(L\)-functions
+would play a different role, since it would make every \(\gamma\) real.
+As in~\cite[Remark 1.2]{LQ}, compact Fourier support makes \(\phi\)
+entire, so we can evaluate it at the actual complex arguments of all
+the zeros. Thus the explicit formula applies without GRH, with any zeros
+off the critical line included in the average.
+
+\subsection{Statement of the theorem}\label{sec:statement}
+
+
+We use hyperbolic area \(\dd x\dd y/y^2\) on
+\(X=\mathrm{SL}_2(\Z)\backslash\HH\), and write \(e(x)=\exp(2\pi\ii x)\).
+For a simultaneous Hecke and reflection eigenform with spectral parameter
+\(t_u\ge0\), our conventions are
 \[
- \lambda_n(u)=a_n/a_1 \quad(n>0),\qquad
- \omega_u=\frac{|a_1|^2}{\cosh(\pi t_u)\|u\|_2^2},\qquad
- \MT(n)=\sum_u\omega_u W(t_u/T)\lambda_n(u).
+ u(x+\ii y)\,=\,\sqrt y\sum_{n\,\ne\,0}a_n(u)K_{\ii t_u}(2\pi|n|y)e(nx),
+ \qquad \lambda_u(n)\,=\,a_n(u)/a_1(u)\quad(n\,>\,0).
 \]
-These definitions are unchanged by rescaling the form. Choosing $a_1=\sqrt{\cosh(\pi t_u)}$ gives the weight $1/\|u\|_2^2$ in the paper. With orthonormal forms one must retain the first-coefficient factor.
+The harmonic weight
+\begin{equation}\label{eq:harmonic}
+ \om_u\,=\,\frac{|a_1(u)|^2}{\cosh(\pi t_u)\|u\|_2^2}
+\end{equation}
+is invariant under rescaling, since the numerator and the squared
+norm acquire the same factor. It equals \(\|u\|_2^{-2}\) if we fix
+\(a_1(u)=\sqrt{\cosh(\pi t_u)}\), and
+\(|a_1(u)|^2/\cosh(\pi t_u)\) if we use an orthonormal basis.
 
-In contrast, \amref{3}{(1.8)--(1.9)} print $e(ny)$ and $\cosh(t)$, and the paper also calls the basis orthonormal. Changing $e(ny)$ to $e(nx)$ is immediate. Dropping $\pi$ in the normalization has a much larger effect. Setting $a_1=\sqrt{\cosh t_u}$ would multiply the harmonic weight by $\cosh(\pi t_u)/\cosh(t_u)$. For the example on \at{2}, $f(iv)\ge1$ for real $v$ by evenness and positivity of $b$. Thus $W(v)\gg v^9 e^{-\pi v}$ for $v\ge1$. For fixed odd $T\ge3$ the altered factor times $W(t/T)$ grows exponentially at infinity. The mass calculation on \at{7} implies $\sum_u\omega_u=\infty$, so this literal reading even gives an infinite denominator.
+Write \(\delta_u=0\) or \(1\) according as \(u\) is even or odd. The
+completed function whose zeros we count is the entire continuation of
+\[
+ \Lambda_u(s)\,=\,\pi^{-s-\delta_u}
+ \Gamma\!\left(\frac{s+\delta_u+\ii t_u}{2}\right)
+ \Gamma\!\left(\frac{s+\delta_u-\ii t_u}{2}\right)
+ \sum_{n\,\ge\,1}\frac{\lambda_u(n)}{n^s}
+ \qquad(\Re s\,>\,1).
+\]
+The constant \(\pi^{-\delta_u}\), which comes from the Mellin
+normalization below, has no effect on the zeros. For a smooth even
+function \(F\colon\R\to\C\) of compact support put
+\[
+ \phi(z)\,=\,\int_{\R}F(v)e(vz)\dd v,\qquad
+ L\,=\,2\log T,\qquad
+ D_u(F,T)\,=\,\sum_{\Lambda_u(\rho)\,=\,0}
+       \phi\!\left(\frac{L(\rho-1/2)}{2\pi\ii}\right).
+\]
+In this sum we count zeros with multiplicity, allowing the argument
+of \(\phi\) to be complex.
 
-\subh{The trace formula actually used}
-Take $n=1,p,p^2$ and write $\tau_{it}(n)=\sum_{ab=n}(a/b)^{it}$. In the above conventions \liuqi{19}{Liu--Qi (A.4)--(A.10)} give
+For an integer \(M\ge1\), call \(h\) \emph{admissible of order \(M\)}
+if \(h=g^2\not\equiv0\), where \(g\) is entire, even and real on \(\R\),
+if \(h^{(j)}(0)=0\) for \(0\le j<2M\), and if
+\[
+ h(z)\,=\,\int_{-1/4}^{1/4} H(v)e(vz)\dd v\qquad(z\,\in\,\C)
+\]
+for some integrable \(H\). This is the
+\src{Maass/Application.lean\#L146}{Fourier support condition} used throughout.
+Set
+\[
+ W(v)\,=\,\frac{v h(\ii v)}{\sinh(\pi v)},\qquad W(0)\,=\,0,
+ \qquad r_M\,=\,2-\frac{2}{2M+1}.
+\]
+Evenness and reflection give \(g(\ii v)=\overline{g(\ii v)}\), so
+\(W\) is nonnegative. It vanishes to order at least \(2M\) at zero
+and decays exponentially at infinity. For example, if \(b\) is a
+real even smooth bump of integral one supported in \([-1/32,1/32]\),
+then \(z^8\wh b(z)^4\) is admissible for \(M=4\). The fourfold
+convolution is supported in \([-1/8,1/8]\), and differentiating it
+to account for the factor \(z^8\) does not enlarge its support.
+Multiplication by \(z^{4k}\) gives examples of higher order.
+
+\begin{theorem}[Harmonic one-level density]\label{thm:density}\lean{thm:density}
+There is an orthonormal Hecke basis of the level-one cusp space, with
+discrete spectral parameters, and a choice of zero lists of the completed
+functions above, for which the following holds simultaneously. For every
+\(M\ge4\), every admissible \(h\) of order \(M\) and every smooth even
+\(F\) with closed support in \((-r_M,r_M)\), the denominator below is
+nonzero for all sufficiently large \(T\), and
+\begin{equation}\label{eq:limit}
+ \lim_{T\,\to\,\infty}
+ \frac{\sum_u\om_u W(t_u/T)D_u(F,T)}
+      {\sum_u\om_u W(t_u/T)}
+ \,=\,F(0)+\tfrac12\phi(0).
+\end{equation}
+The limit holds for real \(T\) and along \(T=2n+1\). The same basis
+satisfies Theorem~\ref{thm:trace} for every admissible weight of order
+\(M\ge1\).
+\end{theorem}
+
+The endpoint \(r_M\) increases from \(16/9\) at \(M=4\) to a limit
+of \(2\). In \eqref{eq:limit}, \(W\) selects the spectral range and
+\(\om_u\) weights the forms within it. The corresponding question
+with \(\om_u\) replaced by one remains open here.
+
+Figure~\ref{fig:proof} records the argument using the Span ledger
+introduced by Pachter~\cite[pp.~7--8, Fig.~2]{Pachter}.
+Sections~\ref{sec:two}--\ref{sec:finish} derive the limit from the
+trace and explicit formulas, whose common spectral basis is constructed
+in Section~\ref{sec:construction}. The links marked \emph{Lean} lead
+to the formal statements and proofs.
+
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}[
+ alt={Proof of harmonic one-level density. The Kloosterman bound enters both the trace and the prime-power average. The cosine kernel estimate, Eisenstein prime sum and weighted prime sum also enter that average. The explicit formula and the average give a density criterion. This criterion, the trace for a given basis and the completion of its L-functions give the density for that basis. Constructing a joint basis supplies the level-one Kuznetsov theorem. The last two results together give the density theorem. Four checks of the earlier proof are independent of this argument.},
+ x=1pt,y=-1pt,
+ common/.style={align=center,inner xsep=3pt,inner ysep=4pt,outer sep=0pt,
+  rounded corners=2pt,font=\fontsize{8.7}{10.4}\selectfont,minimum height=32pt},
+ helper/.style={common,draw=black!45,fill=black!2,line width=.45pt},
+ resultnode/.style={common,draw=inkblue,fill=inkblue!6,line width=.8pt,minimum height=42pt},
+ mainnode/.style={resultnode,fill=inkblue!11,line width=1.1pt,font=\small\bfseries},
+ auditnode/.style={common,draw=brown!65!black,fill=brown!5,line width=.7pt,minimum height=44pt},
+ dependency/.style={-{Stealth[length=4.1pt,width=3.3pt]},draw=black!75,line width=.6pt,shorten >=1pt,shorten <=1pt}
+]
+\node[anchor=west,inner sep=0pt,font=\small\bfseries] at (2,8) {The density theorem};
+\draw[black!45,line width=.4pt] (1,416) -- (421,416);
+\node[anchor=west,inner sep=0pt,font=\small\bfseries] at (2,431)
+ {Independent checks of the argument in \cite{AM}};
+% BEGIN SPAN GRAPH
+\node[helper,minimum width=72pt] (gram) at (38,63) {\src{Maass/ConstantTransform.lean\#L126}{\shortstack{Eisenstein\\inner products}}};
+\node[helper,minimum width=76pt] (mixed) at (122,63) {\src{Maass/MixedIdentity.lean\#L125}{\shortstack{Mixed\\pairings}}};
+\node[helper,minimum width=106pt] (mean) at (340,13) {\src{Maass/MeanSquare.lean\#L173}{\shortstack{Dirichlet polynomial\\mean square}}};
+\node[helper,minimum width=106pt] (twist) at (340,63) {\src{Maass/Twisted.lean\#L324}{\shortstack{Twisted mean\\square}}};
+\node[helper,minimum width=96pt] (zeta) at (218,63) {\src{Maass/Reciprocal.lean\#L406}{\shortstack{Reciprocal zeta\\bound}}};
+\node[resultnode,minimum width=79pt] (moduli) at (139,127) {Lemma~\ref{lem:moduli}\\Kloosterman\\sums};
+\node[resultnode,minimum width=77pt] (osc) at (223,127) {Lemma~\ref{lem:osc}\\Cosine kernel};
+\node[resultnode,minimum width=75pt] (primes) at (304,127) {Proposition~\ref{prop:primes}\\Eisenstein\\prime sum};
+\node[resultnode,minimum width=74pt] (mertens) at (386,127) {Lemma~\ref{lem:mertens}\\Weighted\\prime sum};
+\node[helper,minimum width=125pt] (tracebasis) at (90,194) {\src{Maass/BasisDensity.lean\#L81}{\shortstack{Kuznetsov identity\\for a given basis}}};
+\node[helper,minimum width=116pt] (average) at (242,194) {\src{Maass/TracePowers.lean\#L504}{\shortstack{Averaging the\\prime-power sums}}};
+\node[helper,minimum width=105pt] (formula) at (368,194) {\src{Maass/ExplicitFormula.lean\#L67}{\shortstack{Explicit formula\\for one form}}};
+\node[helper,minimum width=88pt] (basis) at (46,253) {\src{Maass/GaussianSeparation.lean\#L108}{\shortstack{Construction of\\the Hecke basis}}};
+\node[helper,minimum width=111pt] (combine) at (256,253) {\src{Maass/ExplicitFormula.lean\#L81}{\shortstack{Density from the trace\\and explicit formula}}};
+\node[helper,minimum width=99pt] (zeros) at (373,253) {\src{Maass/BasisDensity.lean\#L71}{\shortstack{Completion and\\lists of zeros}}};
+\node[resultnode,minimum width=144pt] (trace) at (97,318) {Theorem~\ref{thm:trace}\\Level-one Kuznetsov\\at prime powers};
+\node[helper,minimum width=148pt] (basislimit) at (299,318) {\src{Maass/BasisDensity.lean\#L86}{\shortstack{Density for a given basis\\with its own zero lists}}};
+\node[mainnode,minimum width=201pt] (density) at (209,385) {Theorem~\ref{thm:density}\\Harmonic one-level density};
+\node[auditnode,minimum width=97pt] (pole) at (50,469) {Lemma~\ref{lem:pole}\\Local contour\\factor};
+\node[auditnode,minimum width=97pt] (exp) at (157,469) {Proposition~\ref{prop:exp}\\Exponential\\remainder};
+\node[auditnode,minimum width=97pt] (three) at (264,469) {Proposition~\ref{prop:three}\\Three failed\\decay estimates};
+\node[auditnode,minimum width=97pt] (bessel) at (371,469) {Proposition~\ref{prop:bessel}\\Bessel\\expansion};
+\draw[dependency] ([xshift=0.0pt]average.south) -- ([xshift=-22.48pt]combine.north);
+\draw[dependency] ([xshift=0.0pt]basis.south) -- ([xshift=-29.16pt]trace.north);
+\draw[dependency] ([xshift=0.0pt]basislimit.south) -- ([xshift=40.7pt]density.north);
+\draw[dependency] ([xshift=0.0pt]combine.south) -- ([xshift=0.0pt]basislimit.north);
+\draw[dependency] ([xshift=0.0pt]formula.south) -- ([xshift=22.48pt]combine.north);
+\draw[dependency] ([xshift=0.0pt]gram.south) -- ([xshift=-33.75pt]tracebasis.north);
+\draw[dependency] ([xshift=0.0pt]mean.south) -- ([xshift=0.0pt]twist.north);
+\draw[dependency] ([xshift=0.0pt]mertens.south) -- ([xshift=35.23pt]average.north);
+\draw[dependency] ([xshift=-29pt]mixed.south) -- ([xshift=0pt]tracebasis.north);
+\draw[dependency] ([xshift=16.0pt]moduli.south) -- ([xshift=-35.23pt]average.north);
+\draw[dependency] ([xshift=-16.0pt]moduli.south) -- ([xshift=33.75pt]tracebasis.north);
+\draw[dependency] ([xshift=0.0pt]osc.south) -- ([xshift=-11.75pt]average.north);
+\draw[dependency] ([xshift=0.0pt]primes.south) -- ([xshift=11.75pt]average.north);
+\draw[dependency] ([xshift=0.0pt]trace.south) -- ([xshift=-40.7pt]density.north);
+\draw[dependency] ([xshift=25pt]tracebasis.south) -- ([xshift=-67pt]basislimit.north);
+\draw[dependency] ([xshift=6pt]tracebasis.south) -- ([xshift=29pt]trace.north);
+\draw[dependency] ([xshift=0.0pt]twist.south) -- ([xshift=15.19pt]primes.north);
+\draw[dependency] ([xshift=0.0pt]zeros.south) -- ([xshift=39.96pt]basislimit.north);
+\draw[dependency] ([xshift=0.0pt]zeta.south) -- ([xshift=-15.19pt]primes.north);
+% END SPAN GRAPH
+\end{tikzpicture}
+\caption{Dependencies of the harmonic density theorem. Numbered nodes
+are the ten results in the Span ledger. The other nodes are selected
+intermediate Lean declarations. An arrow points from an input to a
+result that uses it, possibly through omitted steps. We suppress an
+arrow whenever another displayed path has the same endpoints. The
+four results below the rule explain why the earlier proof fails.
+None is used to prove the density theorem.}
+\label{fig:proof}
+\end{figure}
+\clearpage
+
+\section{The two formulas}\label{sec:two}
+
+The explicit formula expresses the sum over zeros of a single
+\(L\)-function in terms of Hecke eigenvalues at prime powers. To
+average over \(u\) we need, for each of these powers \(n\), the
+harmonic trace
+\[
+ \tr_T(n)\,=\,\sum_u\om_u W(t_u/T)\lambda_u(n).
+\]
+The Bruggeman--Kuznetsov formula~\cite{Bru,Kuz} evaluates this
+trace by relating a spectral sum of Fourier coefficients to a sum
+of Kloosterman sums. For the level-one conventions compare Conrey
+and Iwaniec~\cite[§3]{CI} and Liu and Qi~\cite[(A.7)]{LQ}, and for
+a variant with an additional Hecke operator see Knightly and Li~\cite{KL}.
+
+For integers \(c\ge1\) put
+\[
+ S(1,n;c)\,=\,\sum_{x\,\in\,(\Z/c\Z)^\times}e((x+n\bar x)/c),
+ \qquad \tau_t(n)\,=\,\sum_{ab\,=\,n}(a/b)^{\ii t},
+\]
+where \(\bar x\) denotes the multiplicative inverse. In particular,
+\(\tau_t(p^j)=\sum_{k=0}^j\cos((2k-j)t\log p)\). Write
 \begin{align*}
- \MT(n)&=\frac{\mathbf1_{n=1}}{\pi^2}\int_\R t W(t/T)\tanh(\pi t)\,\dd t
-              -\mathcal E_T(n)+\mathcal K_T(n),\\
- \mathcal E_T(n)&=\frac1\pi\int_\R\frac{W(t/T)\tau_{it}(n)}{|\zeta(1+2it)|^2}\,\dd t,\qquad
- \mathcal K_T(n)=\frac{2i}{\pi}\sum_{c\ge1}\frac{S(1,n;c)}c D_T(4\pi\sqrt n/c).
+ B_T(t)&\,=\,tW(t/T)\tanh(\pi t),&
+ G_T(v)&\,=\,\frac{2}{\pi^2}\int_{\R}B_T(t)\cos(2tv)\dd t,\\
+ \diag_T&\,=\,\frac1{\pi^2}\int_{\R} B_T(t)\dd t,&
+ K_T(X)&\,=\,\int_{\R}G_T(v)\cos(X\cosh v)\dd v.
 \end{align*}
-Use the ordinary strip version of Kuznetsov, with decay in the \emph{real} direction, as in \href{https://arxiv.org/pdf/2202.01911\#page=5}{Streipel, Section 2.1 and Lemma 12}, adding the two parities. The stated condition in \amref{8}{Theorem 2.3} only controls the imaginary coordinate and would allow $H=1$.
+We use the cosine representation of the kernel \(K_T\), whose
+subscript denotes the scale, reserving \(K_{\ii t}\) for the
+modified Bessel function. The geometric and continuous terms are
+\begin{align*}
+ \geom_T(n)&\,=\,\sum_{c\,\ge\,1}\frac{S(1,n;c)}c K_T(4\pi\sqrt n/c),\\
+ \cont_T(n)&\,=\,\int_{\R} \frac{W(t/T)}{\pi|\zeta(1+2\ii t)|^2}
+                       \tau_t(n)\dd t .
+\end{align*}
+The value assigned to the integrand at \(t=0\) is immaterial.
 
-Alternatively, to meet \liuqi{3}{Liu--Qi's stronger decay condition}, multiply the weight by $e^{-\delta t^2}$, $0<\delta\le1$, and let $\delta\downarrow0$ at fixed $T$. The bounds on \at{5} remain uniform in $\delta$ at fixed $T$ by Gaussian derivative bounds on the shifted lines. Use monotone convergence for $n=1$, then $|\lambda_n(u)|\ll_n 1$ for fixed $n$ and dominated convergence for the remaining terms.
+\begin{theorem}[Level-one Kuznetsov formula]\label{thm:trace}\lean{thm:trace}
+There is an orthonormal Hecke basis of the level-one cusp space such
+that, for each \(M\ge1\) and each admissible \(h\) of order \(M\), for
+all sufficiently large real \(T\), every prime \(p\) and every integer
+\(j\ge0\),
+\begin{equation}\label{eq:trace}
+ \tr_T(p^j)\,=\,\ind_{j\,=\,0}\diag_T+\geom_T(p^j)-\cont_T(p^j).
+\end{equation}
+\end{theorem}
 
-\clearpage
-\pagehead{5}{REPLACEMENT ARGUMENT \quad / \quad 2 OF 4}{A direct bound for the Bessel integral}
-The key is to exploit the vanishing of the weight before estimating the oscillatory integral. This bypasses Propositions 3.3 and 3.5 and Lemmas 3.6 and 3.7. I obtain
+The minus sign in \eqref{eq:trace} arises because the spectral
+expansion includes the Eisenstein integral along with the cuspidal
+sum, whereas \(\tr_T\) counts only cusp forms. Taking \(j=0\)
+gives the denominator in \eqref{eq:limit}, since \(\lambda_u(1)=1\).
+The threshold in \(T\) is independent of \(p\) and \(j\), so the
+formula applies simultaneously to all powers that enter the explicit
+formula, even though their number grows with \(T\). We prove this
+specialization in Section~\ref{sec:construction}.
+
+For the explicit formula in the sense of Weil~\cite{EF}, we follow
+the passage from zeros to prime powers in Iwaniec, Luo and
+Sarnak~\cite[§4]{ILS}, retaining all powers until after averaging.
+For comparison with the conventions of Alpöge and Miller
+see~\cite[(2.1)]{AM}.
+
+Let \(A_u(p,1)=\lambda_u(p)\), and put
+\(A_u(p,j)=\lambda_u(p^j)-\lambda_u(p^{j-2})\) when \(j\ge2\).
+In the logarithmic derivative of the Euler product the coefficient
+of \(p^{-js}\) is \(-A_u(p,j)\log p\). The
+\src{Maass/ExplicitFormula.lean\#L57}{explicit formula for a single form} is
+\begin{equation}\label{eq:explicit}
+\begin{split}
+ D_u(F,T)\,=\,{}&\,F(0)\frac{\log(1+t_u^2)}L\\
+ &-2\sum_{p}\sum_{j\,\ge\,1}\frac{\log p}{L p^{j/2}}\,
+          F\!\left(\frac{j\log p}{L}\right)A_u(p,j)
+     +O_F(L^{-1}).
+\end{split}
+\end{equation}
+The error is uniform in \(u\), including forms with small \(t_u\).
+Throughout the proof fix \(0<b<r_M\) with \(\supp F\subset[-b,b]\).
+Since \(L=2\log T\), a nonzero summand must satisfy \(p^j\le T^{2b}\),
+so the sum is finite.
+
+To derive \eqref{eq:explicit}, integrate the logarithmic derivative of
+\(\Lambda_u\) against \(\Phi_T(s)=\phi(L(s-1/2)/(2\pi\ii))\) on a
+rectangle with vertical sides \(c>1\) and \(1-c\). Each zero contributes
+its multiplicity times \(\Phi_T(\rho)\) to the sum of residues.
+Section~\ref{sec:mellin} supplies the zero count and a sequence of
+heights along which the horizontal integrals tend to zero. With
+the contour orientations included, the functional equation and the
+evenness of \(\phi\) make the two vertical integrals equal, accounting
+for the factor \(2\) in the prime sum. On the right edge Fourier
+inversion gives
 \[
- \boxed{\displaystyle
- |D_T(X)|\ll_h
- \begin{cases}
-  X T^{1-2m},&0<X\le1,\\
-  \min(T,\ X^m T^{1-2m}),& X\ge1 .
- \end{cases}}
- \tag{B}
+ \int_{\R}\Phi_T(c+\ii y)\exp(-(c+\ii y)x)\dd y
+ \,=\,\frac{2\pi}{L}F(x/L)\exp(-x/2).
 \]
-\subh{Transform the kernel}
-Set $F(t)=t W(t/T)\tanh(\pi t)$ and $G(v)=\int_\R F(t)e^{2itv}\,\dd t$. Pair $t$ with $-t$ in $D_T$. The identity in \liuqi{20}{Liu--Qi (A.14)} gives
+By absolute convergence we may integrate term by term, obtaining
+\(p^{-j/2}F(j\log p/L)\) upon setting \(x=j\log p\).
+The logarithmic derivative of the remaining factors is
 \[
- J_{2it}(X)-J_{-2it}(X)
-   =\frac{2\sinh(\pi t)}{\pi i}\int_\R e^{2itv}\cos(X\cosh v)\,\dd v,
+ -\log\pi+\frac12\sum_{\pm}
+ \psi\!\left(\frac{s+\delta_u\pm\ii t_u}{2}\right),
+ \qquad \psi\,=\,\Gamma'/\Gamma.
+\]
+Move this integral to \(\Re s=1/2\). On \(\Re w\ge1/4\), the
+\src{Maass/Digamma.lean\#L462}{digamma estimate}
+\(\psi(w)=\log(1+|w|)+O(1)\) follows by splitting its series
+at \(\lceil |w|\rceil+1\). At \(s=1/2+\ii y\) the displayed expression
+therefore differs from \(\tfrac12\log(1+t_u^2)\) by \(O(1+y^2)\)
+uniformly in \(u\). Integrating the constant term uses
+\(\int_{\R}\phi(x)\dd x=F(0)\), while rapid decay of \(\phi\) makes
+the integral of the error against \(\phi(Ly/(2\pi))\) of order \(L^{-1}\).
+
+\section{The geometric term}\label{sec:kernel}
+
+In the sum defining \(\geom_T(n)\) the modulus \(c\) appears twice,
+in the finite sum \(S(1,n;c)\) and in the argument \(4\pi\sqrt n/c\)
+of the kernel. Since the kernel will supply a factor \(c^{-15/16}\),
+a saving of \(c^{-1/8}\) in the normalized finite sum suffices for
+absolute convergence. We obtain this directly for all moduli by
+Kloosterman's fourth-moment method~\cite{Klo}. For the sharper
+square-root estimate see Weil~\cite{Weil} for prime moduli and
+\cite[Ch.~11]{IK} for the extension to general moduli.
+
+\begin{lemma}[A fourth moment]\label{lem:moduli}\lean{lem:moduli}
+Uniformly for \(n\ge0\) and \(c\ge1\) integral,
+\[
+ \frac{|S(1,n;c)|}{c}\,\ll\,c^{-1/8}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write \(S(a,b;c)\) for the analogous sum with phase
+\((ax+b\bar x)/c\). Orthogonality in \(a,b\) gives
+\[
+ \sum_{a,b\bmod c}|S(a,b;c)|^4\,=\,c^2 N(c),
+\]
+where \(N(c)\) counts quadruples of units with
+\(x+y=u+v\) and \(\bar x+\bar y=\bar u+\bar v\) modulo \(c\).
+Eliminating \(v\) gives
+\((x+y)(x-u)(y-u)=0\bmod c\).
+Subtracting the last two factors from the first gives \(2u\), so
+each triple has at most two preimages, even when \(c\) is even.
+For each triple with zero product we can distribute the prime powers
+of \(c\) among the three coordinates to obtain a factorization
+\(c=d_1d_2d_3\) with \(d_i\) dividing the \(i\)-th coordinate.
+Each factorization covers \(\prod_i(c/d_i)=c^2\) triples, and there
+are at most \(\tau(c)^2\) factorizations, where \(\tau\) counts
+divisors. Hence \(N(c)\le2c^2\tau(c)^2\).
+
+For each unit \(a\), a change of variable gives
+\(S(a,\bar a n;c)=S(1,n;c)\), so the fourth moment contains at
+least \(\varphi(c)\) copies of \(|S(1,n;c)|^4\). Dividing by
+\(\varphi(c)\) and using \(c\le\tau(c)\varphi(c)\) gives
+\(|S(1,n;c)|^4\le2c^3\tau(c)^3\), from which the result follows
+since \(\tau(c)^6\ll c\).
+\end{proof}
+
+\subsection{A contour inside the first pole}
+
+The cosine representation of the Kuznetsov kernel goes back to
+the Bessel integral in Watson~\cite[§6.21, (12)]{Wat}. Liu and
+Qi~\cite[(A.14), Lemma A.5]{LQ} use it for localized windows,
+following Li~\cite{Li}. Our window has width comparable to \(T\),
+and its high-order zero at the origin allows us to remove the first
+several terms in the Taylor expansion of the cosine. In
+Section~\ref{sec:construction} we obtain the kernel directly from the
+spectral pairing, avoiding an interchange of integrals in the Bessel
+representation that would require separate justification.
+
+Put \(f_T(x)=(2/\pi)B_T(\pi x)\), so that \(\wh f_T=G_T\).
+We claim that, for \(T\) sufficiently large,
+\begin{equation}\label{eq:decay}
+ |G_T(v)|\exp(15|v|/16)\,\ll\,T^2(1+T^2v^2)^{-M-1}.
+\end{equation}
+Throughout, constants may depend on \(h,M\) and on the fixed test.
+To see this, write
+\[
+ f_T(z)\,=\,U_T(z)\tanh(\pi^2 z),\qquad
+ U_T(z)\,=\,\frac{2T}{\pi}\frac{(\pi z/T)^2 h(\ii\pi z/T)}
+                                    {\sinh(\pi^2 z/T)}.
+\]
+The singularity at zero is removable. Put \(B(w)=w^2h(\ii w)/\sinh(\pi w)\).
+For \(|\Im w|\le31/64\) the bounds
+\[
+ |B(w)|\,\ll\,\frac1{1+(\Re w)^2},\qquad
+ |B(w)|\,\ll\,|w|^{2M+1}
+\]
+follow from the integral representation of \(h\) and its order of
+vanishing. Away from the origin the numerator grows at most as
+\(|w|^2\exp(\pi|\Re w|/2)\), whereas the denominator grows at
+exponential rate \(\pi\).
+
+The two factors of \(f_T\) vary on different scales. To separate
+them, fix \(z=x+\ii y\) with \(|y|\le15/(32\pi)\) and let \(s=1\)
+for \(x\ge0\), \(s=-1\) otherwise, keeping \(s\) fixed during
+differentiation. Apply Cauchy's inequality to \(sU_T\) on a circle
+of radius \(T/256\) and to \(U_T(\tanh(\pi^2 z)-s)\) on a circle
+of radius \(1/256\). On the smaller circle the second factor is
+\(O(\exp(-|x|))\), so the bound for \(B(w)\) near zero supplies
+the saving in \(T\) that the fixed radius alone cannot give.
+The \src{Maass/StripEstimate.lean\#L503}{resulting two bounds} give
+\[
+ |f_T^{(j)}(x+\ii y)|\,\mathrel{\ll_j}\,
+ \frac{T^{1-j}}{1+(x/T)^2}+\frac{T^{-2M}}{1+x^2}.
+\]
+On either horizontal boundary the \(L^1\) norms for \(j=0,2M+2\)
+are therefore \(O(T^2)\) and \(O(T^{-2M})\), respectively.
+For \(v>0\) shift the contour down by \(15/(32\pi)\), and for
+\(v<0\) shift it up by the same amount. This produces
+\(\exp(-15|v|/16)\) without reaching the first pole of
+\(\tanh(\pi t)\) at distance \(1/2\) from the real \(t\)-axis.
+Using the first norm for \(T|v|\le1\) and integrating by parts
+\(2M+2\) times otherwise proves \eqref{eq:decay}.
+
+By Fourier inversion the \(j\)-th moment of \(G_T\) equals
+\(f_T^{(j)}(0)/(2\pi\ii)^j\). Since \(f_T\)
+vanishes through degree \(2M\), we obtain
+\begin{equation}\label{eq:moments}
+ \int_{\R} v^j G_T(v)\dd v\,=\,0\quad(0\,\le\, j\,\le\,2M),\qquad
+ \int_{\R} |G_T(v)|\,|v|^{2M}\ee^{15|v|/16}\dd v\,\ll\,T^{1-2M}.
+\end{equation}
+The second estimate follows from \eqref{eq:decay} by the substitution
+\(u=Tv\). These two properties of \(G_T\) suffice for the rest of
+the kernel estimate.
+
+\begin{lemma}[Cancellation in the cosine transform]\label{lem:osc}\lean{lem:osc}
+Let \(M\ge1\) be an integer. Suppose a family of real functions \(G_T\)
+satisfies \eqref{eq:moments} for all sufficiently large \(T\), with
+all the moments absolutely convergent. Uniformly for \(X>0\),
+\[
+ \left|\int_{\R} G_T(v)\cos(X\cosh v)\dd v\right|
+ \,\ll\,T^{1-2M}\bigl(X^{15/16}+X^M\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Near zero the increment in the phase is \(X(\cosh v-1)=O(Xv^2)\),
+so an expansion through degree \(M-1\) in this increment will give
+a remainder of order \(X^M|v|^{2M}\). To use the moments on the
+whole real line, put \(q(v)=\cosh v-1\) for \(|v|\le1\) and zero
+elsewhere. On \(|v|>1\) the cost of replacing \(\cos(X\cosh v)\)
+by \(\cos(X+Xq(v))\) is at most \(\min(2,X\ee^{|v|})\), hence at
+most \(2X^{15/16}|v|^{2M}\ee^{15|v|/16}\).
+
+Expand the modified cosine as above and, for \(1\le k<M\), replace
+\(q(v)^k\) by the Taylor polynomial of \((\cosh v-1)^k\) at zero
+through degree \(2M-1\). The error is \(O_M(|v|^{2M})\) on the
+unit interval, and the same bound holds outside it because \(q=0\)
+there and the polynomial has degree less than \(2M\). All the
+polynomial terms, including the constant \(\cos X\), integrate to
+zero by \eqref{eq:moments}. The second estimate in \eqref{eq:moments}
+bounds the remaining integrals since \(X^k\le X^{15/16}+X^M\)
+for \(1\le k\le M\).
+\end{proof}
+
+Apply Lemmas~\ref{lem:moduli} and~\ref{lem:osc} with
+\(X=4\pi\sqrt n/c\). Since \(1/8+15/16=17/16>1\), the series
+converges absolutely and
+\begin{equation}\label{eq:geom}
+ |\geom_T(n)|\,\ll\,T^{1-2M}n^{M/2}\qquad(n\,\ge\,1).
+\end{equation}
+The same bound covers \(X\) on both sides of \(T\).
+
+\section{The continuous spectrum at the primes}\label{sec:primes}
+
+At a single prime the divisor factor \(2\cos(t\log p)\) is bounded
+independently of \(p\), so taking absolute values inside the integral
+loses the oscillation on which we must rely once the support crosses
+\(1\). We combine the primes into a Dirichlet polynomial and estimate
+its integral against the reciprocal square of \(\zeta\).
+
+\begin{proposition}[The averaged Eisenstein term]\label{prop:primes}\lean{prop:primes}
+Let \(h\) be admissible of order \(M\ge1\), \(0<b<2\), and let
+\(F\colon\R\to\C\) be bounded. Then
+\begin{equation}\label{eq:continuous}
+ \sum_{p\,\le\, T^{2b}}\frac{\log p}{L\sqrt p}
+       F\!\left(\frac{\log p}L\right)\cont_T(p)\,=\,o(T^2).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Write \(N=\lceil T\rceil\), \(V=1+\log N\), \(R=NV^2\) and
+\(w(t)=W(t/T)/\pi\). We will replace \(1/\zeta(1+2\ii t)\) on
+\([-R,R]\) by a Möbius sum of length \(N\). This length serves
+two purposes. It is large enough to make the mean-square error small,
+yet short enough that we can integrate the terms with \(p>4N^2\)
+by parts. The smaller primes will cost \(N^{3/2}\) up to logarithms,
+and the sum of the absolute prime coefficients is \(O(N^b)\), so
+we put \(d=\max(3/2,b)\) and \(\eps=(2-d)/2\). Our target bound
+\(O(N^{d+\eps}V^{24})\) is \(o(T^2)\) since \(d<2\).
+
+\emph{Control of the reciprocal.}
+Although stronger estimates are available on the line of real part
+one~\cite[§3.11]{Tit}, any fixed power of a logarithm suffices here.
+Using the classical de la Vallée Poussin trigonometric polynomial,
+we obtain the \src{Maass/Reciprocal.lean\#L406}{elementary bound}
+\begin{equation}\label{eq:zeta}
+ |\zeta(1+2\ii t)|^{-2}\,\ll\,(1+\log(1+|t|))^{20}\qquad(t\,\ne\,0).
+\end{equation}
+For completeness, summation against the integral of \(x^{-s}\) on
+unit intervals gives, for \(\Re s\ge1\), \(s\ne1\) and \(K\ge1\) integral,
+\[
+ \left|\zeta(s)-\sum_{n\,<\,K}n^{-s}\right|
+ \,\le\,\frac{2|s|}K+\frac1{|1-s|}.
+\]
+Take \(U=|y|\) large, \(\ell=\log U\), \(K=\lceil U^2\rceil\) and
+\(\sigma=1+\ell^{-12}\). If \(|\zeta(1+\ii y)|\le\ell^{-10}\),
+the change in the finite sum on shifting to \(\sigma+\ii y\)
+is at most \(\ell^{-12}\log K(1+\log K)\). Thus
+\(|\zeta(\sigma+\ii y)|\ll\ell^{-10}\).
+Also \(\zeta(\sigma)\ll\ell^{12}\) and
+\(|\zeta(\sigma+2\ii y)|\ll\ell\). The Euler product and
+\(3+4\cos x+\cos(2x)\ge0\) give the contradiction
+\[
+ 1\,\le\,\zeta(\sigma)^3|\zeta(\sigma+\ii y)|^4
+                       |\zeta(\sigma+2\ii y)|\,\ll\,\ell^{-3}.
+\]
+At bounded heights \eqref{eq:zeta} follows from nonvanishing on
+the line and the simple pole at \(1\). Together with exponential
+decay of \(W\), it bounds the part of \eqref{eq:continuous} with
+\(|t|>R\) by \(O(1)\), since \(R/T\ge V^2\) and the sum of the
+absolute prime coefficients grows only polynomially.
+
+\emph{A short Möbius approximation.}
+Approximating \(1/\zeta\) by a Dirichlet polynomial is familiar
+from mollification, for instance in Radziwiłł's work on the critical
+line~\cite{Rad}. Here we can estimate the error on \(\Re s=1\)
+without assuming that the Dirichlet series for \(1/\zeta\) converges
+absolutely there. For \(s=1+2\ii t\) put
+\[
+ P(t)\,=\,\sum_{n\,\le\, N}\mu(n)n^{-s},\qquad
+ Z(t)\,=\,\sum_{n\,\le\, N^4}n^{-s},\qquad E(t)\,=\,P(t)Z(t)-1 .
+\]
+For \(n\le N\) the coefficient of \(n^{-s}\) in \(PZ\) is the
+complete divisor sum \(\sum_{d\mid n}\mu(d)\), so subtracting one
+leaves only terms with \(N<n\le N^5\). Written against
+\(n^{-2\ii t}\), their coefficients are bounded by \(\tau(n)/n\)
+in absolute value. The absence of small \(n\) is what makes the
+diagonal in the following mean square small.
+
+For general coefficients a mean-value theorem for Dirichlet
+polynomials follows from the Montgomery--Vaughan form of Hilbert's
+inequality~\cite{MV}. For \(X\ge1\) integral, \(|k|\ge1\) and
+\(|a_n|\le B/n\), we need only the elementary
+the \src{Maass/MeanSquare.lean\#L173}{mean-square estimate}
+\begin{equation}\label{eq:ms}
+ \int_{-R}^{R}\left|\sum_{n\,\le\, X}a_n n^{\ii kt}\right|^2\dd t
+ \,\le\,2R\sum_{n\,\le\, X}|a_n|^2+4B^2(1+\log X)^2.
+\end{equation}
+Indeed, the integral of a term with \(m<n\) has modulus at most
+\(2B^2/(m(n-m))\), since \(\log(n/m)\ge(n-m)/n\). Summing over
+\(m\) and \(n-m\) and including both orders gives \eqref{eq:ms}.
+For \(E\) we may take \(B\ll_\eps N^\eps\) by the divisor bound
+on \(n\le N^5\), so \(\sum_{n>N}n^{-2}\le1/N\) yields
+\[
+ \int_{-R}^R |E(t)|^2\dd t\,\mathrel{\ll_{\eps}}\, N^{2\eps}V^2 .
+\]
+
+The weight satisfies
+\(|w(t)|\ll\min(1,|t|/N)\) and \(|w'(t)|\ll1/N\).
+The former bound absorbs the \(1/|2t|\) error on replacing \(\zeta(s)\)
+by \(Z(t)\). In particular, on \(0<|t|\le R\),
+\[
+ |w(t)|\,|1-P(t)\zeta(s)|
+ \,\ll\,|E(t)|+V\bigl((1+R)N^{-4}+N^{-1}\bigr).
+\]
+To bound the difference of squares multiply this estimate by
+\(|1/\zeta(s)|\bigl(|1/\zeta(s)|+|P(t)|\bigr)\).
+Using \eqref{eq:zeta}, \(|P|\le V\) and \(R=NV^2\) gives
+\begin{equation}\label{eq:approx}
+ |w(t)|\,\bigl|\,|\zeta(s)|^{-2}-|P(t)|^2\bigr|
+ \,\ll\, V^{21}(|E(t)|+N^{-1}).
+\end{equation}
+
+\emph{Pairing with the primes.}
+For either sign let
+\[
+ Q_\pm(t)\,=\,\sum_{p\,\le\, T^{2b}}
+        \frac{\log p}{L\sqrt p}F\!\left(\frac{\log p}{L}\right)p^{\pm\ii t}.
+\]
+Adding \(Q_+\) and \(Q_-\) recovers the cosine factor in
+\(\cont_T(p)\). The prime coefficients are \(O(p^{-1/2})\), hence
+\(O(N^d/p)\), so \eqref{eq:ms} gives
+\(\|Q_\pm\|_2^2\ll N^{2d}V^3\) on \([-R,R]\). Pairing
+\eqref{eq:approx} with \(Q_\pm\) and applying Cauchy--Schwarz
+bounds the total cost of replacing the reciprocal square by
+\(|P|^2\) by \(O_\eps(N^{d+\eps}V^{24})\).
+
+For \(p\le4N^2\), the same argument with \(B\ll N\) bounds the
+\(L^2\) norm of the restricted prime sum by \(O(NV^{3/2})\).
+Since \(\|w|P|^2\|_2\ll R^{1/2}V^2\), this part of the integral
+is \(O(N^{3/2}V^5)\). For \(p>4N^2\), even the largest frequency
+\(2\log N\) in \(|P|^2\) falls short of \(\log p\), so that
+\[
+ |\pm\log p+2\log n-2\log m|\,\ge\,\log 4
+ \qquad(1\,\le\, m,n\,\le\, N).
+\]
+Integration by parts against \(w\) now costs \(O(1+R/N)=O(V^2)\)
+per frequency, including the boundary terms, in place of the length
+\(2R\) of the interval. Summing the absolute Möbius coefficients
+twice costs at most \(V^2\), and the prime coefficients contribute
+\(O(N^d)\). Thus the large primes cost \(O(N^dV^4)\), completing
+the proof.
+\end{proof}
+
+\section{Averaging the explicit formula}\label{sec:finish}
+
+The term \(\phi(0)/2\) in the orthogonal prediction comes from the
+\(-1\) in \(A_u(p,2)=\lambda_u(p^2)-1\)~\cite{ILS,AM}. Since the
+argument of \(F\) at a prime square is \(2\log p/L=\log p/\log T\),
+we use Mertens' first theorem~\cite{Mert} in the following form.
+
+\begin{lemma}[Weighted prime sum]\label{lem:mertens}\lean{lem:mertens}
+For \(F\colon\R\to\C\) of class \(C^1\) and \(b>0\),
+\[
+ \lim_{T\,\to\,\infty}\frac1{\log T}
+ \sum_{p\,\le\, T^b}\frac{\log p}{p}F\!\left(\frac{\log p}{\log T}\right)
+ \,=\,\int_0^b F(x)\dd x .
+\]
+\end{lemma}
+
+\begin{proof}
+Summing \(\log n=\sum_{d\mid n}\Lambda(d)\) up to \(x\), with
+\(\Lambda\) the von Mangoldt function, and using Chebyshev's upper
+bound for \(\sum_{d\le x}\Lambda(d)\), gives
+\(\sum_{d\le x}\Lambda(d)/d=\log x+O(1)\).
+Removing prime powers of exponent at least two costs \(O(1)\),
+since \(\sum_p(\log p)/(p(p-1))\) converges. Thus the cumulative
+sum \((\log T)^{-1}\sum_{p\le T^v}(\log p)/p\) differs from \(v\)
+by \(O(1/\log T)\) uniformly on \([0,b]\), and partial summation
+against \(F\) proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:density}]
+With the basis and zero lists constructed in
+Section~\ref{sec:construction}, we first evaluate the mass by taking
+\(j=0\) in \eqref{eq:trace}. The geometric term is \(O(T^{1-2M})\)
+by \eqref{eq:geom} and the continuous term is
+\(O(T(1+\log T)^{20})\) by \eqref{eq:zeta}. Substituting \(t=Tv\)
+in the diagonal and using \(v\tanh(\pi Tv)\to|v|\), we obtain by
+dominated convergence
+\begin{equation}\label{eq:mass}
+ \frac{\tr_T(1)}{T^2}\,\longrightarrow\,
+ C_W\,=\,\frac1{\pi^2}\int_{\R} |v|W(v)\dd v\,>\,0.
+\end{equation}
+Since \(h\) is analytic and not identically zero, there is an interval
+\([a,d]\subset(0,\infty)\) on which \(W\) is bounded below by a
+positive constant. This proves positivity in \eqref{eq:mass} and
+bounds the sum of \(\om_u\) over \(aT\le t_u\le dT\) by \(O(T^2)\).
+Decreasing the scale successively by the factor \(a/d\) and using
+discreteness on the last bounded interval yields
+\(\sum_{t_u\le V}\om_u\ll 1+V^2\). Summing over dyadic intervals
+above \(T\) therefore gives
+\[
+ \sum_u\frac{\om_u}{(1+(t_u/T)^2)^2}\,\ll\,T^2 .
+\]
+Together with \(|\lambda_u(n)|\le n^2\) from
+Section~\ref{sec:construction}, this justifies absolute summation
+at each fixed index. To replace the individual conductors by the
+common scale \(T^2\), observe that for \(T\ge2\) and \(t\ge0\)
+\[
+ W(t/T)\bigl(1+|\log(1+t^2)-2\log T|\bigr)
+ \,\ll\,(1+(t/T)^2)^{-2}.
+\]
+At small \(t/T\) use \(W(v)\ll v^2\), and at infinity use exponential
+decay. Thus the conductor term in the normalized average of
+\eqref{eq:explicit} tends to \(F(0)\), and the error is \(O_F(L^{-1})\).
+
+It remains to sum the prime powers. The geometric bound
+\eqref{eq:geom} for \(j=1\), including the coefficient in
+\eqref{eq:explicit}, gives a total
+\[
+ \,\ll\,T^{1-2M}\sum_{p\,\le\, T^{2b}}p^{(M-1)/2}
+ \,\ll\,T^{1-2M+b(M+1)} .
+\]
+Proposition~\ref{prop:primes} bounds the corresponding continuous
+term by \(o(T^2)\).
+
+For \(j=2\) the trace at \(p^2\) has no diagonal, its geometric
+sum is \(O(T^{1-2M+bM})\), and \(|\tau_t(p^2)|\le3\) bounds the
+continuous sum by \(O(T(1+\log T)^{21})\). The constant \(-1\)
+in \(A_u(p,2)\), on the other hand, sums over the forms to
+\(-\tr_T(1)\). After division by the mass the two minus signs, one
+from this constant and one from \eqref{eq:explicit}, cancel.
+Since \(2/L=1/\log T\), Lemma~\ref{lem:mertens} gives the limit
+\[
+ \frac{1}{\log T}\sum_{p\,\le\,T^b}\frac{\log p}{p}
+       F\!\left(\frac{\log p}{\log T}\right)
+ \,\longrightarrow\,\int_0^b F(v)\dd v\,=\,\tfrac12\phi(0),
+\]
+where the last equality uses evenness and Fourier inversion.
+
+For \(j\ge3\) both traces in the difference at \(p^j\) and \(p^{j-2}\)
+have zero diagonal, and subtracting the divisor sums leaves only the
+two end terms, with sum \(2\cos(jt\log p)\). There are \(O(\log T)\)
+possible exponents, each with \(p\le T^b\). Since
+\(p^{j(M-1)/2}\le T^{b(M-1)}\), \eqref{eq:geom} bounds the combined
+geometric contribution by
+\[
+ \,\ll\,T^{1-2M}\log T\cdot T^b T^{b(M-1)}
+ \,=\,T^{1-2M+bM}\log T .
+\]
+For the continuous terms use \(p^{-j/2}\le p^{-1}\) and
+\(\sum_{p\le T^b}p^{-1}\ll T^{b/2}\) by Cauchy--Schwarz.
+This gives \(O(T^{1+b/2}(1+\log T)^{21})\) without requiring an
+estimate towards Ramanujan uniform in \(p\).
+
+Since \(b<2\), the exponent \(1+b/2\) is less than \(2\).
+The largest exponent in the geometric estimates comes from the
+first powers of primes, and even there we have
+\[
+ 1-2M+b(M+1)\,<\,1-2M+r_M(M+1)\,=\,2-\frac1{2M+1}.
+\]
+Thus all the discarded sums are \(o(T^2)\), and division by
+\eqref{eq:mass} gives \eqref{eq:limit} as \(T\) tends to infinity
+through real values, hence also along the odd integers.
+\end{proof}
+
+\section{Spectral inputs on the modular surface}\label{sec:construction}
+
+It remains to justify the use of the two formulas for the same
+family of forms. We first construct a joint eigenbasis on the cusp
+space, then evaluate a single pairing of Poincaré series in two ways
+to prove Theorem~\ref{thm:trace}. The first Fourier mode of each
+basis element also determines its completed \(L\)-function, from
+which we obtain the analytic inputs to \eqref{eq:explicit}.
+
+For the spectral decomposition by incomplete Eisenstein series
+see Iwaniec~\cite{Iw}, and for the method of comparing geometric and
+spectral expansions of a pairing see~\cite{Kuz,KL}. We give the
+identities and limiting arguments used here, leaving the
+measure-theoretic details to the linked proofs. Throughout, the
+inner product is conjugate linear in the first variable.
+
+\subsection{Construction of the basis}
+
+For a compactly supported continuous function \(f\) on \((0,\infty)\),
+form the incomplete Eisenstein series
+\(E_f(z)=\sum_{\gamma\in\Gamma_\infty\backslash\Gamma}f(\Im\gamma z)\),
+where \(\Gamma=\mathrm{SL}_2(\Z)\) and \(\Gamma_\infty\) is the
+stabilizer of infinity, including \(-I\). We define the
+\src{Maass/Incomplete.lean\#L187}{cusp space} as the orthogonal
+complement in \(L^2(X)\) of the closed span of the \(E_f\).
+Unfolding \(\langle E_f,u\rangle\) integrates the horizontal mean
+of \(u\) against \(\overline{f(y)}\dd y/y^2\), so for continuous
+representatives the condition is precisely that this mean vanish
+at every height.
+
+For \(a>0\) use the radial kernels
+\[
+ \sqrt a\,\exp\!\left[-\pi a\left(\frac yz+\frac zy+\frac{x^2}{yz}\right)\right],
+\]
+where \(y,z\) are heights and \(x\) is horizontal displacement.
+Convolution with respect to hyperbolic area defines symmetric
+operators \(S_a\) that preserve the cusp space and commute with
+reflection \(x\mapsto-x\) and the normalized Hecke operators
+\[
+ T_n u(w)\,=\,n^{-1/2}\sum_{ad\,=\,n}\ \sum_{b\bmod d}
+                    u\bigl((aw+b)/d\bigr).
+\]
+The \src{Maass/HeckeDual.lean}{adjugate correspondence} proves
+symmetry of \(T_n\), while composing the horizontal Fourier integrals
+shows that the radial operators commute with one another. As
+\(a\to\infty\) the normalized radial kernels concentrate at the
+centre, so no nonzero function is killed by every \(S_a\).
+
+To obtain compactness we must control the widening of the horizontal
+Gaussian high in the cusp. Here the vanishing of the mean is essential.
+For a locally integrable mean-zero function \(f\) of period one and an
+even, nonnegative, integrable \(k\) decreasing on the positive half-line,
+\[
+ \left|\int_{\R} k(x)f(x)\dd x\right|
+ \,\le\,2k(0)\int_0^1|f(x)|\dd x .
+\]
+Indeed, on \([m,m+1]\) with \(m\ge0\) we can subtract \(k(m+1)\)
+from \(k\) without changing the integral, and the bounds then
+telescope on each half-line. Applied horizontally, the estimate
+depends on the height of the Gaussian at its centre and is independent
+of its width. Tiling by translates of the fundamental region bounds
+\(\int_0^\infty\int_0^1|u(x+\ii y)|^2\dd x\dd y/(1+y^2)\)
+by a constant times \(\|u\|_2^2\). Together these estimates bound
+point evaluation of \(S_a^2u\) on the fundamental region by
+\(C_a\|u\|_2\).
+
+For any orthonormal basis \((u_i)\) of the cusp space, Bessel's
+inequality applied to this evaluation functional gives
+\(\sum_i|S_a^2u_i(z)|^2\le C_a^2\). Integrating over the finite-area
+surface shows that \(S_a^2\) is Hilbert--Schmidt, so \(S_a\) is
+compact by symmetry. Since the common kernel is zero, the nonzero
+finite-dimensional eigenspaces together span a dense subspace.
+Simultaneous diagonalization there gives the
+\src{Maass/GaussianSeparation.lean\#L108}{joint basis}.
+
+To see why these eigenfunctions have the Fourier expansion of
+Section~\ref{sec:statement}, let \(c_n(y)\) denote the coefficient
+of \(e(nx)\) in \(u(x+\ii y)\). Taking the first mode of the Hecke
+equation gives \(\sqrt n\,c_n(y)=\lambda_u(n)c_1(ny)\) for \(n>0\),
+and reflection determines the negative modes. Thus \(c_1\) cannot
+vanish identically, since \(c_0=0\).
+
+Write \(x=\log y\), \(v=\log a\), \(f(x)=c_1(y)/\sqrt y\), and let
+\(\chi(v)\) be the eigenvalue of \(S_{\exp v}\) on \(u\). Horizontal
+Gaussian integration gives
+\[
+ \chi(v)f(x)\,=\,\int_{\R}P(x,v,w)f(w)\dd w,\qquad
+ P\,=\,\exp[-\pi(\ee^{x+v-w}+\ee^{x+w-v}+\ee^{v+w-x})].
+\]
+The advantage of these coordinates is that
+\(D_xP=D_vP\), where \(D_x=\partial_x^2-(2\pi\ee^x)^2\).
+Differentiating gives \(\chi(v)D_xf(x)=f(x)D_v\chi(v)\).
+Fixing any \(v\) with \(\chi(v)\ne0\) now gives \(D_xf=qf\)
+for a real constant \(q\), with decay at \(+\infty\) from the
+integral representation.
+
+If \(q\ge0\), comparison with \(\exp(-2\pi |n|y)\) bounds the modulus
+of the \(n\)-th coefficient at height \(y\) by
+\(\sqrt2\exp(-\pi |n|y)\) times its modulus at \(y/2\).
+For \(y\ge1/2\) we have \(\exp(-\pi y)<1/4\), so the sum of these
+factors over \(n\ne0\) is at most \(2\sqrt2/3<20/21\). The horizontal
+supremum at \(y\) is therefore at most \(20/21\) times that at \(y/2\).
+Iterating down to \(1/4\le y\le1/2\) gives boundedness, and every
+point has a representative of height at least \(\sqrt3/2\) in the
+fundamental region. Hence the global supremum is at most \(20/21\)
+times itself, contradicting \(\|u\|_2=1\).
+
+It follows that \(q<0\), and with \(t=\sqrt{-q}\) uniqueness of
+the decaying solution gives \(c_1(y)=a_1(u)\sqrt y K_{\ii t}(2\pi y)\).
+Boundedness of the resulting eigenfunctions and the Hecke formula
+give \(|\lambda_u(n)|\le n^2\). On the fundamental region the integral
+for \(K_{\ii t}\) then bounds each nonconstant term of the Fourier
+series by \(C|a_1(u)|/n^2\), uniformly in \(t\), so unit norm implies
+\(|a_1(u)|\gg1\).
+
+To prove \src{Maass/BasisDensity.lean\#L57}{discreteness}, pair the
+basis with the Poincaré series \(P_1 f\) defined below. For each fixed
+compact height test \(f\), orthogonality forces
+\(|a_1(u)A_f(t_u)|\) to tend to zero along any sequence of distinct
+basis elements. If the \(t_u\) had a bounded subsequence, continuity
+and the lower bound on \(|a_1(u)|\) would force every \(A_f\) to vanish
+at the same limit point. This would make the corresponding
+\(K_{\ii t}\) identically zero, contrary to its Mellin transform.
+
+\subsection{Geometric and spectral pairings}
+
+We now compute \(\langle P_1g,P_nf\rangle\) by unfolding and by
+orthogonal projection, as in the trace formulas
+of~\cite[Ch.~16]{IK} and~\cite[Theorem~7.14]{KL}. For a continuous
+compactly supported height test \(f\) and \(n>0\) write
+\[
+ P_n f(z)\,=\,\frac1{\sqrt n}\sum_{\gamma\,\in\,\Gamma_\infty\backslash\Gamma}
+ f(n\Im\gamma z)e(n\Re\gamma z),\qquad
+ A_f(t)\,=\,\int_0^\infty f(y)K_{\ii t}(2\pi y)\frac{\dd y}{y^{3/2}}.
+\]
+Unfolding \(P_1g\) leaves a horizontal integral over one period,
+so the identity coset of \(P_nf\) contributes only when \(n=1\).
+For the other cosets take primitive bottom rows \((c,d)\) with
+\(c>0\). Translating by \(d/c\) leaves the phase \(e((d+n\bar d)/c)\),
+whose sum over the reduced residues is \(S(1,n;c)\). To express
+the remaining integral put \(z'=-r/(x+\ii y)\) and
+\[
+ B(g,f;r)\,=\,\frac1{\sqrt r}\int_0^\infty\frac{\overline{g(y)}}{y^2}
+       \int_{\R} f(\Im z')e(\Re z'-x)\dd x\dd y .
+\]
+The \src{Maass/Orbital.lean\#L86}{geometric pairing} becomes
+\begin{equation}\label{eq:pair}
+ \langle P_1g,P_nf\rangle
+ \,=\,\ind_{n\,=\,1}\int_0^\infty\overline{g(y)}f(y)\frac{\dd y}{y^2}
+      +\sum_{c\,\ge\,1}\frac{S(1,n;c)}c B(g,f;n/c^2).
+\end{equation}
+If \(g\) and \(f\) are supported above heights \(a,b>0\), respectively,
+then \(b\le\Im z'=ry/(x^2+y^2)\le r/a\) wherever the integrand is
+nonzero. Thus the sum is finite, with \(c^2\le n/(ab)\).
+
+For \(n=p^j\) the spectral evaluation of the same inner product is
+\begin{align}
+ &\sum_u |a_1(u)|^2\lambda_u(n)
+         \overline{A_g(t_u)}A_f(t_u)\nonumber\\
+ &\qquad+\int_{\R}\frac{\cosh(\pi t)}{\pi|\zeta(1+2\ii t)|^2}
+       \overline{A_g(t)}A_f(t)\tau_t(n)\dd t .\label{eq:spec}
+\end{align}
+Unfolding against each basis element gives the discrete sum, with
+the scaling in \(P_n\) chosen to leave the same transform \(A_f\)
+at every index. To identify the integral we project onto the closed
+span of the incomplete Eisenstein series.
+
+Write \(\xi(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s)\). In logarithmic height put
+\[
+ f_0(x)\,=\,\sqrt{2\pi}\ee^{-\pi x}f(\ee^{2\pi x}),\qquad
+ h_f\,=\,\wh{f_0},\qquad
+ r_f\,=\,\sqrt6\int_{\R}\ee^{-\pi x}f_0(x)\dd x .
+\]
+Scattering acts by the unitary involution
+\((Sh)(t)=\xi(1+2\ii t)h(-t)/\xi(1-2\ii t)\), where the value at
+\(t=0\) is immaterial. In these coordinates the
+\src{Maass/ConstantTransform.lean\#L126}{constant-mode pairing}
+and \src{Maass/MixedIdentity.lean\#L125}{positive-mode pairing} are
+\begin{align*}
+ \langle E_g,E_f\rangle
+ &\,=\,\langle h_g,(1+S)h_f\rangle+\overline{r_g}r_f,\\
+ \langle E_g,P_nf\rangle
+ &\,=\,\sqrt2\int_{\R}\overline{h_g(t)}
+      \frac{\tau_t(n)A_f(t)}{\sqrt\pi\,\overline{\xi(1+2\ii t)}}\dd t .
+\end{align*}
+For the second identity it suffices to take \(g\) smooth in log
+height. Mellin inversion reduces the nonidentity cells to Ramanujan
+sums, whose Dirichlet series at \(2s\) for \(\Re s>1\) is
+\(\sum_{d\mid n}d^{1-2s}/\zeta(2s)\) for \(n>0\) and
+\(\zeta(2s-1)/\zeta(2s)\) for \(n=0\). In passing to \(\Re s=1/2\)
+from the right, only the latter series contributes a residue at
+\(s=1\), which accounts for the scalar coordinate \(r_f\).
+
+Since \((1+S)/2\) is an orthogonal projection, the first identity
+says that \(E_f\mapsto((1+S)h_f/\sqrt2,r_f)\) preserves inner
+products and thus extends to the closed span. Translating a smooth
+test in log height separates the two coordinates, since \(r_f\)
+grows exponentially in one direction while the Fourier pairing
+stays bounded. The projection of \(P_nf\) has zero scalar coordinate,
+and Fourier uniqueness in the second identity identifies its
+continuous coordinate almost everywhere as
+\(\tau_t(n)A_f(t)/(\sqrt\pi\,\overline{\xi(1+2\ii t)})\).
+In particular, square integrability follows from the projection.
+Taking inner products and using
+\(|\Gamma(1/2+\ii t)|^2=\pi/\cosh(\pi t)\) gives \eqref{eq:spec}.
+
+\subsection{A profile for the prescribed weight}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:trace}]
+To turn \eqref{eq:spec} into the spectral side of \eqref{eq:trace}
+we want to take \(g=f\) with
+\(|A_f(t)|^2=W(t/T)/\cosh(\pi t)\). Write \(h=g_0^2\),
+\(q(v)=\sinh(\pi v)/v\) with \(q(0)=\pi\), and set
+\[
+ A(t)\,=\,\frac{g_0(\ii t/T)}{\sqrt{q(t/T)\cosh(\pi t)}},
  \qquad
- D_T(X)=\frac1{\pi i}\int_\R G(v)\cos(X\cosh v)\,\dd v .
+ \overline{f(y)}\,=\,\frac{\sqrt y}{\pi^2}
+ \int_{\R} t\sinh(\pi t)A(t)K_{\ii t}(2\pi y)\dd t .
 \]
-For rigor truncate the inner integral symmetrically. The phases $2tv\pm X\cosh v$ have second derivatives of magnitude at least $X$, so the truncated integrals are $O(X^{-1/2})$ uniformly in $t$ by the second derivative test. Their tails converge for each fixed $t$ by integration by parts. This permits the limit against $F\in L^1$. The final integral converges absolutely.
+Using \(g_0\) preserves smoothness at its zeros. To apply
+Kontorovich--Lebedev inversion~\cite[§10.43(v)]{DLMF} in this
+normalization we must first justify truncating \(f\), which need
+not have compact support.
 
-\subh{Bound the transform and record its zero moments}
-Put $k=2m+2$ and $B(z)=zW(z)$. Then $F(t)=T B(t/T)\tanh(\pi t)$. Directly,
+First, the \src{Maass/KLProfile.lean\#L113}{height estimates} give
+\(|f(y)|\ll_T y^{63/64}\exp(-c_T y)\) for some \(c_T>0\).
+Integrating by parts in the Schläfli integral expresses \(tK_{\ii t}\)
+as a difference of two integrals that combine after reflection.
+Shifting the spectral contour by \(31/64\) supplies the extra power
+of \(y\) beyond \(1/2\), giving
+\(\int_0^\infty|f(y)|y^{-1-31/32}\dd y<\infty\).
+
+For continuous compact truncations of \(f\) the mixed orbital
+integrals are \(O_T(r^{15/32})\) uniformly in the cutoffs. Indeed,
+insert \(|f(v)|\ll_T v^{31/32}\) at \(v=ry/(x^2+y^2)\) and integrate
+in \(x\). The prefactor \(r^{-1/2}\) leaves \(r^{15/32}\), which
+at \(r=n/c^2\) supplies exactly the \(c^{-15/16}\) needed with
+Lemma~\ref{lem:moduli} for summable domination. Applying the pairing
+at \(n=1\) to differences of truncations shows that their spectral
+coordinates are Cauchy, and convergence of the individual height
+transforms identifies the limits.
+
+Second, the \src{Maass/KLForward.lean\#L232}{inversion identity}
+\(A_f=A\) follows by differentiating
 \[
- \|F\|_1\ll T^2,\qquad
- \int_\R |F^{(k)}(t+iy)|\,\dd t\ll T^{-2m}\qquad (y=0,\ \pm3/4).
+ U(x)\,=\,\int_0^\infty\overline{f(y)}
+             \exp(-2\pi y\cosh x)\frac{\dd y}{y^{3/2}} .
 \]
-Indeed, when all derivatives hit $TB$, scaling gives $T^{2-k}$. With $j\le k-1$ derivatives on that factor its size is $\ll T^{-2m}(1+|t|)^{2m+1-j}$ by its zero of order $2m+1$ and decay. A differentiated hyperbolic tangent supplies exponential decay. Integration by parts now yields
+The Laplace integral
+\(2\sinh(\pi t)\sinh x\int_0^\infty K_{\ii t}(2\pi y)
+\exp(-2\pi y\cosh x)\dd y=\sin(tx)\)
+gives \(U'(x)=-\pi^{-1}\int t A(t)\sin(tx)\dd t\).
+This is also the derivative of
+\(\pi^{-1}\int_{\R} A(t)\cos(tx)\dd t\), and both functions tend
+to zero at infinity, so they agree. Fourier inversion and the
+Schläfli formula now give \(A_f=A\). Substituting this identity in
+the integral for \(\overline f\) gives the diagonal
+\(\int |f(y)|^2\dd y/y^2=\diag_T\).
+
+Finally, the \src{Maass/OrbitalWindow.lean\#L233}{orbital identity} is
+\(B(f,f;r)=K_T(4\pi\sqrt r)\) for every \(r>0\) at sufficiently
+large \(T\). To see the identity, integrate the two sides at \(r=q^2\)
+against \(\exp(-d q^2)\dd q\) on \(\R\), for \(d>0\).
+With \(z=\pi/d\), the cosine side gives
 \[
- |G(v)|\ll T^2(1+T|v|)^{-k},\qquad
- \int_\R |v|^{2m}|G(v)|\,\dd v\ll T^{1-2m}.
+ \sqrt{\frac\pi d}\,\ee^{-2\pi^2/d}\frac{2}{\pi^2}
+       \int_{\R} t\sinh(\pi t)A(t)^2K_{\ii t}(2\pi z)\dd t .
 \]
-For $|v|\ge1$, shift by $3i\operatorname{sgn}(v)/4$. The intervening pole of $\tanh(\pi t)$ at $\pm i/2$ contributes $O(T^{-2m}e^{-|v|})$. Integrating by parts $k$ times on the new line gives $O(T^{-2m}|v|^{-k}e^{-3|v|/2})$. Finally $\int v^{2j}G(v)\,\dd v=0$ for $0\le j<m$ by Fourier inversion, since $F$ vanishes to order $2m+2$ at zero.
+On the orbital side substitute \(u=x/y\) and \(v=r/(y(1+u^2))\).
+The Gaussian integral in \(u\) gives the same outside factor.
+Insert the defining integral for \(\overline{f(v)}/\sqrt v\) and use
+\src{Maass/Macdonald.lean\#L107}{Macdonald's product formula}
+\cite[(10.32.18)]{DLMF}
+\[
+ \int_0^\infty\ee^{-\pi v(y/z+z/y)-\pi yz/v}
+             K_{\ii t}(2\pi v)\frac{\dd v}{v}
+ \,=\,2K_{\ii t}(2\pi y)K_{\ii t}(2\pi z).
+\]
+The remaining transform \(A_f=A\) supplies the second factor of
+\(A(t)\). Thus the Laplace transforms in \(r=q^2\), with measure
+\(\dd r/\sqrt r\), agree for every \(d>0\). Uniqueness and continuity
+give the orbital identity for every \(r>0\). Since
+\(A^2\cosh(\pi t)=W(t/T)\), equating \eqref{eq:pair} and
+\eqref{eq:spec} gives \eqref{eq:trace}.
+\end{proof}
 
-\subh{Subtract the Taylor polynomial}
-Subtract from $\cos(X\cosh v)$ its Taylor polynomial in $v$ through degree $2m-2$. For $X\ge1$ the remainder is $\ll_m X^m |v|^{2m}$. On $|v|\le1$ expand $e^{iX(\cosh v-1)}$ to power $m-1$ and truncate each power of $\cosh v-1$ in $v$. On $|v|>1$ use the polynomial coefficients and bounded cosine. The moment bound proves (B), together with $\|G\|_1\ll T$.
+\subsection{Completion and zeros}\label{sec:mellin}
 
-For $0<X\le1$ the local remainder is $O_m(X^2 |v|^{2m})$ by the cosine series. On $|v|>1$ the nonconstant polynomial coefficients are $O_m(X^2)$, and the difference from the constant term is $\ll\min(1,X^2e^{2|v|})$. Its integral against $e^{-|v|}$ is $O(X)$, proving the first line of (B).
+To derive the prime sum in \eqref{eq:explicit} we first need the Euler product. Applying
+\(\sqrt n\,c_n(y)=\lambda_u(n)c_1(ny)\) to a second Hecke sum gives
+multiplicativity and
+\(\lambda_u(p)\lambda_u(p^k)=\lambda_u(p^{k+1})+\lambda_u(p^{k-1})\)
+for \(k\ge1\). To obtain absolute convergence for \(\sigma=\Re s>1\)
+we need more than \(|\lambda_u(n)|\le n^2\). Choose \(B\) with
+\(C=\int_0^B y^{\sigma-2}|c_1(y)|^2\dd y>0\). Changing variables
+from \(y\) to \(ny\) and using Bessel's inequality horizontally gives
+\[
+ C\sum_{n\,\le\, N}\frac{|\lambda_u(n)|^2}{n^\sigma}
+ \,\le\,\int_0^B y^{\sigma-2}\sum_{n\,\le\, N}|c_n(y)|^2\dd y
+ \,\le\,\|u\|_\infty^2\int_0^B y^{\sigma-2}\dd y .
+\]
+Cauchy--Schwarz now gives absolute convergence of the Dirichlet
+series, and the recurrence gives the inverse local factors
+\(1-\lambda_u(p)p^{-s}+p^{-2s}\). The inverse product also converges
+absolutely, proving nonvanishing in \(\Re s>1\), and logarithmic
+differentiation yields the
+\src{Maass/EulerDerivative.lean\#L124}{prime-power expansion} used above.
+
+For \(\delta=\delta_u\) the \src{Maass/AxisInversion.lean\#L116}{axis profile}
+is
+\[
+ f_u(y)\,=\,4\sum_{n\,\ge\,1}\lambda_u(n)(ny)^\delta K_{\ii t_u}(2\pi ny).
+\]
+For an even form this profile comes from restriction to the imaginary
+axis. An odd form vanishes on that axis, so we first pair opposite
+frequencies and extract the factor \(x/y\). The remaining series
+involves \(\sin(2\pi nx)/(2\pi nx)\) and extends continuously to
+\(x=0\). Since \(x/y\) changes sign under \(z\mapsto-1/z\), the
+two cases give \(f_u(1/y)=(-1)^\delta y f_u(y)\). Rapid decay at
+infinity thus implies rapid decay at zero, so the Mellin transform
+with measure \(y^s\dd y/y\) is entire. By the Mellin integral for
+\(K\)~\cite[(10.43.19)]{DLMF} it agrees with \(\Lambda_u(s)\)
+for \(\Re s>1\), and the substitution \(y\mapsto1/y\) gives
+\(\Lambda_u(1-s)=(-1)^\delta\Lambda_u(s)\). Together with
+nonvanishing on the right this puts all zeros in the closed
+critical strip.
+
+To count zeros and choose the horizontal edges, put
+\(a=3-\delta_u+\ii Y\). Gamma bounds, the functional equation
+and Phragmén--Lindelöf give the \src{Maass/CompletedStrip.lean}{disk estimate}
+\[
+ \max_{|z-a|\,\le\,30}|\Lambda_u(z)|\,\le\,|\Lambda_u(a)|\ee^V,
+ \qquad V\,=\,C_u\sqrt{1+|Y|}.
+\]
+Divide out the \(N\) zeros in the concentric disk of radius \(10\),
+counting multiplicities. Since the monic product has modulus at
+least \(20^N\) on the outer circle and at most \(10^N\) at \(a\),
+the maximum principle applied to the quotient gives \(N\log2\le V\).
+Applying the Borel--Carathéodory inequality and Cauchy's estimate to
+a holomorphic logarithm of the quotient bounds its logarithmic
+derivative by \(3V\) on the disk of radius \(5\). Restoring the
+factors costs at most \(N/d\) at distance at least \(d\) from
+the removed zeros.
+
+Covering the strip by such disks gives \(O_u(Y^2)\) zeros up to
+height \(Y\). In the disks at heights \(Y\) and \(-Y\) there are
+only \(O(V)\) zeros, so excluding intervals of radius \(d\) about
+their absolute ordinates removes less than unit length if \(d\)
+is a sufficiently small multiple of \(1/V\). We can therefore choose
+a \src{Maass/AvoidZeros.lean}{height in \([Y,Y+1]\)} at which both
+horizontal edges satisfy \(|\Lambda_u'/\Lambda_u|\ll_u Y\) on
+\(-1\le\Re s\le2\). Taking \(c=2\) in Section~\ref{sec:two}, the
+rapid decay of \(\Phi_T\) in this strip makes both horizontal
+integrals tend to zero.
+
+The gamma terms on the vertical edges give infinitely many zeros
+by the argument principle. Their
+\src{Maass/InfiniteZeros.lean}{enumeration by multiplicity} is
+independent of the test and scale.
 
 \clearpage
-\pagehead{6}{REPLACEMENT ARGUMENT \quad / \quad 3 OF 4}{Average the continuous spectrum over primes}
-\subh{The gap already identified by Liu and Qi}
-At a prime the continuous coefficient in Kuznetsov is $p^{it}+p^{-it}$. Bounding the reciprocal zeta factor and integrating in absolute value gives $\mathcal E_T(p)\ll T\log^2 T$, with no negative power of $p$. The argument cited for \amref{16}{(4.2)} supplies no reason for $O(T\log T/\sqrt p)$. The resulting straightforward bound after the prime sum grows like $T^{1+\eta}$ up to logarithms. This fails for the very support range the paper seeks.
+\section{Errors in the argument of Alpöge and Miller}\label{sec:errors}
 
-\liuqi{19}{Sheng-Chi Liu and Zhi Qi, Remark A.2}, flag this problem explicitly. Their Theorem A.1 treats a different spectral window under the Riemann hypothesis. The following argument only bounds the aggregate needed here. It neither proves nor disproves the claimed individual bound.
+We refer throughout this section to the numbering in
+\amref{1}{arXiv:1301.5702v2}~\cite{AM}. We classify an error as
+\emph{serious} if it changes the average, leaves a main estimate
+unsupported, or invalidates a proposition or lemma used in the
+proof. A \emph{local} error, even one that makes a displayed formula
+false, admits a direct repair in the application at hand.
 
-\subh{Use the explicit formula for the Riemann zeta function}
-Write $L=\log T^2$, choose $0<b<2$ with $\operatorname{supp}\ph\subset[-b,b]$, and put $P=e^{bL}=T^{2b}$. Set
+Of the five serious errors and gaps listed below, the second was
+identified by Liu and Qi~\cite{LQ}. We give independent checks of
+the other four and of the eighteen local corrections, without
+claiming priority. The distinction between the validity of an
+estimate and that of the density limit is important here, since
+Theorem~\ref{thm:density} recovers the limit for the harmonic
+average even though several of the estimates are false.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.14}
+\tagpdfsetup{table/header-rows={1},table/header-columns={1}}
+\begin{tabular}{@{}p{.235\linewidth}p{.405\linewidth}p{.29\linewidth}@{}}
+\toprule
+Original location & Error or gap & Resolution here\\
+\midrule
+(1.9), (1.19), (2.3) & Incompatible choices of norm and first coefficient
+ & Harmonic weight \eqref{eq:harmonic}\\
+(2.6), (4.2) & Unproved prime saving, flagged by Liu and Qi
+ & Proposition~\ref{prop:primes}\\
+Proposition 3.3 & Wrong residues and unrestricted exponential remainder
+ & Results~\ref{lem:pole} and~\ref{prop:exp}\\
+Lemma 3.6 & Three false decay estimates
+ & Proposition~\ref{prop:three}\\
+Lemma 3.7 & False uniform expansion
+ & Proposition~\ref{prop:bessel}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Serious errors and gaps}
+
+\subsubsection{Normalization of the average}
+
+Equations \amref{3}{(1.9)}, \amref{4}{(1.15)}, \amref{5}{(1.19)}
+and \amref{8}{(2.3)} combine the prescription
+\(a_1=\sqrt{\cosh t_u}\), the condition \(\lambda_1=1\) in that
+convention and an orthonormal basis. Rescaling an eigenform to fix
+its first Fourier coefficient leaves no freedom to prescribe its
+norm as well. On an orthonormal basis the printed weight
+\(h_T(t_u)/\|u\|^2\) reduces to \(h_T(t_u)\), whereas the harmonic
+average retains the factor \(|a_1(u)|^2/\cosh(\pi t_u)\).
+The norm assertion in the proof of Lemma 2.2(1), automatic for an
+orthonormal basis, needs separate justification if one fixes the
+first coefficient instead.
+
+To see what happens under the latter convention, divide the
+inverse squared norm by \(\om_u\). With the printed first
+coefficient the ratio is \(\cosh(\pi t_u)/\cosh(t_u)\).
+For the nonnegative even bump of integral one used in
+Proposition~\ref{prop:three}, pairing opposite arguments gives
+\(\wh b(\ii v)\ge1\) for real \(v\), so
+\(W(v)\gg v^9\exp(-\pi v)\) for \(v\ge1\). At any fixed \(T\ge3\),
+multiplying \(W(t/T)\) by the ratio above leaves an exponential
+growth rate of at least \(\pi-1-\pi/T>0\). Since \eqref{eq:mass}
+and boundedness of \(W\) imply \(\sum_u\om_u=\infty\), the denominator
+diverges under this reading. The argument leaves open the limit
+under the orthonormal reading.
+
+\subsubsection{The Eisenstein estimate, previously identified}
+
+In \href{https://arxiv.org/pdf/1908.06348v2\#page=19}{Remark A.2},
+Liu and Qi question the saving in journal displays (29) and (71),
+corresponding to \amref{8}{(2.6)} and \amref{16}{(4.2)--(4.3)}
+of the preprint. Their Theorem A.1 treats a variant under the
+Riemann hypothesis for \(\zeta\).
+
+The claimed individual error \(O(T\log T/\sqrt p)\) does not follow
+from the quoted bound for \(1/\zeta\). Squaring that bound gives
+\(O(T\log^2 T)\) by absolute values, and the identity
+\(\tau_0(p)=2\) rules out a pointwise saving of \(p^{-1/2}\) in
+the divisor factor. Cancellation in the oscillatory integral might
+still give a better bound at a single prime. The difficulty for
+the proof is that the available estimate costs \(T^{1+b}\) up to
+logarithms after summation. Proposition~\ref{prop:primes} obtains
+the required saving directly for the sum.
+
+\subsubsection{Proposition 3.3 and the second residue family}
+
+The second sum in \amref{9}{(3.3)} carries a multiplier
+\(c_2 T(-1)^k k^2\). We first check the coefficient at each
+pole and then test the exponential error claimed for the whole sum.
+
+\begin{lemma}[Local contour factor]\label{lem:pole}\lean{lem:pole}
+For positive odd \(T\), \(k\ge0\) integral, \(z_k=-\ii kT\), and
+\(F\colon\C\to\C\) continuous at \(z_k\),
 \[
- S(t)=\frac1L\sum_{n\le P}\frac{\Lambda(n)}{\sqrt n}\ph\left(\frac{\log n}{L}\right)(n^{it}+n^{-it}),
- \qquad f_t(u)=\phi\left(\frac{L(u-t)}{2\pi}\right)+\phi\left(\frac{L(u+t)}{2\pi}\right).
+ \lim_{z\,\to\, z_k}(-2\pi\ii)(z-z_k)
+ \frac{z^2F(z)}{T\cosh(\pi z)\sinh(\pi z/T)}
+ \,=\,2\ii T^2k^2F(z_k).
 \]
-Here $\Lambda$ is the von Mangoldt function. Removing prime powers $p^j$ with $j\ge2$ costs $O(1)$ uniformly by $\sum_{p\le P}\log p/p\ll\log P$. For $U=T\log^2 T$ the contribution from $|t|>U$ is negligible by exponential decay, even with $|S(t)|\ll T^b\log T$. On $[-U,U]$ the remaining weight $W(t/T)/|\zeta(1+2it)|^2$ is $O(\log^2 T)$.
+\end{lemma}
 
-Apply the \href{https://www-users.cse.umn.edu/~garrett/m/mfms/notes_2015-16/04_Guinand_explicit_fml.pdf}{Guinand--Weil explicit formula} to $f_t$. Since $\widehat f_t(\log n/(2\pi))=(2\pi/L)\ph(\log n/L)(n^{it}+n^{-it})$, the prime-power term is $-2S(t)$. The gamma and constant terms are $O_\phi(1+\log(2+|t|))$ by Stirling and rapid decay. The remaining terms evaluate $f_t$ at $\pm i/2$ and at $\gamma-i(\beta-1/2)$ for $\rho=\beta+i\gamma$ a nontrivial zeta zero.
+\begin{proof}
+Since \(T\) is odd, the derivative of
+\(\cosh(\pi z)\sinh(\pi z/T)\) at \(z_k\) is
+\((\pi/T)(-1)^{kT+k}=\pi/T\). Substitution of \(z_k^2=-k^2T^2\)
+gives the stated limit.
+\end{proof}
 
-For any fixed $A>2$, integrating the Fourier inversion integral by parts gives
+In the application \(F(z_k)=h(k)J_{2kT}(X)\), so the two signs
+cancel and the printed multiplier is missing one power of \(T\).
+To test whether cancellation across the sum could nevertheless
+give the stated uniform error, we integrate in \(X\) against an
+exponential of adjustable decay rate.
+
+\begin{proposition}[Failure of a uniform exponential remainder]\label{prop:exp}\lean{prop:exp}
+Let \((b_k)_{k\ge0}\) be a real absolutely summable sequence with
+\(b_0\ne0\). No \(C,c>0\) give
 \[
- \left|\phi\left(\frac{L(a+id)}{2\pi}\right)\right|
- \ll_{A,\phi} e^{bL|d|}(1+L|a|)^{-A}.
+ \left|\sum_{k\,\ge\,0}b_k J_{2T(k+1)}(X)\right|
+ \,\le\,CX\ee^{-cT}
 \]
-The poles therefore cost $O(T^b)$ after integration in $t$. Zeros with $|\gamma|>2U$ cost $O(1)$ by this bound with $A$ large and the standard $O(V\log V)$ zero count. A nearer zero costs $O(T^{2b|\beta-1/2|})$. Reflect to $\beta\ge1/2$ using the functional equation.
+for every \(X>0\) and all sufficiently large odd \(T\).
+\end{proposition}
 
-\subh{A zero-density estimate suffices}
-\href{https://arxiv.org/pdf/2507.15184\#page=1}{Ingham's unconditional bound} gives $N(\sigma,2U)\ll U^{3(1-\sigma)/(2-\sigma)}\log^5 U$ for $1/2\le\sigma\le1$. Split this interval into bins of width at most $1/\log T$, using the count at the left endpoint. The exponent in any bin is at most
+\begin{proof}
+For integral \(m\ge0\) use
+\(J_{2m}(X)=\pi^{-1}\int_0^\pi\cos(2m\theta)\cos(X\sin\theta)\dd\theta\).
+For \(a>0\) its Laplace transform is
 \[
- 2b(\sigma-1/2)+3(1-\sigma)\le\max(3/2,b)<2 .
+ I_m(a)\,=\,\frac1\pi\int_0^\pi
+ \frac{a\cos(2m\theta)}{a^2+\sin^2\theta}\dd\theta .
 \]
-Thus $\int_{-U}^U |S(t)|\,\dd t\ll T^{\max(3/2,b)+o(1)}$. The extra logarithms are harmless. This yields $o(T^2)$ for the weighted prime contribution \emph{before} dividing by the spectral mass.
+The cosine recurrence gives \(I_{m+2}=(4a^2+2)I_{m+1}-I_m\).
+Choosing \(a=\sinh(D/T)\) makes the characteristic roots
+\(\exp(\pm2D/T)\), so boundedness in \(m\) gives
+\(I_m=I_0\exp(-2mD/T)\). At \(m=T(k+1)\) the exponential is
+independent of \(T\). Because \(b_0\ne0\) and the coefficients
+are absolutely summable, we can take \(D>0\) large enough that the
+first term dominates the tail in
+\(\sum_{k\ge0} b_k\exp(-2(k+1)D)\). Termwise transformation and
+\(I_0\ge a/(1+a^2)\) now give a lower bound \(\gg_D1/T\) for the
+modulus of the transform, whereas integrating the proposed majorant
+gives \(O_D(T^2\exp(-cT))\).
+\end{proof}
 
-\clearpage
-\pagehead{7}{REPLACEMENT ARGUMENT \quad / \quad 4 OF 4}{Recovering the support in Theorem 1.2}
-Take $b<2-2/(2M+1)$ large enough to contain the Fourier support in $[-b,b]$. All constants may depend on the fixed weights. We apply the trace formula on \at{4} with the bounds on \at{5} and \at{6}.
+With the bump below, both \(b_{k-1}=k^2 h(k)\) and
+\(b_{k-1}=(-1)^k k^2 h(k)\) for \(k\ge1\) have nonzero first term
+and are absolutely summable. Thus the
+\src{Maass.lean\#L1278}{two displayed equalities in (3.3)} are
+incompatible for nonzero \(c_2\), while setting \(c_2=0\) would
+discard the nonzero local contribution. The quantifier on \(X\)
+matters here. For \(X\le T\), the range of the intended small-argument
+application, the large-order Bessel bound~\cite[§10.19]{DLMF}
+gives exponential decay even after the correction.
 
-\subh{Kloosterman terms}
-Weil's bound gives $|S(1,n;c)|/c\ll_\epsilon c^{-1/2+\epsilon}$. Split at $C=4\pi\sqrt n$ so the argument of $D_T$ crosses 1. For $0<\epsilon<1/4$, (B) gives
+\subsubsection{Lemma 3.6 and the three differentiated sums}
+
+Here is a common counterexample to parts (2), (3) and (4) of
+\amref{12}{(3.19)}. For a real weight \(h\), set
+\(q(x)=x^2\sgn(x)h(x)\), \(\theta_\alpha=\pi\alpha/T\) and
+\(x_\alpha=(\pi Y/T)\cos\theta_\alpha\). Put
 \[
- |\mathcal K_T(n)|\ll T^{1-2m}\left(
- n^{m/2}\sum_{c\le C}c^{-m-1/2+\epsilon}
- +\sqrt n\sum_{c>C}c^{-3/2+\epsilon}\right)
- \ll T^{1-2m} n^{m/2}.
+ A_j\,=\,\frac{Y^{d_j}}{T^{j-1}}
+ \sum_{\substack{\alpha\,\in\,\Z\\|\alpha|\,<\,T/2}}
+ e(Y\sin\theta_\alpha)\,b_j(\theta_\alpha) q^{(j)}(x_\alpha),
 \]
-With the prime weights from (2.2), absolute summation therefore gives
-\begin{align*}
- \sum_{p\le T^{2b}}\frac{\log p}{L\sqrt p}|\mathcal K_T(p)|
-   &\ll T^{1-2m+b(m+1)},\\
- \sum_{p\le T^b}\frac{\log p}{Lp}|\mathcal K_T(p^2)|
-   &\ll T^{1-2m+bm}.
-\end{align*}
-The first exponent is below 2 since $b<2-1/(M+1/2)<2-1/(m+1)$, and the second is below 1. The prime-square continuous term is $O(T\log^2 T)$ by $|\tau_{it}(p^2)|\le3$ and $\sum_{p\le T^b}(\log p)/p\ll L$. The prime continuous term is $o(T^2)$ by \at{6}.
+where \((d_2,d_3,d_4)=(1,1,2)\) and
+\((b_2,b_3,b_4)=(\sin,\cos,\sin^2)\).
 
-\subh{Mass and conductor}
-For $n=1$ the continuous term is also $O(T\log^2T)$. In the diagonal integral substitute $t=Tv$ and use dominated convergence to get
+\begin{proposition}[Three failed estimates]\label{prop:three}\lean{prop:three}
+There is a smooth even real \(h(x)=x^8f(x)\) with \(f\) smooth and
+\(f(0)>0\), having a nonnegative even smooth square root of Fourier
+band at most \(1/16\) and \(\wh h\) smooth with closed support in
+\((-1/4,1/4)\), for which each of
 \[
- \MT(1)\sim c_h T^2,\qquad c_h=\pi^{-2}\int_\R |v|W(v)\,\dd v>0.
+ |A_2|\,\ll\,Y^5T^{-9},\qquad
+ |A_3|\,\ll\,Y^5T^{-10},\qquad
+ |A_4|\,\ll\,Y^6T^{-11}
 \]
-The argument works for every sufficiently large real scale. Since $W$ is positive on some interval $[a,d]\subset(0,\infty)$, summing the mass upper bound on geometric scales of ratio $d/a$ gives $\sum_{t_u\le V}\omega_u\ll 1+V^2$. Thus with $\av$ denoting the normalized weighting of \at{4},
-$\av\log(1+t_u^2)=L+O(1)$. Indeed, the dyadic shells $t_u/T\asymp2^{-j}$ contribute $O((j+1)2^{-(2m+2)j})$ to the absolute log difference for $1\le t_u\le T$. The bounded initial range is negligible and shells above $T$ decay exponentially.
+fails uniformly for \(0<Y\le T/(2\pi)\) and sufficiently large odd \(T\).
+\end{proposition}
 
-\subh{Return to the zeros}
-For $R=T^2$, the standard explicit formula for the completed function (1.12) gives
-\begin{align*}
- \av D_1(u;\phi,R)
- &=\ph(0)\frac{\av\log(1+t_u^2)}{L}+\frac{\phi(0)}2\\
- &\quad-\frac{2}{L}\sum_{j=1}^2\sum_p
- \frac{\log p}{p^{j/2}}\ph\left(\frac{j\log p}{L}\right)
- \frac{\MT(p^j)}{\MT(1)}+o(1).
-\end{align*}
-Stirling gives the conductor term uniformly with error $O(1/L)$. The Kim--Sarnak bound $|\alpha_p|,|\beta_p|\le p^{7/64}$ makes the powers $j\ge3$ absolutely summable before division by $L$. Since $\alpha_p^2+\beta_p^2=\lambda_{p^2}-1$, the prime number theorem gives the remaining constant $\int_0^\infty\ph(v)\,\dd v=\phi(0)/2$. Both displayed prime sums vanish in the limit. This proves the intended harmonic limit $\boxed{\ph(0)+\phi(0)/2}$ under the stated conventions.
+\begin{proof}
+Take a nonnegative even smooth bump \(b\) of integral one supported
+in \([-1/32,1/32]\), and put \(h(x)=x^8\wh b(x)^4\).
+The square root \(x^4\wh b(x)^2\) has the required properties
+by convolution and differentiation. In fact \(\wh h\) is supported
+in \([-1/8,1/8]\), and \(\wh b(1)>0\) by the support of \(b\).
 
-\clearpage
-\pagehead{8}{VERIFICATION NOTES}{What changes in the printed argument}
-\subh{Checks that matter when reproducing the proof}
-\textbf{Explicit formula.} In \amref{7}{(2.1)} the two prime terms have coefficient $-2/\log T$. With the printed arguments of $\ph$ and $R=T^2$, this should be $-2/\log R=-1/\log T$ in the derivation. The factor does not affect the limits after the prime terms are controlled. The explicit formula can be obtained by integrating the logarithmic derivative of (1.12) against $\phi((s-1/2)L/(2\pi i))$, moving the line across the zeros and using the functional equation. The two vertical lines give equal prime contributions for even $\phi$. On the central line the two gamma factors contribute $\log(1+t_u^2)+O(1+\log(2+|v|))$ in the integration variable $v=\Im s$, by Stirling. The scaled Schwartz weight makes the indicated error integrable uniformly after division by $L$.
+Fix \(Y=1/6\) and take \(T=12n+1\), so all the sampled arguments
+are positive and tend uniformly to zero. Since \(q(x)=x^{10}\wh b(x)^4\)
+for \(x>0\), we have \(q^{(j)}(x)\asymp x^{10-j}\) as \(x\downarrow0\)
+with positive leading coefficient for \(j=2,3,4\).
 
-\textbf{Extending the sum to negative indices.} In \amref{11}{(3.12)} the full sum $V_J$ equals $2S_J$ exactly. On odd $k$, the two changes of sign from $J_{-k}$ and $g(-x)$ cancel. Even $k$ outside $2T\Z$ vanish after summing over $\alpha$. The terms at nonzero multiples of $2T$ cancel in pairs because $J_{-2kT}=J_{2kT}$ and $g$ is odd. This gives a way to fix the erroneous factor and extra term in that line.
+In the imaginary part of \(A_2\) the product
+\(\sin\theta\sin(2\pi Y\sin\theta)\) is nonnegative on the entire
+grid. In \(A_3,A_4\) take real parts, using
+\(\cos(2\pi Y\sin\theta)\ge1/2\). For \(2n<\alpha\le3n\) both sine
+and cosine of \(\theta_\alpha\) are at least \(1/2\), so
+\(x_\alpha\asymp T^{-1}\). Each of these \(n\) terms contributes
+\(\gg T^{-(j-1)}T^{-(10-j)}=T^{-9}\), and every term on the grid
+has modulus \(O(T^{-9})\). Each sum therefore has size
+\(\asymp T^{-8}\), contradicting all three estimates.
+\end{proof}
 
-\textbf{Taylor expansion.} In \amref{11}{(3.16)} the coefficients of the quadratic and cubic terms are missing $1/2!$ and $1/3!$. Later unspecified constants could absorb these factors. This does not explain the incorrect powers of $T$ in Lemma 3.6.
+The repeated integrations by parts in \amref{13}{(3.24)--(3.27)}
+attribute a factor \(Y/T^2\) to differentiation of a bare sine or
+cosine of \(\pi t/T\). Such a derivative costs \(1/T\), and passing
+from an integrand bound to an integral bound must also account for
+the interval of length \(T\). Part (1) and Proposition 3.1 are both
+outside the scope of this counterexample.
 
-\textbf{The last split.} The last range of \amref{16}{(4.4)} allows $p<T^2/(4\pi^2)$, hence $X=4\pi\sqrt p/c$ can approach $2T$ when $c=1$. Proposition 3.1 only covers $X\le T$. Splitting at $p=T^2/(16\pi^2)$ instead, or directly by $X$, resolves this. The support arithmetic of \amref{17}{(4.6)} itself is consistent.
+\subsubsection{Lemma 3.7 and imaginary order}
 
-\subh{What survives}
-Estimate (B) implies both target Bessel bounds. For $1\le X\le T$ it gives $O(X T^{-m})$. For $T/8\le X\le T^2$, its ratio to $X^{M-1/2}T^{2-2M}$ is bounded by $(X/T^2)^{m-M+1/2}$. For $X\ge T^2$ use $D_T\ll T$. These bounds and \at{6} avoid the disputed steps. The derivation on \at{7} even allows $b<2-1/(m+1)$, but the review only needs the narrower claimed interval.
+In \amref{14}{(3.28)} write \(t=2r\), \(R=(x^2+t^2)^{1/2}\)
+and \(\Psi=R-t\arsinh(t/x)\).
 
-\subh{Sources and reproducibility}
-The central references are \amref{6}{Alpoge--Miller v2}, \liuqi{18}{Liu--Qi, Appendix A}, the \href{https://arxiv.org/abs/2507.15184}{statement of Ingham's estimate} and the \dl{10.19}{NIST Bessel formulas}. For the Hecke bound see \href{https://doi.org/10.1090/S0894-0347-02-00410-1}{Kim, Appendix 2 by Kim and Sarnak}. The complex ordinates in (1.1) are evaluated using the entire extension of $\phi$. None of the replacement estimates assumes a Riemann hypothesis.
+\begin{proposition}[Failure of the stated Bessel expansion]\label{prop:bessel}\lean{prop:bessel}
+There is no \(c\in\C\) for which, uniformly for \(x>0\) and all
+sufficiently large \(t\),
+\[
+ J_{\ii t}(x)\,=\,
+ \frac{c\ee^{\pi t/2+\ii\Psi}}{\sqrt R}
+ \left(1+\frac1{8R}-\frac{5t^2}{24R^3}\right)
+ +O\!\left(\frac{\ee^{\pi t/2}}{R^{5/2}}
+          +\frac{\ee^{-\pi t/2}}{\sqrt R}\right).
+\]
+\end{proposition}
 
-Run \texttt{python3 check.py} with \texttt{mpmath} installed. It computes the three finite sums using moments of the smooth bump, integrates the limiting expressions separately and tests both Bessel limits. The file \texttt{checks.txt} records the output. The proof of the density limit uses the analytic estimates above.
+\begin{proof}
+The claimed uniformity allows us to send \(x\) to zero with \(t\)
+fixed before letting \(t\) grow. Although the phase oscillates,
+the defining series gives
+\(\lim_{x\downarrow0}|J_{\ii t}(x)|=|\Gamma(1+\ii t)|^{-1}\).
+Denote this limit times \(\sqrt t\exp(-\pi t/2)\) by \(A(t)\).
+Gamma reflection and the proposed estimate yield, respectively,
+\[
+ A(t)^2\,=\,\frac{1-\ee^{-2\pi t}}{2\pi},\qquad
+ A(t)\,=\,|c|\left(1-\frac1{12t}\right)+O(t^{-2}).
+\]
+The first identity forces \(|c|=1/\sqrt{2\pi}\) but gives an
+exponentially small deviation from that limit, contradicting
+the term of order \(1/t\) in the second.
+\end{proof}
+
+One can also see the error for large arguments, independently of
+the formal counterexample. Put \(w(x)=\sqrt x J_{2\ii r}(x)\),
+\(Q=4r^2+1/4\) and \(A_\pm=\exp(\pm\pi r\mp\ii\pi/4)/\sqrt{2\pi}\).
+The Bessel equation and the fixed-order boundary data at infinity
+\cite[§10.17]{DLMF} give
+\[
+ w(x)\,=\,A_+\ee^{\ii x}+A_-\ee^{-\ii x}
+       -Q\int_x^\infty \frac{\sin(v-x)}{v^2}w(v)\dd v .
+\]
+At \(x=r^6\) the integral operator on bounded functions on
+\([x,\infty)\) has norm at most \(Q/x\), so one iteration has
+error \(O(|A_+|Q^2/x^2)\). Applied to \(\ee^{\ii v}\), the integral
+before multiplication by \(-Q\) equals
+\(\ii\ee^{\ii x}/(2x)+O(x^{-2})\) by integration by parts.
+The phase \(\Psi=x-2r^2/x+O(r^4/x^3)\) absorbs the term in
+\(4r^2\) from \(Q\), leaving the correction from \(1/4\).
+Since \(|A_-/A_+|=\ee^{-2\pi r}\), we obtain as \(r\to\infty\)
+\[
+ x\left(\frac{J_{2\ii r}(x)}{A_+\ee^{\ii\Psi}/\sqrt R}-1\right)
+ \,\longrightarrow\,-\ii/8 .
+\]
+The printed correction predicts \(1/8\), invalidating an input
+to the proof of Proposition 3.2. The cosine transform in
+Section~\ref{sec:kernel} avoids this expansion altogether.
+
+\subsection{Local corrections and qualifications}\label{sec:local}
+
+We give the eighteen local corrections in the order in which the
+issues arise, indicating where a change in the hypotheses, a
+multiplier or a summation range is needed.
+
+\subsubsection{Conventions and the original Figure 1}
+
+\begin{enumerate}
+\item \amref{3}{(1.8), Fourier variable.}
+For \(z=x+\ii y\) the oscillation is \(e(nx)\), since the printed
+\(e(ny)\) would remove the horizontal dependence.
+\item \amref{3}{(1.8), Bessel order.}
+The parameter \(s\) in \(K_{s-1/2}\) requires \(s=1/2+\ii t_u\).
+\item \amref{4}{Section 1.2} and \amref{6}{Theorem 1.2}.
+The growth estimate (1.16) uses a restriction on Fourier support
+that does not follow from smoothness of \(\wh h\) on \((-1/4,1/4)\).
+We specify the Fourier integral and exclude \(h\equiv0\).
+\item \amref{5}{After (1.17), poles.}
+Nonzero integer multiples of \(\ii T\) are possible poles. For instance,
+multiplying the weight in Proposition~\ref{prop:three} by \((x^2-1)^4\)
+preserves its bandwidth and square property and
+\src{Maass.lean\#L252}{cancels the pole} at \(\ii T\).
+\item \amref{5}{Alpöge and Miller’s Figure 1, scale.}
+Take \(b_{\mathrm{AM}}(t)=\exp(-1/(1/100-t^2))\) for
+\(|t|<1/10\), zero elsewhere, and \(h_{\mathrm{AM}}(x)=x^8\wh b_{\mathrm{AM}}(x)\).
+For \(0\le v=r/101\le10\) the paper's Fourier convention gives
+\(|\wh b_{\mathrm{AM}}(\ii v)|\le\ee^{-100+2\pi}/5\). Hence
+\(|W(v)|\le10^8\ee^{-100+2\pi}/(5\pi)\), whereas the plot peaks above \(8\).
+At \(r=290\) the caption gives \(2.116\times10^{-45}\), while the
+commented plotting code in the
+\href{https://arxiv.org/src/1301.5702v2}{TeX source}
+uses \href{https://reference.wolfram.com/language/ref/FourierTransform.html}{Mathematica’s
+default Fourier convention} and multiplies by \(10^{46}\), giving
+\(8.378\). The caption omits this multiplier.
+\item \amref{5}{Alpöge and Miller’s Figure 1, square root.}
+Although the plot samples \(h_{\mathrm{AM}}\) on the imaginary axis,
+the square-root condition also requires \(h_{\mathrm{AM}}\ge0\)
+on the real axis. Figure~\ref{fig:weight}B shows where this fails.
+
+The negative values are very small, so it is useful to verify the
+sign independently of numerical quadrature. Near zero write
+\(b_{\mathrm{AM}}(t)=\ee^{-100}B(100t^2)\), where
+\(B(z)=\exp(-100z/(1-z))\). With \(D_n=B^{(n)}(0)\) we have
+\(D_0=1\) and \(D_1=-100\), and differentiating
+\((1-z)^2B'=-100B\) gives, for \(n\ge2\),
+\[
+ D_n\,=\,(2n-102)D_{n-1}-(n-1)(n-2)D_{n-2}.
+\]
+Iteration gives \(D_{30}<0\). By Fourier inversion,
+\[
+ (2\pi)^{60}\int_{\R} x^{60}\wh b_{\mathrm{AM}}(x)\dd x
+ \,=\,b_{\mathrm{AM}}^{(60)}(0)
+ \,=\,\ee^{-100}100^{30}\frac{60!}{30!}D_{30}\,<\,0 .
+\]
+The integrand is \(x^{52}h_{\mathrm{AM}}(x)\), so its negative
+integral forces \(h_{\mathrm{AM}}\) to take negative values, a
+defect that no positive rescaling can repair.
+Figure~\ref{fig:weight}A gives an admissible replacement based on
+Proposition~\ref{prop:three}.
+\end{enumerate}
+
+\begin{figure}[!ht]
+\centering
+% BEGIN WEIGHT PANELS
+\begingroup
+% Generated by curves.py. Do not edit by hand.
+\definecolor{WeightBlue}{HTML}{0072B2}
+\definecolor{NegativeOrange}{HTML}{D55E00}
+\definecolor{WFaxis}{HTML}{333333}
+\definecolor{WFtext}{HTML}{000000}
+\definecolor{WFgridline}{HTML}{EEEEEE}
+\definecolor{WFreference}{HTML}{999999}
+\def\WFplotwidth{1.5pt}
+\def\WFaxiswidth{0.8pt}
+\def\WFmark{2.5pt}
+\def\WFticksize{8.5pt}
+\def\WFlabelsize{9pt}
+\def\WFtitlesize{10pt}
+\def\WFpeak{(93.38943,141.56604)}
+\def\WFnegative{(341.00000,39.17017)}
+\def\WFweightpath{(33.00000,35.00000) -- (33.40800,35.00000) -- (33.81600,35.00000) --
+(34.22400,35.00000) -- (34.63200,35.00000) -- (35.04000,35.00000) -- (35.44800,35.00000) --
+(35.85600,35.00000) -- (36.26400,35.00000) -- (36.67200,35.00001) -- (37.08000,35.00002) --
+(37.48800,35.00004) -- (37.89600,35.00009) -- (38.30400,35.00017) -- (38.71200,35.00029) --
+(39.12000,35.00050) -- (39.52800,35.00083) -- (39.93600,35.00132) -- (40.34400,35.00204) --
+(40.75200,35.00307) -- (41.16000,35.00453) -- (41.56800,35.00653) -- (41.97600,35.00925) --
+(42.38400,35.01286) -- (42.79200,35.01761) -- (43.20000,35.02375) -- (43.60800,35.03160) --
+(44.01600,35.04152) -- (44.42400,35.05391) -- (44.83200,35.06923) -- (45.24000,35.08800) --
+(45.64800,35.11079) -- (46.05600,35.13824) -- (46.46400,35.17102) -- (46.87200,35.20990) --
+(47.28000,35.25568) -- (47.68800,35.30922) -- (48.09600,35.37146) -- (48.50400,35.44338) --
+(48.91200,35.52601) -- (49.32000,35.62044) -- (49.72800,35.72780) -- (50.13600,35.84927) --
+(50.54400,35.98606) -- (50.95200,36.13942) -- (51.36000,36.31061) -- (51.76800,36.50094) --
+(52.17600,36.71172) -- (52.58400,36.94427) -- (52.99200,37.19991) -- (53.40000,37.47995) --
+(53.80800,37.78571) -- (54.21600,38.11847) -- (54.62400,38.47949) -- (55.03200,38.87001) --
+(55.44000,39.29120) -- (55.84800,39.74423) -- (56.25600,40.23018) -- (56.66400,40.75007) --
+(57.07200,41.30489) -- (57.48000,41.89552) -- (57.88800,42.52279) -- (58.29600,43.18743) --
+(58.70400,43.89009) -- (59.11200,44.63135) -- (59.52000,45.41166) -- (59.92800,46.23139) --
+(60.33600,47.09083) -- (60.74400,47.99013) -- (61.15200,48.92935) -- (61.56000,49.90845) --
+(61.96800,50.92729) -- (62.37600,51.98560) -- (62.78400,53.08301) -- (63.19200,54.21905) --
+(63.60000,55.39314) -- (64.00800,56.60459) -- (64.41600,57.85262) -- (64.82400,59.13632) --
+(65.23200,60.45472) -- (65.64000,61.80672) -- (66.04800,63.19114) -- (66.45600,64.60672) --
+(66.86400,66.05210) -- (67.27200,67.52584) -- (67.68000,69.02644) -- (68.08800,70.55230) --
+(68.49600,72.10177) -- (68.90400,73.67314) -- (69.31200,75.26462) -- (69.72000,76.87440) --
+(70.12800,78.50060) -- (70.53600,80.14129) -- (70.94400,81.79454) -- (71.35200,83.45834) --
+(71.76000,85.13069) -- (72.16800,86.80956) -- (72.57600,88.49289) -- (72.98400,90.17865) --
+(73.39200,91.86475) -- (73.80000,93.54914) -- (74.20800,95.22976) -- (74.61600,96.90458) --
+(75.02400,98.57155) -- (75.43200,100.22866) -- (75.84000,101.87394) -- (76.24800,103.50542) --
+(76.65600,105.12117) -- (77.06400,106.71931) -- (77.47200,108.29798) -- (77.88000,109.85539) --
+(78.28800,111.38976) -- (78.69600,112.89940) -- (79.10400,114.38265) -- (79.51200,115.83790) --
+(79.92000,117.26362) -- (80.32800,118.65832) -- (80.73600,120.02058) -- (81.14400,121.34905) --
+(81.55200,122.64243) -- (81.96000,123.89951) -- (82.36800,125.11911) -- (82.77600,126.30017) --
+(83.18400,127.44167) -- (83.59200,128.54265) -- (84.00000,129.60224) -- (84.40800,130.61964) --
+(84.81600,131.59412) -- (85.22400,132.52500) -- (85.63200,133.41171) -- (86.04000,134.25372) --
+(86.44800,135.05058) -- (86.85600,135.80190) -- (87.26400,136.50737) -- (87.67200,137.16674) --
+(88.08000,137.77983) -- (88.48800,138.34652) -- (88.89600,138.86675) -- (89.30400,139.34053) --
+(89.71200,139.76793) -- (90.12000,140.14908) -- (90.52800,140.48415) -- (90.93600,140.77339) --
+(91.34400,141.01708) -- (91.75200,141.21557) -- (92.16000,141.36925) -- (92.56800,141.47855) --
+(92.97600,141.54397) -- (93.38400,141.56603) -- (93.38943,141.56604) -- (93.79200,141.54531) --
+(94.20000,141.48240) -- (94.60800,141.37797) -- (95.01600,141.23269) -- (95.42400,141.04728) --
+(95.83200,140.82249) -- (96.24000,140.55910) -- (96.64800,140.25790) -- (97.05600,139.91973) --
+(97.46400,139.54544) -- (97.87200,139.13590) -- (98.28000,138.69202) -- (98.68800,138.21469) --
+(99.09600,137.70485) -- (99.50400,137.16344) -- (99.91200,136.59140) -- (100.32000,135.98971) --
+(100.72800,135.35934) -- (101.13600,134.70125) -- (101.54400,134.01645) -- (101.95200,133.30590) --
+(102.36000,132.57061) -- (102.76800,131.81156) -- (103.17600,131.02975) -- (103.58400,130.22616) --
+(103.99200,129.40177) -- (104.40000,128.55758) -- (104.80800,127.69455) -- (105.21600,126.81364) --
+(105.62400,125.91583) -- (106.03200,125.00206) -- (106.44000,124.07328) -- (106.84800,123.13041) --
+(107.25600,122.17438) -- (107.66400,121.20608) -- (108.07200,120.22642) -- (108.48000,119.23628) --
+(108.88800,118.23652) -- (109.29600,117.22798) -- (109.70400,116.21151) -- (110.11200,115.18793) --
+(110.52000,114.15802) -- (110.92800,113.12259) -- (111.33600,112.08239) -- (111.74400,111.03817) --
+(112.15200,109.99067) -- (112.56000,108.94060) -- (112.96800,107.88864) -- (113.37600,106.83548) --
+(113.78400,105.78177) -- (114.19200,104.72815) -- (114.60000,103.67523) -- (115.00800,102.62361) --
+(115.41600,101.57388) -- (115.82400,100.52658) -- (116.23200,99.48227) -- (116.64000,98.44146) --
+(117.04800,97.40466) -- (117.45600,96.37234) -- (117.86400,95.34498) -- (118.27200,94.32301) --
+(118.68000,93.30687) -- (119.08800,92.29697) -- (119.49600,91.29369) -- (119.90400,90.29741) --
+(120.31200,89.30848) -- (120.72000,88.32724) -- (121.12800,87.35401) -- (121.53600,86.38910) --
+(121.94400,85.43279) -- (122.35200,84.48536) -- (122.76000,83.54706) -- (123.16800,82.61812) --
+(123.57600,81.69878) -- (123.98400,80.78924) -- (124.39200,79.88970) -- (124.80000,79.00034) --
+(125.20800,78.12132) -- (125.61600,77.25280) -- (126.02400,76.39491) -- (126.43200,75.54780) --
+(126.84000,74.71156) -- (127.24800,73.88630) -- (127.65600,73.07212) -- (128.06400,72.26909) --
+(128.47200,71.47727) -- (128.88000,70.69674) -- (129.28800,69.92753) -- (129.69600,69.16968) --
+(130.10400,68.42322) -- (130.51200,67.68817) -- (130.92000,66.96453) -- (131.32800,66.25232) --
+(131.73600,65.55151) -- (132.14400,64.86210) -- (132.55200,64.18406) -- (132.96000,63.51736) --
+(133.36800,62.86196) -- (133.77600,62.21782) -- (134.18400,61.58489) -- (134.59200,60.96311) --
+(135.00000,60.35242) -- (135.40800,59.75275) -- (135.81600,59.16403) -- (136.22400,58.58618) --
+(136.63200,58.01912) -- (137.04000,57.46276) -- (137.44800,56.91701) -- (137.85600,56.38178) --
+(138.26400,55.85695) -- (138.67200,55.34244) -- (139.08000,54.83814) -- (139.48800,54.34394) --
+(139.89600,53.85972) -- (140.30400,53.38538) -- (140.71200,52.92080) -- (141.12000,52.46586) --
+(141.52800,52.02043) -- (141.93600,51.58441) -- (142.34400,51.15765) -- (142.75200,50.74005) --
+(143.16000,50.33147) -- (143.56800,49.93178) -- (143.97600,49.54086) -- (144.38400,49.15858) --
+(144.79200,48.78480) -- (145.20000,48.41940) -- (145.60800,48.06225) -- (146.01600,47.71322) --
+(146.42400,47.37216) -- (146.83200,47.03897) -- (147.24000,46.71349) -- (147.64800,46.39561) --
+(148.05600,46.08519) -- (148.46400,45.78210) -- (148.87200,45.48620) -- (149.28000,45.19739) --
+(149.68800,44.91551) -- (150.09600,44.64045) -- (150.50400,44.37208) -- (150.91200,44.11027) --
+(151.32000,43.85490) -- (151.72800,43.60584) -- (152.13600,43.36297) -- (152.54400,43.12617) --
+(152.95200,42.89532) -- (153.36000,42.67029) -- (153.76800,42.45097) -- (154.17600,42.23724) --
+(154.58400,42.02899) -- (154.99200,41.82609) -- (155.40000,41.62845) -- (155.80800,41.43593) --
+(156.21600,41.24845) -- (156.62400,41.06588) -- (157.03200,40.88812) -- (157.44000,40.71506) --
+(157.84800,40.54660) -- (158.25600,40.38263) -- (158.66400,40.22306) -- (159.07200,40.06778) --
+(159.48000,39.91669) -- (159.88800,39.76971) -- (160.29600,39.62673) -- (160.70400,39.48766) --
+(161.11200,39.35241) -- (161.52000,39.22088) -- (161.92800,39.09300) -- (162.33600,38.96866) --
+(162.74400,38.84779) -- (163.15200,38.73030) -- (163.56000,38.61611) -- (163.96800,38.50514) --
+(164.37600,38.39731) -- (164.78400,38.29253) -- (165.19200,38.19074) -- (165.60000,38.09186) --
+(166.00800,37.99582) -- (166.41600,37.90253) -- (166.82400,37.81194) -- (167.23200,37.72397) --
+(167.64000,37.63856) -- (168.04800,37.55563) -- (168.45600,37.47513) -- (168.86400,37.39699) --
+(169.27200,37.32115) -- (169.68000,37.24754) -- (170.08800,37.17612) -- (170.49600,37.10681) --
+(170.90400,37.03957) -- (171.31200,36.97433) -- (171.72000,36.91105) -- (172.12800,36.84967) --
+(172.53600,36.79013) -- (172.94400,36.73239) -- (173.35200,36.67641) -- (173.76000,36.62212) --
+(174.16800,36.56948) -- (174.57600,36.51845) -- (174.98400,36.46898) -- (175.39200,36.42104) --
+(175.80000,36.37456) -- (176.20800,36.32952) -- (176.61600,36.28587) -- (177.02400,36.24358) --
+(177.43200,36.20260) -- (177.84000,36.16289) -- (178.24800,36.12443) -- (178.65600,36.08717) --
+(179.06400,36.05108) -- (179.47200,36.01612) -- (179.88000,35.98227) -- (180.28800,35.94949) --
+(180.69600,35.91774) -- (181.10400,35.88701) -- (181.51200,35.85725) -- (181.92000,35.82844) --
+(182.32800,35.80055) -- (182.73600,35.77355) -- (183.14400,35.74743) -- (183.55200,35.72214) --
+(183.96000,35.69766) -- (184.36800,35.67398) -- (184.77600,35.65107) -- (185.18400,35.62889) --
+(185.59200,35.60744) -- (186.00000,35.58669) -- (186.40800,35.56662) -- (186.81600,35.54720) --
+(187.22400,35.52842) -- (187.63200,35.51025) -- (188.04000,35.49268) -- (188.44800,35.47569) --
+(188.85600,35.45927) -- (189.26400,35.44338) -- (189.67200,35.42803) -- (190.08000,35.41318) --
+(190.48800,35.39883) -- (190.89600,35.38495) -- (191.30400,35.37154) -- (191.71200,35.35858) --
+(192.12000,35.34605) -- (192.52800,35.33394) -- (192.93600,35.32224) -- (193.34400,35.31094) --
+(193.75200,35.30001) -- (194.16000,35.28946) -- (194.56800,35.27926) -- (194.97600,35.26941) --
+(195.38400,35.25990) -- (195.79200,35.25070) -- (196.20000,35.24182) -- (196.60800,35.23325) --
+(197.01600,35.22497) -- (197.42400,35.21697) -- (197.83200,35.20924) -- (198.24000,35.20178) --
+(198.64800,35.19458) -- (199.05600,35.18763) -- (199.46400,35.18092) -- (199.87200,35.17443) --
+(200.28000,35.16818) -- (200.68800,35.16214) -- (201.09600,35.15631) -- (201.50400,35.15068) --
+(201.91200,35.14525) -- (202.32000,35.14001) -- (202.72800,35.13495) -- (203.13600,35.13007) --
+(203.54400,35.12536) -- (203.95200,35.12081) -- (204.36000,35.11643) -- (204.76800,35.11220) --
+(205.17600,35.10812) -- (205.58400,35.10418) -- (205.99200,35.10038) -- (206.40000,35.09672) --
+(206.80800,35.09318) -- (207.21600,35.08977) -- (207.62400,35.08649) -- (208.03200,35.08332) --
+(208.44000,35.08026) -- (208.84800,35.07731) -- (209.25600,35.07447) -- (209.66400,35.07173) --
+(210.07200,35.06908) -- (210.48000,35.06653) -- (210.88800,35.06408) -- (211.29600,35.06171) --
+(211.70400,35.05942) -- (212.11200,35.05722) -- (212.52000,35.05510) -- (212.92800,35.05305) --
+(213.33600,35.05108) -- (213.74400,35.04918) -- (214.15200,35.04735) -- (214.56000,35.04559) --
+(214.96800,35.04389) -- (215.37600,35.04225) -- (215.78400,35.04067) -- (216.19200,35.03915) --
+(216.60000,35.03768) -- (217.00800,35.03627) -- (217.41600,35.03491) -- (217.82400,35.03360) --
+(218.23200,35.03234) -- (218.64000,35.03112) -- (219.04800,35.02995) -- (219.45600,35.02882) --
+(219.86400,35.02773) -- (220.27200,35.02668) -- (220.68000,35.02568) -- (221.08800,35.02470) --
+(221.49600,35.02377) -- (221.90400,35.02287) -- (222.31200,35.02200) -- (222.72000,35.02117) --
+(223.12800,35.02036) -- (223.53600,35.01959) -- (223.94400,35.01884) -- (224.35200,35.01813) --
+(224.76000,35.01743) -- (225.16800,35.01677) -- (225.57600,35.01613) -- (225.98400,35.01551) --
+(226.39200,35.01492) -- (226.80000,35.01435) -- (227.20800,35.01380) -- (227.61600,35.01327) --
+(228.02400,35.01276) -- (228.43200,35.01227) -- (228.84000,35.01180) -- (229.24800,35.01135) --
+(229.65600,35.01091) -- (230.06400,35.01049) -- (230.47200,35.01008) -- (230.88000,35.00970) --
+(231.28800,35.00932) -- (231.69600,35.00896) -- (232.10400,35.00861) -- (232.51200,35.00828) --
+(232.92000,35.00796) -- (233.32800,35.00765) -- (233.73600,35.00736) -- (234.14400,35.00707) --
+(234.55200,35.00680) -- (234.96000,35.00653) -- (235.36800,35.00628) -- (235.77600,35.00603) --
+(236.18400,35.00580) -- (236.59200,35.00557) -- (237.00000,35.00535)}
+\def\WForiginalpath{(298.00000,145.96080) -- (298.43000,143.22734) -- (298.86000,140.53606) --
+(299.29000,137.88687) -- (299.72000,135.27965) -- (300.15000,132.71430) -- (300.58000,130.19067) --
+(301.01000,127.70863) -- (301.44000,125.26804) -- (301.87000,122.86872) -- (302.30000,120.51051) --
+(302.73000,118.19323) -- (303.16000,115.91669) -- (303.59000,113.68070) -- (304.02000,111.48503) --
+(304.45000,109.32949) -- (304.88000,107.21383) -- (305.31000,105.13784) -- (305.74000,103.10128) --
+(306.17000,101.10389) -- (306.60000,99.14541) -- (307.03000,97.22560) -- (307.46000,95.34419) --
+(307.89000,93.50088) -- (308.32000,91.69542) -- (308.75000,89.92751) -- (309.18000,88.19685) --
+(309.61000,86.50315) -- (310.04000,84.84611) -- (310.47000,83.22542) -- (310.90000,81.64077) --
+(311.33000,80.09183) -- (311.76000,78.57829) -- (312.19000,77.09982) -- (312.62000,75.65608) --
+(312.81888,75.00000) -- (313.05000,74.24675) -- (313.48000,72.87149) -- (313.91000,71.52996) --
+(314.34000,70.22180) -- (314.77000,68.94668) -- (315.20000,67.70425) -- (315.63000,66.49414) --
+(316.06000,65.31601) -- (316.49000,64.16950) -- (316.92000,63.05424) -- (317.35000,61.96988) --
+(317.78000,60.91606) -- (318.21000,59.89240) -- (318.64000,58.89854) -- (319.07000,57.93411) --
+(319.50000,56.99874) -- (319.93000,56.09207) -- (320.36000,55.21372) -- (320.79000,54.36331) --
+(321.22000,53.54048) -- (321.65000,52.74486) -- (322.08000,51.97606) -- (322.51000,51.23373) --
+(322.94000,50.51747) -- (323.37000,49.82692) -- (323.80000,49.16171) -- (324.23000,48.52145) --
+(324.66000,47.90579) -- (325.09000,47.31434) -- (325.52000,46.74674) -- (325.95000,46.20261) --
+(326.38000,45.68159) -- (326.81000,45.18330) -- (327.24000,44.70738) -- (327.67000,44.25345) --
+(328.10000,43.82116) -- (328.53000,43.41014) -- (328.96000,43.02002) -- (329.39000,42.65045) --
+(329.82000,42.30106) -- (330.25000,41.97150) -- (330.68000,41.66141) -- (331.11000,41.37043) --
+(331.54000,41.09821) -- (331.97000,40.84441) -- (332.40000,40.60867) -- (332.83000,40.39064) --
+(333.26000,40.18998) -- (333.69000,40.00635) -- (334.12000,39.83941) -- (334.55000,39.68882) --
+(334.98000,39.55425) -- (335.41000,39.43535) -- (335.84000,39.33181) -- (336.27000,39.24329) --
+(336.70000,39.16948) -- (337.13000,39.11004) -- (337.56000,39.06465) -- (337.99000,39.03301) --
+(338.42000,39.01479) -- (338.85000,39.00968) -- (339.28000,39.01738) -- (339.71000,39.03758) --
+(340.14000,39.06998) -- (340.57000,39.11428) -- (341.00000,39.17017) -- (341.43000,39.23738) --
+(341.86000,39.31560) -- (342.29000,39.40455) -- (342.72000,39.50394) -- (343.15000,39.61350) --
+(343.58000,39.73294) -- (344.01000,39.86199) -- (344.44000,40.00038) -- (344.87000,40.14784) --
+(345.30000,40.30410) -- (345.73000,40.46891) -- (346.16000,40.64200) -- (346.59000,40.82312) --
+(347.02000,41.01201) -- (347.45000,41.20842) -- (347.88000,41.41212) -- (348.31000,41.62286) --
+(348.74000,41.84039) -- (349.17000,42.06448) -- (349.60000,42.29491) -- (350.03000,42.53143) --
+(350.46000,42.77383) -- (350.89000,43.02188) -- (351.32000,43.27536) -- (351.75000,43.53406) --
+(352.18000,43.79775) -- (352.61000,44.06624) -- (353.04000,44.33932) -- (353.47000,44.61678) --
+(353.90000,44.89842) -- (354.33000,45.18405) -- (354.76000,45.47347) -- (355.19000,45.76650) --
+(355.62000,46.06294) -- (356.05000,46.36261) -- (356.48000,46.66533) -- (356.91000,46.97093) --
+(357.34000,47.27923) -- (357.77000,47.59006) -- (358.20000,47.90325) -- (358.63000,48.21863) --
+(359.06000,48.53605) -- (359.49000,48.85534) -- (359.92000,49.17636) -- (360.35000,49.49894) --
+(360.78000,49.82294) -- (361.21000,50.14821) -- (361.64000,50.47462) -- (362.07000,50.80200) --
+(362.50000,51.13024) -- (362.93000,51.45920) -- (363.36000,51.78873) -- (363.79000,52.11872) --
+(364.22000,52.44904) -- (364.65000,52.77957) -- (365.08000,53.11018) -- (365.51000,53.44076) --
+(365.94000,53.77119) -- (366.37000,54.10136) -- (366.80000,54.43117) -- (367.23000,54.76049) --
+(367.66000,55.08924) -- (368.09000,55.41730) -- (368.52000,55.74459) -- (368.95000,56.07100) --
+(369.38000,56.39644) -- (369.81000,56.72081) -- (370.24000,57.04404) -- (370.67000,57.36603) --
+(371.10000,57.68670) -- (371.53000,58.00596) -- (371.96000,58.32375) -- (372.39000,58.63998) --
+(372.82000,58.95458) -- (373.25000,59.26747) -- (373.68000,59.57859) -- (374.11000,59.88786) --
+(374.54000,60.19523) -- (374.97000,60.50063) -- (375.40000,60.80400) -- (375.83000,61.10528) --
+(376.26000,61.40441) -- (376.69000,61.70134) -- (377.12000,61.99602) -- (377.55000,62.28839) --
+(377.98000,62.57840) -- (378.41000,62.86602) -- (378.84000,63.15119) -- (379.27000,63.43387) --
+(379.70000,63.71402) -- (380.13000,63.99160) -- (380.56000,64.26658) -- (380.99000,64.53891) --
+(381.42000,64.80857) -- (381.85000,65.07552) -- (382.28000,65.33973) -- (382.71000,65.60117) --
+(383.14000,65.85981) -- (383.57000,66.11564) -- (384.00000,66.36862) -- (384.43000,66.61873) --
+(384.86000,66.86595) -- (385.29000,67.11027) -- (385.72000,67.35165) -- (386.15000,67.59010) --
+(386.58000,67.82558) -- (387.01000,68.05810) -- (387.44000,68.28762) -- (387.87000,68.51416) --
+(388.30000,68.73768) -- (388.73000,68.95819) -- (389.16000,69.17568) -- (389.59000,69.39014) --
+(390.02000,69.60157) -- (390.45000,69.80996) -- (390.88000,70.01531) -- (391.31000,70.21762) --
+(391.74000,70.41689) -- (392.17000,70.61311) -- (392.60000,70.80630) -- (393.03000,70.99645) --
+(393.46000,71.18356) -- (393.89000,71.36765) -- (394.32000,71.54872) -- (394.75000,71.72676) --
+(395.18000,71.90180) -- (395.61000,72.07384) -- (396.04000,72.24289) -- (396.47000,72.40895) --
+(396.90000,72.57204) -- (397.33000,72.73218) -- (397.76000,72.88937) -- (398.19000,73.04362) --
+(398.62000,73.19495) -- (399.05000,73.34338) -- (399.48000,73.48891) -- (399.91000,73.63157) --
+(400.34000,73.77137) -- (400.77000,73.90833) -- (401.20000,74.04247) -- (401.63000,74.17380) --
+(402.06000,74.30235) -- (402.49000,74.42812) -- (402.92000,74.55115) -- (403.35000,74.67145) --
+(403.78000,74.78905) -- (404.21000,74.90396) -- (404.57729,75.00000) -- (404.64000,75.01621) --
+(405.07000,75.12581) -- (405.50000,75.23280) -- (405.93000,75.33719) -- (406.36000,75.43901) --
+(406.79000,75.53827) -- (407.22000,75.63502) -- (407.65000,75.72926) -- (408.08000,75.82103) --
+(408.51000,75.91035) -- (408.94000,75.99724) -- (409.37000,76.08173) -- (409.80000,76.16385) --
+(410.23000,76.24362) -- (410.66000,76.32107) -- (411.09000,76.39622) -- (411.52000,76.46911) --
+(411.95000,76.53975) -- (412.38000,76.60818) -- (412.81000,76.67441) -- (413.24000,76.73849) --
+(413.67000,76.80044) -- (414.10000,76.86028) -- (414.53000,76.91804) -- (414.96000,76.97375) --
+(415.39000,77.02743) -- (415.82000,77.07913) -- (416.25000,77.12885) -- (416.68000,77.17664) --
+(417.11000,77.22252) -- (417.54000,77.26651) -- (417.97000,77.30865) -- (418.40000,77.34896) --
+(418.83000,77.38747) -- (419.26000,77.42421) -- (419.69000,77.45921) -- (420.12000,77.49249) --
+(420.55000,77.52409) -- (420.98000,77.55403) -- (421.41000,77.58234) -- (421.84000,77.60904) --
+(422.27000,77.63417) -- (422.70000,77.65775) -- (423.13000,77.67980) -- (423.56000,77.70037) --
+(423.99000,77.71947) -- (424.42000,77.73713) -- (424.85000,77.75338) -- (425.28000,77.76824) --
+(425.71000,77.78175) -- (426.14000,77.79392) -- (426.57000,77.80479) -- (427.00000,77.81438)}
+\def\WFbelow{(312.81888,75.00000) -- (313.05000,74.24675) -- (313.48000,72.87149) -- (313.91000,71.52996) --
+(314.34000,70.22180) -- (314.77000,68.94668) -- (315.20000,67.70425) -- (315.63000,66.49414) --
+(316.06000,65.31601) -- (316.49000,64.16950) -- (316.92000,63.05424) -- (317.35000,61.96988) --
+(317.78000,60.91606) -- (318.21000,59.89240) -- (318.64000,58.89854) -- (319.07000,57.93411) --
+(319.50000,56.99874) -- (319.93000,56.09207) -- (320.36000,55.21372) -- (320.79000,54.36331) --
+(321.22000,53.54048) -- (321.65000,52.74486) -- (322.08000,51.97606) -- (322.51000,51.23373) --
+(322.94000,50.51747) -- (323.37000,49.82692) -- (323.80000,49.16171) -- (324.23000,48.52145) --
+(324.66000,47.90579) -- (325.09000,47.31434) -- (325.52000,46.74674) -- (325.95000,46.20261) --
+(326.38000,45.68159) -- (326.81000,45.18330) -- (327.24000,44.70738) -- (327.67000,44.25345) --
+(328.10000,43.82116) -- (328.53000,43.41014) -- (328.96000,43.02002) -- (329.39000,42.65045) --
+(329.82000,42.30106) -- (330.25000,41.97150) -- (330.68000,41.66141) -- (331.11000,41.37043) --
+(331.54000,41.09821) -- (331.97000,40.84441) -- (332.40000,40.60867) -- (332.83000,40.39064) --
+(333.26000,40.18998) -- (333.69000,40.00635) -- (334.12000,39.83941) -- (334.55000,39.68882) --
+(334.98000,39.55425) -- (335.41000,39.43535) -- (335.84000,39.33181) -- (336.27000,39.24329) --
+(336.70000,39.16948) -- (337.13000,39.11004) -- (337.56000,39.06465) -- (337.99000,39.03301) --
+(338.42000,39.01479) -- (338.85000,39.00968) -- (339.28000,39.01738) -- (339.71000,39.03758) --
+(340.14000,39.06998) -- (340.57000,39.11428) -- (341.00000,39.17017) -- (341.43000,39.23738) --
+(341.86000,39.31560) -- (342.29000,39.40455) -- (342.72000,39.50394) -- (343.15000,39.61350) --
+(343.58000,39.73294) -- (344.01000,39.86199) -- (344.44000,40.00038) -- (344.87000,40.14784) --
+(345.30000,40.30410) -- (345.73000,40.46891) -- (346.16000,40.64200) -- (346.59000,40.82312) --
+(347.02000,41.01201) -- (347.45000,41.20842) -- (347.88000,41.41212) -- (348.31000,41.62286) --
+(348.74000,41.84039) -- (349.17000,42.06448) -- (349.60000,42.29491) -- (350.03000,42.53143) --
+(350.46000,42.77383) -- (350.89000,43.02188) -- (351.32000,43.27536) -- (351.75000,43.53406) --
+(352.18000,43.79775) -- (352.61000,44.06624) -- (353.04000,44.33932) -- (353.47000,44.61678) --
+(353.90000,44.89842) -- (354.33000,45.18405) -- (354.76000,45.47347) -- (355.19000,45.76650) --
+(355.62000,46.06294) -- (356.05000,46.36261) -- (356.48000,46.66533) -- (356.91000,46.97093) --
+(357.34000,47.27923) -- (357.77000,47.59006) -- (358.20000,47.90325) -- (358.63000,48.21863) --
+(359.06000,48.53605) -- (359.49000,48.85534) -- (359.92000,49.17636) -- (360.35000,49.49894) --
+(360.78000,49.82294) -- (361.21000,50.14821) -- (361.64000,50.47462) -- (362.07000,50.80200) --
+(362.50000,51.13024) -- (362.93000,51.45920) -- (363.36000,51.78873) -- (363.79000,52.11872) --
+(364.22000,52.44904) -- (364.65000,52.77957) -- (365.08000,53.11018) -- (365.51000,53.44076) --
+(365.94000,53.77119) -- (366.37000,54.10136) -- (366.80000,54.43117) -- (367.23000,54.76049) --
+(367.66000,55.08924) -- (368.09000,55.41730) -- (368.52000,55.74459) -- (368.95000,56.07100) --
+(369.38000,56.39644) -- (369.81000,56.72081) -- (370.24000,57.04404) -- (370.67000,57.36603) --
+(371.10000,57.68670) -- (371.53000,58.00596) -- (371.96000,58.32375) -- (372.39000,58.63998) --
+(372.82000,58.95458) -- (373.25000,59.26747) -- (373.68000,59.57859) -- (374.11000,59.88786) --
+(374.54000,60.19523) -- (374.97000,60.50063) -- (375.40000,60.80400) -- (375.83000,61.10528) --
+(376.26000,61.40441) -- (376.69000,61.70134) -- (377.12000,61.99602) -- (377.55000,62.28839) --
+(377.98000,62.57840) -- (378.41000,62.86602) -- (378.84000,63.15119) -- (379.27000,63.43387) --
+(379.70000,63.71402) -- (380.13000,63.99160) -- (380.56000,64.26658) -- (380.99000,64.53891) --
+(381.42000,64.80857) -- (381.85000,65.07552) -- (382.28000,65.33973) -- (382.71000,65.60117) --
+(383.14000,65.85981) -- (383.57000,66.11564) -- (384.00000,66.36862) -- (384.43000,66.61873) --
+(384.86000,66.86595) -- (385.29000,67.11027) -- (385.72000,67.35165) -- (386.15000,67.59010) --
+(386.58000,67.82558) -- (387.01000,68.05810) -- (387.44000,68.28762) -- (387.87000,68.51416) --
+(388.30000,68.73768) -- (388.73000,68.95819) -- (389.16000,69.17568) -- (389.59000,69.39014) --
+(390.02000,69.60157) -- (390.45000,69.80996) -- (390.88000,70.01531) -- (391.31000,70.21762) --
+(391.74000,70.41689) -- (392.17000,70.61311) -- (392.60000,70.80630) -- (393.03000,70.99645) --
+(393.46000,71.18356) -- (393.89000,71.36765) -- (394.32000,71.54872) -- (394.75000,71.72676) --
+(395.18000,71.90180) -- (395.61000,72.07384) -- (396.04000,72.24289) -- (396.47000,72.40895) --
+(396.90000,72.57204) -- (397.33000,72.73218) -- (397.76000,72.88937) -- (398.19000,73.04362) --
+(398.62000,73.19495) -- (399.05000,73.34338) -- (399.48000,73.48891) -- (399.91000,73.63157) --
+(400.34000,73.77137) -- (400.77000,73.90833) -- (401.20000,74.04247) -- (401.63000,74.17380) --
+(402.06000,74.30235) -- (402.49000,74.42812) -- (402.92000,74.55115) -- (403.35000,74.67145) --
+(403.78000,74.78905) -- (404.21000,74.90396) -- (404.57729,75.00000)}
+\def\WFpeakvalue{3.552}
+\def\WFmaximum{296.0}
+\def\WFnegativevalue{-1.054}\relax\ignorespaces%
+% Put the picture origin 251 pt to the right of the left edge. The upper
+% coordinates are then both 185 pt. This gives a correct Figure /BBox even
+% on versions of latex-lab that substitute the maximum x for the maximum y.
+\begin{tikzpicture}[alt={A. The unscaled replacement spectral weight at T equal to 101 rises from zero to 3.552 at r near 296 and decays. B. The original auxiliary function on the real axis crosses zero near 176.72 and 187.39. At 180 its value is about minus 1.054 times ten to the minus 43, so it cannot be a real square.},
+    x=1pt,y=1pt,xshift=-251pt,inner sep=0pt,outer sep=0pt,
+    wf tick/.style={font=\fontsize{\WFticksize}{10pt}\selectfont},
+    wf label/.style={font=\fontsize{\WFlabelsize}{11pt}\selectfont},
+    wf title/.style={font=\fontsize{\WFtitlesize}{12pt}\selectfont\bfseries,anchor=west},
+    wf axis/.style={draw=WFaxis,line width=\WFaxiswidth},
+    wf grid/.style={draw=WFgridline,line width=0.55pt},
+    wf line/.style={line width=\WFplotwidth,line cap=round,line join=round},
+    wf rule/.style={draw=WFaxis,line width=0.48pt}]
+\path[use as bounding box] (0,0) rectangle (436,185);
+\node[wf title] at (0,177) {A\quad An admissible spectral weight};
+\node[wf title] at (259,177) {B\quad The original function on \(\mathbb{R}\)};
+% A. r is the same dimensionless spectral parameter as in the original plot.
+\foreach \i in {1,2,3,4}
+    \draw[wf grid] (33,{35+30*\i}) -- (237,{35+30*\i});
+\draw[wf axis] (33,155) -- (33,35) -- (237,35);
+\foreach \i in {0,1,2,3,4}{
+    \draw[wf axis] (30,{35+30*\i}) -- (33,{35+30*\i});
+    \node[wf tick,anchor=east] at (27,{35+30*\i}) {\(\i\)};}
+\foreach \i in {0,200,400,600,800,1000}{
+    \draw[wf axis] ({33+0.204*\i},35) -- +(0,-3);
+    \node[wf tick] at ({33+0.204*\i},24) {\(\i\)};}
+\node[wf label,rotate=90] at (8,95) {Weight \(W(r/101)\)};
+\node[wf label] at (135,7) {Spectral parameter \(r\)};
+\draw[wf line,WeightBlue] \WFweightpath;
+\draw[wf rule] \WFpeak -- (122,145) -- (130,145);
+\fill[WeightBlue] \WFpeak circle[radius=\WFmark];
+\node[wf label,anchor=west] at (134,145) {\(\WFpeakvalue\) at \(r\approx296\)};
+% B. The displayed ordinate is scaled by 10^43. Only the negative lobe is filled.
+\foreach \i in {-1,1,2} \draw[wf grid] (298,{75+34*\i}) -- (427,{75+34*\i});
+\fill[NegativeOrange!17] \WFbelow -- cycle;
+\draw[wf axis] (298,155) -- (298,35) -- (427,35);
+\draw[wf rule] (298,75) -- (427,75);
+\foreach \i in {-1,0,1,2}{
+    \draw[wf axis] (295,{75+34*\i}) -- (298,{75+34*\i});
+    \node[wf tick,anchor=east] at (292,{75+34*\i}) {\(\i\)};}
+\foreach \i in {175,180,185,190}{
+    \draw[wf axis] ({298+8.6*(\i-175)},35) -- +(0,-3);
+    \node[wf tick] at ({298+8.6*(\i-175)},24) {\(\i\)};}
+\node[wf label,rotate=90] at (266,95) {Value \(10^{43}h_{\mathrm{AM}}(\xi)\)};
+\node[wf label] at (362.5,7) {Real argument \(\xi\)};
+\draw[wf line,WFaxis] \WForiginalpath;
+\draw[wf line,NegativeOrange] \WFbelow;
+\draw[wf rule] \WFnegative -- (381,99) -- (381,110);
+\fill[NegativeOrange] \WFnegative circle[radius=\WFmark];
+\node[wf label,align=center] at (376,129)
+    {\(h_{\mathrm{AM}}(180)\)\\[3pt]\(\approx\WFnegativevalue\times10^{-43}\)};
+\end{tikzpicture}%
+\endgroup
+% END WEIGHT PANELS
+\par
+\small
+\caption[A replacement for Alpöge and Miller’s Figure 1]{A replacement for
+\amref{5}{Alpöge and Miller’s Figure~1}.
+\textbf{A.} For \(v=r/101\)
+we plot \(W(v)=v h_*(\ii v)/\sinh(\pi v)\) without rescaling, with \(W(0)=0\).
+Take \(h_*(x)=x^8\wh b(x)^4\), where \(b(t)=C\exp(-1/(1-1024t^2))\)
+for \(|t|<1/32\) and zero elsewhere, with \(\int b=1\).
+Then \(h_*\) has the real square root \(x^4\wh b(x)^2\) and
+\(\wh h_*\) is supported in \([-1/8,1/8]\).
+\textbf{B.}~The original function on the real axis, with negative values shaded.
+At \(\xi=180\) we find \(h_{\mathrm{AM}}(180)\approx-1.054\times10^{-43}\).
+Only panel B uses a vertical multiplier (\(10^{43}\)). All quantities are dimensionless.}
+\label{fig:weight}
+\end{figure}
+
+\subsubsection{The explicit and trace formulas}
+
+\begin{enumerate}
+\setcounter{enumi}{6}
+\item \amref{7}{(2.1), logarithmic scaling.}
+For \(R=T^2\) the coefficient of each of the prime and prime-square
+sums is \(-2/\log R=-1/\log T\), half the printed value.
+Both residual averages tend to zero, so this factor leaves the
+limiting density unchanged.
+\item \amref{8}{Theorem 2.3, decay.}
+Decay is required in the real direction of the strip, for example
+\(H(x+\ii y)\ll(1+|x|)^{-2-\epsilon}\) on a suitable closed strip.
+The printed hypothesis bounds the imaginary coordinate and
+\src{Maass.lean\#L1098}{admits \(H=1\)}, for which the diagonal diverges.
+Although this invalidates the general statement, the particular
+weights used here have sufficient decay.
+\item \amref{8}{(2.3), divisor indices.}
+With \(\sigma_s(n)=\sum_{d\mid n}d^s\), the correct factor is
+\(m^{\ii t}\sigma_{-2\ii t}(m)n^{-\ii t}\sigma_{2\ii t}(n)\).
+The printed indices would give \(p^{\ii t}+p^{2\ii t}\) for
+\(m=p,n=1\). We use the usual divisor notation here because the
+paper gives no explicit definition.
+\item \amref{8}{(2.6), logarithmic loss.}
+For \(m=n=1\) squaring the quoted reciprocal estimate gives
+\(O(T\log^2 T)\), which already suffices for the mass. The missing
+saving when one index is prime is the separate issue discussed above.
+\end{enumerate}
+
+\subsubsection{Bessel sums and the last prime decomposition}
+
+\begin{enumerate}
+\setcounter{enumi}{10}
+\item \amref{10}{(3.9), exponential quotient.}
+The second exponent needs a minus sign, since the two printed
+exponents coincide and give
+\src{Maass/Typo.lean\#L9}{a zero denominator}.
+\item \amref{11}{(3.12), extension to signed orders.}
+Pairing \(k\) with \(-k\) doubles the odd orders by
+\(J_{-k}=(-1)^k J_k\) and oddness of \(x^2\sgn(x)h(x)\). The nonzero
+multiples of \(2T\) cancel in pairs, so there is no separate sum
+to subtract.
+The full sum \(V_J\) equals \(2S_J\), whereas the displayed coefficient
+is \(S_J/2\). The \src{Maass.lean\#L1301}{regrouped series test}
+already detects the factor of four in the linear term at zero.
+\item \amref{11}{(3.15), first Poisson step.}
+The mesh \(1/(2T)\) gives a factor \(2T\), and oddness reverses
+the sign in \(\wh{x^2g}=-\wh g''/(4\pi^2)\) when the Fourier
+argument is reversed. Thus the first prefactor is \(T^2/(2\pi^2)\)
+in place of \(T^2\), a change absorbed by the unspecified constant
+in the next line.
+\item \amref{11}{(3.16), Taylor expansion.}
+The quadratic and cubic terms require \(1/2!\) and \(1/3!\).
+Although their \src{Maass.lean\#L1203}{omission exceeds the stated remainder},
+the subsequent unspecified coefficients can absorb the corrections.
+\item \amref{13}{(3.24), integration by parts.}
+Since differentiating \(e(f(t))\) introduces \(2\pi\ii f'(t)\),
+the right side needs a factor \(1/(2\pi\ii)\). This constant is
+separate from the powers of \(T\) in Proposition~\ref{prop:three}.
+\item \amref{16}{Before (4.3), support.}
+It is \(\wh\phi\) whose compact support cuts off the prime sum.
+\item \amref{16}{(4.4), threshold.}
+The range \(p<T^2/(4\pi^2)\) can give \(T<X<2T\) at \(c=1\),
+where \(X=4\pi\sqrt p/c\).
+\src{Maass.lean\#L1157}{Such primes and odd scales exist arbitrarily
+far out}. Since Proposition 3.1 only covers \(X\le T\), split at
+\(p=T^2/(16\pi^2)\) or directly according to \(X\).
+\item \amref{17}{(4.5), signs.}
+The majorants after termwise estimation require \(|\wh\phi|\), since
+no sign assumption is made. Boundedness of \(\wh\phi\) suffices
+to recover the final range of support.
+\end{enumerate}
+
+\section{Formalization and reproducibility}\label{sec:formal}
+
+The proofs use Lean~4~\cite{Lean} and Mathlib~\cite{Mathlib} and
+are available in the
+\href{https://github.com/pachterlab/maass-density/tree/ce1c641c34ce6425e609a6d41093ede483c0dfcd}{Maass density repository}
+at revision \texttt{ce1c641}, with Lean \texttt{4.30.0-rc2}.
+The \src{lake-manifest.json}{Lake manifest} fixes the dependencies,
+including Mathlib and Spectra, and the
+\src{THIRD_PARTY.md}{provenance notes} identify the sources of
+the arguments adapted from earlier formalizations.
+
+For the rectangle and residue calculations we used
+\href{https://github.com/AlexKontorovich/PrimeNumberTheoremAnd}{PrimeNumberTheoremAnd}
+and Anthropic's
+\href{https://github.com/anthropics/formal-math/tree/main/zeta23}{\texttt{zeta23}},
+which also supplied arguments for differentiating the transforms.
+We adapted R.~Sneiderman's digamma series in PrimeNumberTheoremAnd
+and B.~J.~Braams's Mellin integral for \(K\) in
+\href{https://github.com/bjbraams/lean-DLMF}{\texttt{lean-DLMF}}.
+Although the repository includes a resolvent construction using
+A.~Bornemann's \href{https://github.com/adambornemann-glitch/Spectra}{Spectra},
+the proof of Theorem~\ref{thm:density} uses the Gaussian construction
+of Section~\ref{sec:construction}.
+
+Following Pachter~\cite{Pachter}, we use Span~\cite{Span} to associate
+each numbered theorem, proposition and lemma with a Lean declaration
+in the ledger \texttt{Alpoge.lea}. From these entries we generate
+the links in the right margin, each of which opens the corresponding
+proof at its declaration. The shorter links in the text lead to
+individual steps of the argument.
+
+For Figure~\ref{fig:proof} we supplement the ten ledger entries with
+twelve intermediate declarations and trace the dependencies in the
+compiled types and proof terms. Span's transitive reduction omits
+a direct arrow whenever another path through the selected results
+already connects its endpoints. The ledger checks which declaration
+a link identifies, while deciding whether its hypotheses and conclusion
+agree with the mathematical statement still requires reading both.
+
+For example, the order of the quantifiers in the
+\src{Maass/Unconditional.lean\#L28}{final declaration} ensures that
+a single basis and a single choice of zero lists work for every test.
+The \src{CheckDependencies.lean}{dependency checker} traverses the
+compiled terms to distinguish this proof from earlier reductions
+that assumed some of the estimates. The proof uses
+\src{Maass/PrimeMean.lean\#L244}{the mean estimate at the primes}
+and \src{Maass/TracePowers.lean\#L504}{the reduction using all prime powers}.
+The only logical axioms on which the ten linked results depend are
+propositional extensionality, classical choice and quotient soundness.
+
+Each formal counterexample uses the Bessel representation specified
+in its proof, without a formal equivalence between all the integral
+and series representations. The proofs linked in the margin cover the numbered
+statements alone. The classification of errors, historical comparisons,
+analysis of Alpöge and Miller's Figure~1 and large-argument check
+following Proposition~\ref{prop:bessel} are mathematical commentary,
+and Figure~\ref{fig:weight} uses numerical quadrature.
+
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{\refname}
+\small
+\setlength{\itemsep}{.39em}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{AAILMZ}
+L. Alpöge, N. Amersi, G. Iyer, O. Lazarev, S. J. Miller and L. Zhang,
+\href{https://arxiv.org/abs/1306.5886}{Maass waveforms and low-lying zeros},
+in \emph{Analytic Number Theory}, Springer, Cham, 2015, 19--55.
+
+\bibitem{AM}
+L. Alpöge and S. J. Miller,
+\href{https://doi.org/10.1093/imrn/rnu012}{Low-lying zeros of Maass form
+\(L\)-functions}, \emph{Int. Math. Res. Not. IMRN} \textbf{2015}
+(2015), no. 10, 2678--2701. Original numbering throughout refers to
+\href{https://arxiv.org/abs/1301.5702v2}{arXiv:1301.5702v2} (2014).
+
+\bibitem{AILMZ}
+N. Amersi, G. Iyer, O. Lazarev, S. J. Miller and L. Zhang,
+\href{https://arxiv.org/abs/1111.6524}{Low-lying zeros of cuspidal Maass
+forms}, arXiv:1111.6524 (2011).
+
+\bibitem{Bru}
+R. W. Bruggeman,
+\href{https://webspace.science.uu.nl/~brugg103/notes/78B-fcmf.pdf}{Fourier
+coefficients of cusp forms}, \emph{Invent. Math.} \textbf{45} (1978), 1--18.
+
+\bibitem{CDFMS}
+M. Čech, L. Devin, D. Fiorilli, K. Matomäki and A. Södergren,
+\href{https://arxiv.org/abs/2505.18712}{Low-lying zeros in families of
+Maass form \(L\)-functions: an extended density theorem},
+arXiv:2505.18712 (2025).
+
+\bibitem{CI}
+J. B. Conrey and H. Iwaniec,
+\href{https://annals.math.princeton.edu/articles/11140}{The cubic moment
+of central values of automorphic \(L\)-functions},
+\emph{Ann. of Math.} (2) \textbf{151} (2000), 1175--1216.
+
+\bibitem{Lean}
+L. de Moura and S. Ullrich,
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{The Lean 4 theorem
+prover and programming language}, in \emph{Automated Deduction---CADE 28},
+Lecture Notes in Comput. Sci. \textbf{12699}, Springer, Cham, 2021, 625--635.
+
+\bibitem{Iw}
+H. Iwaniec,
+\href{https://doi.org/10.1090/gsm/053}{\emph{Spectral Methods of
+Automorphic Forms}}, 2nd ed., Graduate Studies in Mathematics
+\textbf{53}, Amer. Math. Soc., Providence, RI, 2002.
+
+\bibitem{IK}
+H. Iwaniec and E. Kowalski, \emph{Analytic Number Theory}, Amer. Math.
+Soc. Colloquium Publications \textbf{53}, Amer. Math. Soc.,
+Providence, RI, 2004.
+
+\bibitem{ILS}
+H. Iwaniec, W. Luo and P. Sarnak,
+\href{https://www.numdam.org/item/PMIHES_2000__91__55_0/}{Low lying
+zeros of families of \(L\)-functions},
+\emph{Publ. Math. Inst. Hautes Études Sci.} \textbf{91} (2000), 55--131.
+
+\bibitem{KS}
+N. M. Katz and P. Sarnak,
+\href{https://web.math.princeton.edu/~nmk/old/katzsarnakarticle.pdf}{Zeroes
+of zeta functions and symmetry}, \emph{Bull. Amer. Math. Soc.} (N.S.)
+\textbf{36} (1999), 1--26.
+
+\bibitem{Klo}
+H. D. Kloosterman,
+\href{https://doi.org/10.1007/BF02564120}{On the representation of numbers
+in the form \(ax^2+by^2+cz^2+dt^2\)}, \emph{Acta Math.}
+\textbf{49} (1926), 407--464.
+
+\bibitem{KL}
+A. Knightly and C. Li,
+\href{https://arxiv.org/abs/1202.0189}{Kuznetsov's trace formula and
+the Hecke eigenvalues of Maass forms},
+\emph{Mem. Amer. Math. Soc.} \textbf{224} (2013), no. 1055, vi+132 pp.
+
+\bibitem{Kuz}
+N. V. Kuznetsov,
+\href{https://doi.org/10.1070/SM1981v039n03ABEH001518}{Petersson's
+conjecture for cusp forms of weight zero and Linnik's conjecture.
+Sums of Kloosterman sums}, \emph{Math. USSR-Sb.} \textbf{39} (1981),
+299--342.
+
+\bibitem{Li}
+X. Li, \href{https://annals.math.princeton.edu/2011/173-1/p08}{Bounds
+for \(\mathrm{GL}(3)\times\mathrm{GL}(2)\) \(L\)-functions and
+\(\mathrm{GL}(3)\) \(L\)-functions}, \emph{Ann. of Math.} (2)
+\textbf{173} (2011), 301--336.
+
+\bibitem{LQ}
+S.-C. Liu and Z. Qi,
+\href{https://doi.org/10.1112/mtk.12041}{Low-lying zeros of \(L\)-functions
+for Maass forms over imaginary quadratic fields},
+\emph{Mathematika} \textbf{66} (2020), 777--805.
+See \href{https://arxiv.org/pdf/1908.06348v2\#page=18}{Appendix A},
+especially Theorem A.1, Remark A.2 and equations (A.14) and (A.19).
+
+\bibitem{Mathlib}
+The mathlib Community,
+\href{https://doi.org/10.1145/3372885.3373824}{The Lean mathematical library},
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference
+on Certified Programs and Proofs}, ACM, New York, 2020, 367--381.
+
+\bibitem{Mert}
+F. Mertens, \href{https://doi.org/10.1515/crll.1874.78.46}{Ein Beitrag zur
+analytischen Zahlentheorie}, \emph{J. Reine Angew. Math.}
+\textbf{78} (1874), 46--62.
+
+\bibitem{MV}
+H. L. Montgomery and R. C. Vaughan,
+\href{https://doi.org/10.1112/jlms/s2-8.1.73}{Hilbert's inequality},
+\emph{J. London Math. Soc.} (2) \textbf{8} (1974), 73--82.
+
+\bibitem{DLMF}
+F. W. J. Olver et al. (eds.),
+\href{https://dlmf.nist.gov/}{\emph{NIST Digital Library of Mathematical
+Functions}}, Chapter 10, especially
+\href{https://dlmf.nist.gov/10.17}{§10.17},
+\href{https://dlmf.nist.gov/10.19}{§10.19},
+\href{https://dlmf.nist.gov/10.32}{§10.32} and
+\href{https://dlmf.nist.gov/10.43}{§10.43}.
+
+\bibitem{Pachter}
+L. Pachter, \href{https://arxiv.org/abs/2606.01685v2}{Optimal pebbling of
+the hypercube}, arXiv:2606.01685v2 (2026), 9 pp. See
+\href{https://arxiv.org/pdf/2606.01685v2\#page=7}{pp.~7--8} for the Span
+ledger and dependency graph.
+
+\bibitem{Span}
+Pachter Lab, \href{https://github.com/pachterlab/span}{\emph{Span}},
+version 0.2.0, software.
+\href{https://github.com/pachterlab/span/tree/bbcac7cd2ebfad7b3a858181779fb360f20c425c}{Revision
+\texttt{bbcac7c}}.
+
+\bibitem{Rad}
+M. Radziwiłł, \href{https://arxiv.org/abs/1207.6583}{Limitations to
+mollifying \(\zeta(s)\)}, arXiv:1207.6583 (2012).
+
+\bibitem{ST}
+S. W. Shin and N. Templier,
+\href{https://doi.org/10.1007/s00222-015-0583-y}{Sato--Tate theorem for
+families and low-lying zeros of automorphic \(L\)-functions},
+\emph{Invent. Math.} \textbf{203} (2016), 1--177.
+
+\bibitem{Tit}
+E. C. Titchmarsh, \emph{The Theory of the Riemann Zeta-Function},
+2nd ed., revised by D. R. Heath-Brown, Clarendon Press, Oxford, 1986.
+
+\bibitem{Wat}
+G. N. Watson, \emph{A Treatise on the Theory of Bessel Functions},
+2nd ed., Cambridge University Press, Cambridge, 1944.
+
+\bibitem{Weil}
+A. Weil, \href{https://doi.org/10.1073/pnas.34.5.204}{On some exponential
+sums}, \emph{Proc. Natl. Acad. Sci. USA} \textbf{34} (1948), 204--207.
+
+\bibitem{EF}
+A. Weil, Sur les «~formules explicites~» de la théorie des nombres
+premiers, \emph{Comm. Sém. Math. Univ. Lund}, volume supplémentaire
+dédié à Marcel Riesz (1952), 252--265.
+
+\end{thebibliography}
 \end{document}
