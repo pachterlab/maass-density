@@ -57,7 +57,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.EisensteinLine}] {}
+  let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.MixedIdentity}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -324,3 +324,22 @@ def main : IO Unit := do
   check env `Maass.Kuz.incomplete_mellin
     [`Maass.Kuz.arcMode_line, `Maass.Kuz.incomplete_fourier, `Maass.Kuz.lineTermRam_int,
      `Maass.Kuz.ramFactor_eq, `Maass.Kuz.ram_real, `Maass.Kuz.eisMode] seriesInputs
+  check env `Maass.Kuz.reciprocal_strip
+    [`Maass.Kuz.lower_in_strip, `Maass.OneLine.poly_shift, `Maass.OneLine.product] seriesInputs
+  check env `Maass.Kuz.heightTransform_decay
+    [`Maass.Kuz.laplace_rapid, `Maass.Density.laplace_parts] seriesInputs
+  let boundary := [`Maass.Kuz.reciprocal_strip, `Maass.Kuz.heightTransform_decay,
+    `Maass.Kuz.horizontal_bound, `Maass.Kuz.lineMode_bound, `Maass.Kuz.besselK_cont,
+    `Maass.Kuz.lineMode_limit, `Maass.Kuz.incomplete_mellin]
+  check env `Maass.Kuz.critical_mode boundary seriesInputs
+  let primePair := `Maass.Kuz.prime_pairings
+  check env primePair
+    (`Maass.Kuz.critical_mode :: `Maass.Kuz.mixKernel_int :: `Maass.Kuz.eisMode_prime ::
+      `Maass.Kuz.incomplete_vector :: `Maass.Kuz.critical_bound :: boundary)
+    (`Maass.Kuz.IncompleteGram :: noGlobal ++ noSpectral)
+  check env `Maass.Kuz.gram_kuznetsov
+    (primePair :: packetKuz :: gram :: split :: boundary ++ recovery)
+    (formula :: basis :: noGlobal ++ oldRoute)
+  check env `Maass.Kuz.gram_density
+    (primePair :: `Maass.Kuz.packet_density :: packetKuz :: basis :: formula :: boundary ++ direct)
+    (`Maass.Density.LocalFactors :: noGlobal ++ oldRoute)

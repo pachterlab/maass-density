@@ -1,8 +1,8 @@
 # Kuznetsov on the modular surface
 
-[packet_kuznetsov](Maass/PacketTrace.lean#L155) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper's windows on the level-one cusp space. **The result is conditional.** The hypotheses are unit norms, discreteness, the cusp Fourier expansions and two [incomplete Eisenstein pairings](#incomplete-eisenstein-pairings). Lean proves the geometric expansion and all three window identities independently of these hypotheses.
+[gram_kuznetsov](Maass/MixedIdentity.lean#L139) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper's windows on the level-one cusp space. **The result is conditional.** The hypotheses are unit norms, discreteness, the cusp Fourier expansions and the [constant-term identity for incomplete Eisenstein series](#incomplete-eisenstein-pairings). Lean proves the geometric expansion and all three window identities independently of these hypotheses.
 
-[packet_density](Maass/PacketTrace.lean#L172) uses this trace formula in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for completed $L$-functions remain separate. [ScalarParseval.window_kuznetsov](Maass/ScalarParseval.lean#L126) is a second route based on a global isometry.
+[gram_density](Maass/MixedIdentity.lean#L153) uses this trace formula in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for completed $L$-functions remain separate. [ScalarParseval.window_kuznetsov](Maass/ScalarParseval.lean#L126) is a second route based on a global isometry.
 
 ## The geometric calculation
 
@@ -97,11 +97,11 @@ $$
 
 away from $t=0$, where $\Lambda$ denotes completed zeta. [Scattering](Maass/Scattering.lean) proves that $S$ is a unitary involution. The value at the single point $0$ is immaterial.
 
-### Two identities still to prove
+### Two pairings and their status
 
-1. [IncompleteGram](Maass/PacketTrace.lean#L23) asks for all compact height tests $F,G$ that
+1. **Open.** [IncompleteGram](Maass/PacketTrace.lean#L23) asks for all compact height tests $F,G$ that
    $$\langle E_F,E_G\rangle=\langle h_F,(1+S)h_G\rangle+\overline{r_F}r_G.$$
-2. [PrimePairings](Maass/PacketTrace.lean#L95) asks for $G$ smooth in log height, $F$ a compact height test and $n=p^j$ including $j=0$, that
+2. **Proved.** [prime_pairings](Maass/MixedIdentity.lean#L125) establishes for $G$ smooth in log height, $F$ a compact height test and $n=p^j$ including $j=0$, that
    $$\langle E_G,P_nF\rangle=\sqrt2\int_{\mathbb R}\overline{h_G(t)}\,A(t)D_n(t)H_n(F,t)\,dt$$
    with absolute integrability. Here $A(t)=\overline{1/(\sqrt{\pi}\Lambda(1+2it))}$, $D_n(t)=n^{it}\sum_{d\mid n}d^{-2it}$ and $H_n$ is [modeIntegral](Maass/Whittaker.lean#L22).
 
@@ -152,7 +152,17 @@ $$
  + \overline{\int_{\mathbb R} M_G(s) D_n^*(2s)y^{1-s}H(s,ny)\,dt}.
 $$
 
-This holds for every $\sigma>1/2$ when $n>0$ and every $\sigma>1$ when $n=0$. Lean checks the algebra of the normalized factors on the line $\sigma=1/2$ separately. The next steps are to justify the boundary limit, evaluate the pole contribution for $n=0$, and establish the two pairings in the stated test classes.
+This holds for every $\sigma>1/2$ when $n>0$ and every $\sigma>1$ when $n=0$. Lean checks the algebra of the normalized factors on the line $\sigma=1/2$ separately. The case $n=0$ still requires a contour shift across the pole and an extension from smooth to continuous height data.
+
+### Reaching the critical line for positive frequencies
+
+[ReciprocalStrip](Maass/ReciprocalStrip.lean) gives a bound of order $(1+|t|)^{10}$ for $1/\zeta(2s)$, uniform for $1/2\le\sigma\le 1$. The numerator of the Ramanujan series is a finite divisor sum. [HorizontalBound](Maass/HorizontalBound.lean) integrates by parts in $u$ to get $|H(s,a)|\le |s|/a$ for $a>0$ and $\sigma>1/2$. Combining this with [thirteen powers of decay](Maass/HeightDecay.lean) in $M_G$ gives a majorant
+$$
+ C_{G,n}\frac{1+y}{ny}\frac{1}{1+t^2}.
+$$
+The derivative estimate uses $1/(1+u^2)$ as a majorant even as $\sigma$ approaches $1/2$.
+
+[CriticalModes](Maass/CriticalModes.lean) proves continuity of the Bessel function in its order at imaginary arguments by dominating the Schläfli integral with a Gaussian. The spectral integrand converges at every $t\ne0$, so dominated convergence gives the positive-frequency formula on the critical line. [MixedIdentity](Maass/MixedIdentity.lean) uses the same bound against the height test and applies Fubini. This proves the mixed pairing, including absolute integrability, without assuming the constant-term identity or any cuspidal input.
 
 ## Building the global isometry
 
