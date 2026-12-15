@@ -58,7 +58,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.FirstMode},
-    {module := `Maass.BoundedModes}] {}
+    {module := `Maass.Reflection}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -455,3 +455,32 @@ def main : IO Unit := do
   check env `Maass.Kuz.geometric_density
     (geoBound :: firstKuz :: basis :: formula :: heights :: zeroList :: axisProfile :: direct)
     noExpansion
+  let eigenBound := `Maass.Kuz.CuspEigen.polynomial
+  let escape := `Maass.Kuz.Escape.escapes
+  let basisDiscrete := `Maass.Kuz.ModeBasis.discrete
+  let basisTrace := `Maass.Kuz.ModeBasis.trace_formula
+  let family := `Maass.Kuz.Joint.Family.basis
+  let separated := [basis, `Maass.Density.Cuspidal.Realizes.discrete,
+    `Maass.Kuz.cuspModel, `Maass.Kuz.geometric_density, `Maass.Kuz.mode_density]
+  check env eigenBound [`Maass.Kuz.triangle_le, `Maass.Kuz.hecke_le] seriesInputs
+  check env `Maass.Kuz.FirstBound.norm_bound [eigenBound, geoBound,
+    `Maass.Kuz.FirstBound.positive, `Maass.Kuz.Wave.reduce] seriesInputs
+  check env escape [`Maass.Kuz.Escape.continuous_hat, `Maass.Kuz.Escape.detects,
+    `Maass.Kuz.vanishing_height_test, `Maass.Kuz.FirstModes.probe_eq] (separated ++ noExpansion)
+  check env basisDiscrete [escape, geoBound, eigenBound, `Maass.Kuz.FirstBound.norm_bound]
+    (separated ++ noExpansion)
+  check env basisTrace [basisDiscrete, firstKuz, primePair, pairing] (formula :: separated ++ noExpansion)
+  check env `Maass.Kuz.ModeBasis.density
+    (basisTrace :: formula :: zeroList :: heights :: axisProfile :: direct) (separated ++ noExpansion)
+  check env family [`Maass.Kuz.Joint.Family.dense, `Maass.Kuz.Joint.Family.contains,
+    `Maass.Kuz.Joint.Family.countable, `Maass.Density.Cuspidal.finite_large] (spectral ++ separated)
+  check env `Maass.Kuz.Joint.of_kernels [kernel, `Maass.Kuz.cuspOperator] (spectral ++ separated)
+  check env `Maass.Kuz.Joint.mode_basis [family, `Maass.Kuz.levelCusp_infinite]
+    (spectral ++ separated)
+  let reflect := `Maass.Kuz.cuspReflection_symmetric
+  check env reflect [`Maass.Kuz.mirror_preserving, `Maass.Kuz.incomplete_even,
+    `Maass.Kuz.reflection_sq] seriesInputs
+  check env `Maass.Kuz.Wave.reflection_parity [`Maass.Kuz.quotient_ext, `Maass.Kuz.tiles_ae,
+    `Maass.Kuz.Wave.mirror_automorphic] seriesInputs
+  check env `Maass.Kuz.Joint.with_reflection [family, `Maass.Kuz.Wave.reflection_parity,
+    `Maass.Kuz.Joint.mode_basis] (spectral ++ separated)

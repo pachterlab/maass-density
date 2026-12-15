@@ -2,7 +2,7 @@
 
 [first_kuznetsov](Maass/FirstMode.lean#L56) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper's windows on the level-one cusp space. **The result is conditional.** The hypotheses are unit norms, discreteness and [continuous automorphic representatives](Maass/FirstMode.lean#L17) for the cusp basis with the first Fourier mode and the Hecke eigenrelations. Lean proves the geometric expansion, all three window identities and both [incomplete Eisenstein pairings](#incomplete-eisenstein-pairings) independently of these hypotheses.
 
-[geometric_density](Maass/BoundedModes.lean#L142) uses this trace formula in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The same eigenvectors give the [Mellin transforms and their zeros](THEOREM12.md#zero-counts-and-contours). [ScalarParseval.window_kuznetsov](Maass/ScalarParseval.lean#L126) is a second route based on a global isometry.
+[ModeBasis.trace_formula](Maass/BasisDensity.lean#L81) derives all of those hypotheses from the [geometric basis](Maass/BasisDensity.lean#L16), including [discreteness](THEOREM12.md#discreteness-from-the-modes). Constructing this basis remains open. [ModeBasis.density](Maass/BasisDensity.lean#L86) uses the resulting identity in the [density theorem](THEOREM12.md). The same eigenvectors give the [Mellin transforms and their zeros](THEOREM12.md#zero-counts-and-contours). [ScalarParseval.window_kuznetsov](Maass/ScalarParseval.lean#L126) is a second route based on a global isometry.
 
 ## Recovering the positive Fourier coefficients
 
