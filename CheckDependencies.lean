@@ -58,7 +58,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.FirstMode},
-    {module := `Maass.HeckeRepresentatives}] {}
+    {module := `Maass.JointSmoothing}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -504,3 +504,18 @@ def main : IO Unit := do
     `Maass.Kuz.levelCusp_iff_zero] seriesInputs
   check env `Maass.Kuz.Joint.with_operators [cuspAction, family, `Maass.Kuz.Wave.joint_ae,
     `Maass.Kuz.Joint.with_reflection] (spectral ++ separated)
+  let product := `Maass.Kuz.Products.compose
+  let commuting := `Maass.Kuz.Tri.HasWave.commute
+  let reflectionComm := `Maass.Kuz.Tri.HasWave.reflect_commute
+  let smoothFull := `Maass.Kuz.Joint.Smoothing.full
+  check env product [`Maass.Kuz.Products.partition, `Maass.Kuz.Products.correction,
+    `Maass.Kuz.Products.coprime_row, `Maass.Kuz.Products.divisible_row,
+    `Maass.Kuz.Products.join, `Maass.Kuz.Products.scale_cancel] seriesInputs
+  check env commuting [product, cuspAction, `Maass.Kuz.Tri.commute_of_primes,
+    `Maass.Kuz.Tri.HasWave.recurrence] seriesInputs
+  check env reflectionComm [`Maass.Kuz.Tri.row_neg, cuspAction,
+    `Maass.Kuz.Tri.reflected_ae] seriesInputs
+  check env smoothFull [commuting, reflectionComm, reflect,
+    `Maass.Kuz.Tri.cuspHecke_symmetric, `Maass.Kuz.Joint.Smoothing.ext] seriesInputs
+  check env `Maass.Kuz.Joint.Smoothing.modes [smoothFull, `Maass.Kuz.Joint.Smoothing.eigen_wave,
+    `Maass.Kuz.Joint.with_operators, family] (spectral ++ separated)

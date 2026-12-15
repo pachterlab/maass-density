@@ -32,7 +32,15 @@ $$
 T_n=\frac{|P_n|}{\sqrt n} U^* V .
 $$
 
-[Integration for each triangular representative](Maass/HeckeRepresentatives.lean) gives the stated finite sum almost everywhere. Each summand is square integrable whenever the wave is. The constant-mode calculation shows that projection to the cusp space leaves the result unchanged on continuous cusp representatives. The [joint basis reduction](Maass/HeckeRepresentatives.lean) uses these operators and reflection. It still needs a commuting family with compact members separating the points of the cusp space, whose joint eigenvectors have continuous automorphic representatives and the first Bessel mode at real spectral parameters.
+[Integration for each triangular representative](Maass/HeckeRepresentatives.lean) gives the stated finite sum almost everywhere. Each summand is square integrable whenever the wave is. The constant-mode calculation shows that projection to the cusp space leaves the result unchanged on continuous cusp representatives. For a prime $p$, applying $T_p$ to $T_n$ sends an upper left entry $a$ through two cases. If $p\nmid a$, multiplication by $a$ permutes the $p$ residue classes. If $p\mid a$, the $p$ translates agree by periodicity. [Summing the rows](Maass/HeckeRowProduct.lean) gives the [normalized recurrence](Maass/HeckeComposition.lean)
+
+$$
+T_p T_n W=T_{pn}W+\mathbf{1}_{p\mid n} T_{n/p}W .
+$$
+
+[Strong induction](Maass/HeckeCommutation.lean) now proves commutation on cusp vectors with continuous representatives. Reversing each finite row proves commutation with reflection there as well.
+
+[Joint.Smoothing.full](Maass/JointSmoothing.lean) adjoins these operators and reflection to a commuting symmetric family of smoothing operators. This step assumes that the smoothing operators commute with each Hecke operator and reflection, and that a sequence of compact members has continuous automorphic representatives in its ranges and trivial common kernel. To compare two operator products on any vector, first apply the compact members. The equalities on continuous waves and the common kernel condition then imply equality on the whole cusp space. Each nonzero joint eigenvector has nonzero eigenvalue for some compact member and therefore has a continuous representative. Constructing such a smoothing family and proving the first Bessel mode on its eigenvectors remain open.
 
 ## The geometric calculation
 
