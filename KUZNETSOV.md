@@ -1,8 +1,8 @@
 # Kuznetsov on the modular surface
 
-[ScalarParseval.window_kuznetsov](Maass/ScalarParseval.lean#L126) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper's windows and an orthonormal discrete spectrum. **The result is conditional.** The spectral input consists of the cusp space embedding, the modular waves with their Fourier expansions, and a scalar norm identity with square integrability on bounded-height functions. Lean proves the geometric expansion on the standard fundamental region and all three window identities independently of this input.
+[packet_kuznetsov](Maass/PacketTrace.lean#L155) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper's windows on the level-one cusp space. **The result is conditional.** The hypotheses are unit norms, discreteness, the cusp Fourier expansions and two [incomplete Eisenstein pairings](#incomplete-eisenstein-pairings). Lean proves the geometric expansion and all three window identities independently of these hypotheses.
 
-[KernelModel.scalar_density](Maass/ScalarParseval.lean#L146) uses this trace formula in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for completed $L$-functions remain separate.
+[packet_density](Maass/PacketTrace.lean#L172) uses this trace formula in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for completed $L$-functions remain separate. [ScalarParseval.window_kuznetsov](Maass/ScalarParseval.lean#L126) is a second route based on a global isometry.
 
 ## The geometric calculation
 
@@ -80,6 +80,80 @@ Define $H$ as the orthogonal complement of the span of the $E_F$. [The cusp crit
 
 [OddCusp](Maass/OddCusp.lean#L84) proves that reflection $x+iy\mapsto -x+iy$ preserves area and leaves every $E_F$ fixed, by reindexing the cosets. Hence all odd vectors belong to $H$. For $n\ge0$, take the indicator of $n+2<y<n+3$, $0<x<1/2$ and subtract its reflection. The bands have positive area and are disjoint. This gives an [infinite orthogonal family](Maass/OddCusp.lean#L204) in $H$. The argument concerns the dimension of the space and gives no eigenvalue estimates.
 
+## Incomplete Eisenstein pairings
+
+Let $E_F$ denote the incomplete Eisenstein series obtained by summing $F(\mathrm{Im}(\gamma z))$ over the same cosets as $P_n$. [Local finiteness](Maass/IncompleteWave.lean) makes it a continuous automorphic function. Write
+
+$$
+ f(x)=\sqrt{2\pi}\,e^{-\pi x}F(e^{2\pi x}),\quad
+ h_F(t)=\widehat f(t),\quad r_F=\sqrt6\int_{\mathbb R}e^{-\pi x}f(x)\,dx.
+$$
+
+The Fourier sign is negative. [MellinPackets](Maass/MellinPackets.lean) identifies $r_F$ with the inner product of $E_F$ against the normalized constant. Define $S$ by
+
+$$
+ (Sh)(t)=\frac{\Lambda(1+2it)}{\Lambda(1-2it)}h(-t)
+$$
+
+away from $t=0$, where $\Lambda$ denotes completed zeta. [Scattering](Maass/Scattering.lean) proves that $S$ is a unitary involution. The value at the single point $0$ is immaterial.
+
+### Two identities still to prove
+
+1. [IncompleteGram](Maass/PacketTrace.lean#L23) asks for all compact height tests $F,G$ that
+   $$\langle E_F,E_G\rangle=\langle h_F,(1+S)h_G\rangle+\overline{r_F}r_G.$$
+2. [PrimePairings](Maass/PacketTrace.lean#L95) asks for $G$ smooth in log height, $F$ a compact height test and $n=p^j$ including $j=0$, that
+   $$\langle E_G,P_nF\rangle=\sqrt2\int_{\mathbb R}\overline{h_G(t)}\,A(t)D_n(t)H_n(F,t)\,dt$$
+   with absolute integrability. Here $A(t)=\overline{1/(\sqrt{\pi}\Lambda(1+2it))}$, $D_n(t)=n^{it}\sum_{d\mid n}d^{-2it}$ and $H_n$ is [modeIntegral](Maass/Whittaker.lean#L22).
+
+### How the pairings suffice
+
+The first identity says the families $E_F$ and $((1+S)h_F/\sqrt2,r_F)$ have identical Gram matrices. [GramProjection](Maass/GramProjection.lean) projects onto the closed span of their pairs. This gives an isometry on the span of the incomplete series and an exact inner-product splitting with its orthogonal complement, the cusp space. The closed span on the transform side consists of the $S$-fixed functions with an arbitrary scalar coordinate.
+
+[WeakMellin](Maass/WeakMellin.lean) distinguishes the two coordinates by translating a smooth test in log height. Translation multiplies the residual coordinate by an exponential and the transform by a character. The Fourier transform of an integrable function is bounded, so the residual term in the difference must vanish. Fourier uniqueness then identifies the other coordinate almost everywhere. [Recovery](Maass/PacketTrace.lean#L60) applies this to the second pairing. In particular the proposed coefficient is square integrable. Combining the splitting with the cusp expansion gives the spectral resolution needed in the trace formula.
+
+### Geometric evaluation of the two left sides
+
+[Unfolding](Maass/IncompleteWave.lean#L141) reduces both inner products to height integrals against the conjugated Fourier coefficients of $E_F$. [RamanujanModes](Maass/RamanujanModes.lean#L153) proves, for $n\ge 0$ and $y>0$,
+
+$$
+ \int_0^1 e(nx)\overline{E_F(x+iy)}\,dx
+ =\mathbf 1_{n=0}\overline{F(y)}+
+ \sum_{c\ge1} R_c(n)\int_{\mathbb R} e(nx)
+ \overline{F\left(\frac{y}{c^2(x^2+y^2)}\right)}\,dx .
+$$
+
+Only finitely many moduli contribute uniformly on $y\ge b>0$. The Ramanujan sum is $R_c(n)=\sum_{u\bmod c}^{*}e(-nu/c)$. Grouping by the gcd proves $\sum_{d\mid c} R_d(n)=c\,\mathbf 1_{c\mid n}$. [RamanujanSeries](Maass/RamanujanSeries.lean) derives
+
+$$
+ \sum_{c\ge1} R_c(n)c^{-w} =
+ \begin{cases}
+ \zeta(w-1)/\zeta(w), & n=0,\quad\mathrm{Re}\,w>2,\\
+ \sum_{d\mid n}d^{1-w}/\zeta(w), & n>0,\quad\mathrm{Re}\,w>1 .
+ \end{cases}
+$$
+
+### Mellin inversion on the right
+
+[Horizontal](Maass/Horizontal.lean) computes $H(s,a)=\int_{\mathbb R} e(au)(1+u^2)^{-s}\,du$ for $\mathrm{Re}\,s>1/2$. Inserting the gamma integral and integrating a Gaussian gives
+
+$$
+ y^{1-s} H(s,ny)=
+ \begin{cases}
+ y^{1-s}\Gamma_{\mathbb R}(2s-1)/\Gamma_{\mathbb R}(2s), & n=0,\\
+ 2\sqrt y\,n^{s-1/2} K_{1/2-s}(2\pi ny)/\Gamma_{\mathbb R}(2s), & n>0.
+ \end{cases}
+$$
+
+For smooth $G$, set $M_G(s)=(2\pi)^{-1}\int_0^\infty G(v)v^{-s}\,dv/v$ and let $D_n^*(w)$ denote the Ramanujan Dirichlet series above. The Lean definition of $M_G$ uses the [equivalent Fourier integral in log height](Maass/HeightInversion.lean). [incomplete_mellin](Maass/EisensteinLine.lean#L122) proves the following identity with $s=\sigma+it$ inside the integral.
+
+$$
+ \int_0^1 e(nx)\overline{E_G(x+iy)}\,dx
+ = \mathbf 1_{n=0}\overline{G(y)}
+ + \overline{\int_{\mathbb R} M_G(s) D_n^*(2s)y^{1-s}H(s,ny)\,dt}.
+$$
+
+This holds for every $\sigma>1/2$ when $n>0$ and every $\sigma>1$ when $n=0$. Lean checks the algebra of the normalized factors on the line $\sigma=1/2$ separately. The next steps are to justify the boundary limit, evaluate the pole contribution for $n=0$, and establish the two pairings in the stated test classes.
+
 ## Building the global isometry
 
 Write $X$ for the quotient, $\iota:H\to L^2(X)$ for an isometric inclusion of the cusp space and $E_t$ for the Eisenstein wave divided by $\sqrt{4\pi}$. A function $v$ has bounded height if it vanishes almost everywhere above some $B$. This allows an arbitrary $L^2$ function below $B$. For these tests, [ScalarParseval](Maass/ScalarParseval.lean#L22) asks for $Qv(t)=\int_X v\,\overline{E_t}\,d\mu$ to belong to $L^2(\mathbb R,dt)$ and for
@@ -110,7 +184,7 @@ $$
 
 At $n=p^j$, [reversing the divisor index](Maass/Eisenstein.lean#L64) gives the finite wave $\sum_{k=0}^j p^{(2k-j)it}$. [Gamma reflection](Maass/Eisenstein.lean#L55) gives the squared amplitude $\cosh(\pi t)/(\pi|\zeta(1+2it)|^2)$ away from the pole. The hypothesis on the waves is almost everywhere in $t$, so no value at the pole is needed. The constant term drops out at every positive frequency. [Cusp coefficient extraction](Maass/Eisenstein.lean#L244) uses the same bound on both signs of the frequency.
 
-## What remains
+## What remains for the global isometry
 
 The [constructed analysis map](Maass/ScalarParseval.lean#L99) meets the [Plancherel interface](Maass/Plancherel.lean#L242) used in [the window theorem](Maass/OrbitalWindow.lean#L267). For the concrete inclusion of the cusp space, we must still produce the modular waves representing the basis and the Eisenstein spectrum, prove their Fourier expansions, and establish bounded-height square integrability and the norm identity. The norm identity is the central global spectral assertion.
 

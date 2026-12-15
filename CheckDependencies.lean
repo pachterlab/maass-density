@@ -57,7 +57,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.OddCusp}] {}
+  let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.EisensteinLine}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -271,3 +271,56 @@ def main : IO Unit := do
   check env `Maass.Kuz.cuspOperator_basis
     (`Maass.Kuz.levelCusp_infinite :: basis :: kernel :: odd)
     (formula :: `Maass.Kuz.ScalarParseval :: spectralInputs)
+
+  let noSpectral := spectralInputs ++ spectral
+  let gram := `Maass.Kuz.Gram.Matches.decompose
+  check env gram [`Maass.Kuz.Gram.Matches.inner, `Maass.Kuz.Gram.Matches.residual] noSpectral
+  check env `Maass.Kuz.rawPacket_total [`Maass.Kuz.no_residual, `Maass.Kuz.test_of_log] noSpectral
+  check env `Maass.Kuz.phaseE_eq [`Maass.Kuz.completed_conj_one] noSpectral
+  let span := `Maass.Kuz.packet_span
+  check env span [`Maass.Kuz.rawPacket_total, `Maass.Kuz.scattering_sq] noSpectral
+  let weak := `Maass.Kuz.weak_unique
+  check env weak [`Maass.Kuz.shift_smooth, `Maass.Kuz.fourier_no_exponential,
+    `Maass.Kuz.fourier_unique_ae, `Maass.Kuz.weak_zero] noSpectral
+  let recovery := [weak, span, `Maass.Kuz.Gram.Matches.image_inner, `Maass.Kuz.packet_inner]
+  check env `Maass.Kuz.IncompleteGram.square recovery noSpectral
+  let split := `Maass.Kuz.packet_unfold
+  check env split (gram :: `Maass.Kuz.IncompleteGram.recover :: recovery) noSpectral
+  let packetKuz := `Maass.Kuz.packet_kuznetsov
+  let noGlobal := [`Maass.Kuz.Plancherel, `Maass.Kuz.ScalarParseval,
+    `Maass.Kuz.Wave.EisensteinExpansion]
+  check env packetKuz
+    (split :: gram :: cuspCoeff :: `Maass.Kuz.kuznetsov :: `Maass.Kuz.window_transforms ::
+      recovery ++ windowProof ++ cells ++ orbit ++ limits)
+    (formula :: basis :: noGlobal ++ oldRoute)
+  check env `Maass.Kuz.packet_density
+    (packetKuz :: `Maass.Kuz.cuspModel :: `Maass.Kuz.levelCusp_infinite :: basis :: formula ::
+      `Maass.Density.Cuspidal.KernelModel.from_mellin :: mellin ++ direct)
+    (`Maass.Density.LocalFactors :: noGlobal ++ oldRoute)
+
+  let seriesInputs := noGlobal ++ noSpectral ++ [`Maass.Kuz.IncompleteGram, `Maass.Kuz.PrimePairings]
+  let iw := [`Maass.Kuz.incomplete_automorphic, `Maass.Kuz.incomplete_box,
+    `Maass.Kuz.incompleteFn_cont, `Maass.Kuz.incompleteWave]
+  check env `Maass.Kuz.incomplete_inner (`Maass.Kuz.unfold_incomplete :: iw) seriesInputs
+  check env `Maass.Kuz.incomplete_vector (`Maass.Kuz.unfold_wave :: iw) seriesInputs
+  check env `Maass.Kuz.incomplete_fourier
+    (`Maass.Kuz.arc_decomposition :: `Maass.Kuz.arcShell_fourier ::
+      `Maass.Kuz.arc_vanish :: `Maass.Kuz.period :: iw) seriesInputs
+  check env `Maass.Kuz.ramFactor_eq
+    [`Maass.Kuz.ram_divisors, `Maass.Kuz.ram_moebius, `Maass.Kuz.ram_zero_series,
+     `Maass.Kuz.ram_series, `Maass.Kloosterman.orthogonal] seriesInputs
+  check env `Maass.Kuz.ram_reflection [`Maass.Kuz.phaseE_eq] seriesInputs
+  check env `Maass.Kuz.ram_prime_factor [`Maass.Kuz.divisorRatio_prime] seriesInputs
+  check env `Maass.Kuz.archMode_eq
+    [`Maass.Kuz.horKernel_int, `Maass.Kuz.gaussian_phase, `Maass.Kuz.horizontal_laplace,
+     `Maass.Kuz.horizontal_zero, `Maass.Kuz.horizontal_pos, `Maass.MellinK.besselK] seriesInputs
+  check env `Maass.Kuz.eisMode_zero [`Maass.Kuz.ram_reflection] seriesInputs
+  check env `Maass.Kuz.eisMode_prime [`Maass.Kuz.ram_prime_factor, `Maass.Kuz.waveK_reflect] seriesInputs
+  check env `Maass.Kuz.arcMode_line
+    [`Maass.Kuz.arc_inverted, `Maass.Kuz.SmoothHeight.mellinLine_inv,
+     `Maass.Kuz.archMode_eq, `Maass.Kuz.lineOrbit_int] seriesInputs
+  check env `Maass.Kuz.lineMode_int
+    [`Maass.Kuz.lineTermRam_int, `Maass.Kuz.line_arch_int, `Maass.Kuz.ramFactor_eq] seriesInputs
+  check env `Maass.Kuz.incomplete_mellin
+    [`Maass.Kuz.arcMode_line, `Maass.Kuz.incomplete_fourier, `Maass.Kuz.lineTermRam_int,
+     `Maass.Kuz.ramFactor_eq, `Maass.Kuz.ram_real, `Maass.Kuz.eisMode] seriesInputs
