@@ -20,7 +20,19 @@ $$
  d\,c_{dm/a}(W,ay/d).
 $$
 
-It follows that the zero mode stays zero. At $m=1$ only $(a,d)=(1,n)$ contributes. Thus $T_nW=\overline{g(n)}W$ implies $\sqrt n\, c_n(W,y)=g(n)c_1(W,ny)$. This recovers the positive modes needed to unfold the Poincaré series in [firstResolution](Maass/FirstMode.lean#L44). The eigenrelations are pointwise hypotheses here. We still need the bounded operators on the quotient, their symmetry and commutation, and the first Bessel mode on their common eigenbasis.
+It follows that the zero mode stays zero. At $m=1$ only $(a,d)=(1,n)$ contributes. Thus $T_nW=\overline{g(n)}W$ implies $\sqrt n\, c_n(W,y)=g(n)c_1(W,ny)$. This recovers the positive modes needed to unfold the Poincaré series in [firstResolution](Maass/FirstMode.lean#L44). For continuous automorphic representatives, the [pointwise eigenrelations](Maass/HeckeAction.lean) now follow from the corresponding Hilbert space eigenrelations.
+
+## The Hecke operators on the quotient
+
+For $n>0$, let $P_n$ consist of triples $(a,b,d)$ with $ad=n$ and $0\le b<d$. [Integer reduction](Maass/HeckeCosets.lean) gives a unique upper triangular matrix $A_p$ in each left orbit of integral matrices of determinant $n$. Right multiplication by a modular matrix permutes the orbits. This proves that the finite sum takes continuous automorphic waves to continuous automorphic waves.
+
+For $z$ inside the open fundamental domain $D$, count the pairs $(z,\gamma A_p z)$ whose second point also lies in $D$. For each $p$, almost every $z$ contributes twice because the matrices $\gamma$ and $-\gamma$ induce the same map. [Taking adjugates](Maass/HeckeDual.lean) reverses the pairs and preserves hyperbolic area. After division by $2|P_n|$, [both marginals](Maass/HeckeMeasure.lean) equal quotient area. If $U,V$ are the two isometric pullbacks, the [bounded symmetric operator](Maass/HeckeBounded.lean) is
+
+$$
+T_n=\frac{|P_n|}{\sqrt n} U^* V .
+$$
+
+[Integration for each triangular representative](Maass/HeckeRepresentatives.lean) gives the stated finite sum almost everywhere. Each summand is square integrable whenever the wave is. The constant-mode calculation shows that projection to the cusp space leaves the result unchanged on continuous cusp representatives. The [joint basis reduction](Maass/HeckeRepresentatives.lean) uses these operators and reflection. It still needs a commuting family with compact members separating the points of the cusp space, whose joint eigenvectors have continuous automorphic representatives and the first Bessel mode at real spectral parameters.
 
 ## The geometric calculation
 

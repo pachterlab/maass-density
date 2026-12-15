@@ -37,7 +37,7 @@ The quantities here are given by explicit sums and integrals. This arithmetic re
 | Input | Work that remains |
 |---|---|
 | [Cusp basis](Maass/BasisDensity.lean#L16) | Construct a complete orthonormal basis for the level-one cusp space with real nonnegative spectral parameters. |
-| [Joint eigenvectors](Maass/BoundedModes.lean#L114) | Obtain continuous automorphic representatives of definite reflection parity. Prove the first Bessel mode and the pointwise [Hecke eigenrelations](KUZNETSOV.md#recovering-the-positive-fourier-coefficients) on the same basis. |
+| [Joint eigenvectors](Maass/BoundedModes.lean#L114) | Obtain continuous automorphic representatives and prove the first Bessel mode on a simultaneous eigenbasis for the geometric operators. |
 
 Lean then derives the [prime-power trace formula](Maass/FirstMode.lean#L56) and the [analytic data for the explicit formula](Maass/ProfileZeros.lean#L19), including the zero lists.
 
@@ -51,7 +51,7 @@ For every compact height test $F$, the packet inner products tend to zero by ort
 
 ### The spectral construction
 
-There are two reductions to operator questions. [Joint.Family.basis](Maass/JointKernels.lean#L130) accepts commuting bounded symmetric operators with a sequence of compact members whose common kernel is zero. On a nonzero eigenspace of any compact member, all the operators can be diagonalized simultaneously. A vector perpendicular to the resulting span is killed by every compact member of the sequence and must vanish. Compactness gives countability by taking a union over the sequence and over positive thresholds tending to zero. [Joint.mode_basis](Maass/JointKernels.lean#L198) applies this on the cusp space. We still need to construct such operators and show that their common eigenvectors have the specified geometric modes, including reality of the spectral parameter.
+There are two reductions to operator questions. [Joint.Family.basis](Maass/JointKernels.lean#L130) accepts commuting bounded symmetric operators with a sequence of compact members whose common kernel is zero. On a nonzero eigenspace of any compact member, all the operators can be diagonalized simultaneously. A vector perpendicular to the resulting span is killed by every compact member of the sequence and must vanish. Compactness gives countability by taking a union over the sequence and over positive thresholds tending to zero. [Joint.mode_basis](Maass/JointKernels.lean#L198) applies this on the cusp space. Lean constructs [reflection](Maass/Reflection.lean) and the [bounded symmetric Hecke operators](KUZNETSOV.md#the-hecke-operators-on-the-quotient). For a commuting family containing those operators, [Joint.with_operators](Maass/HeckeRepresentatives.lean) obtains pointwise parity and the normalized Hecke eigenrelations from the Hilbert space equations. We still need the compact operators, separation and commutation, and continuous automorphic representatives with the first Bessel mode at real spectral parameters.
 
 The second reduction uses a single injective resolvent with a norm bound.
 

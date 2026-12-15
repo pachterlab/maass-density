@@ -58,7 +58,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.FirstMode},
-    {module := `Maass.Reflection}] {}
+    {module := `Maass.HeckeRepresentatives}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -484,3 +484,23 @@ def main : IO Unit := do
     `Maass.Kuz.Wave.mirror_automorphic] seriesInputs
   check env `Maass.Kuz.Joint.with_reflection [family, `Maass.Kuz.Wave.reflection_parity,
     `Maass.Kuz.Joint.mode_basis] (spectral ++ separated)
+  let autoSum := `Maass.Kuz.heckeValue_auto
+  let moveFlip := `Maass.Kuz.Tri.move_flip
+  let firstMarginal := `Maass.Kuz.Tri.fst_preserving
+  let secondMarginal := `Maass.Kuz.Tri.snd_preserving
+  let cuspAction := `Maass.Kuz.Tri.cuspHecke_ae
+  check env autoSum [`Maass.Kuz.Tri.reduce, `Maass.Kuz.Tri.unique,
+    `Maass.Kuz.Tri.perm_act, `Maass.Kuz.Wave.automorphic] seriesInputs
+  check env moveFlip [`Maass.Kuz.Tri.matrix_flip, `Maass.Kuz.Tri.move_rel] seriesInputs
+  check env firstMarginal [`Maass.Kuz.Tri.sheet_fst, `Maass.Kuz.Tri.two_signs,
+    `Maass.Kuz.tiles_ae] seriesInputs
+  check env secondMarginal [firstMarginal, moveFlip, `Maass.Kuz.Tri.total_swap,
+    `Maass.Kuz.Tri.move_preserving] seriesInputs
+  check env `Maass.Kuz.Tri.cuspHecke_symmetric [firstMarginal, secondMarginal,
+    `Maass.Kuz.Tri.average_symmetric] seriesInputs
+  check env `Maass.Kuz.Tri.operator_ae [`Maass.Kuz.Tri.summand_L2,
+    `Maass.Kuz.Tri.sheet_integral, `Maass.Kuz.Tri.total_integral, secondMarginal] seriesInputs
+  check env cuspAction [autoSum, `Maass.Kuz.Tri.operator_ae, `Maass.Kuz.hecke_zero,
+    `Maass.Kuz.levelCusp_iff_zero] seriesInputs
+  check env `Maass.Kuz.Joint.with_operators [cuspAction, family, `Maass.Kuz.Wave.joint_ae,
+    `Maass.Kuz.Joint.with_reflection] (spectral ++ separated)
