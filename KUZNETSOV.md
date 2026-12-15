@@ -1,8 +1,8 @@
 # Kuznetsov on the modular surface
 
-[Plancherel.kuznetsov](Maass/Plancherel.lean#L294) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for an orthonormal discrete spectrum from two inputs. One is the spectral decomposition of the modular surface with the Fourier coefficients of its waves. The other is a pair of height profiles realizing the specified window by three integral identities. **The result is conditional.** The formal proof of the geometric expansion on the standard fundamental region is independent of both inputs.
+[Plancherel.window_kuznetsov](Maass/OrbitalWindow.lean#L267) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper’s windows and an orthonormal discrete spectrum. **The result is conditional.** It requires a spectral decomposition of the modular surface with normalized Fourier coefficients. Lean proves the geometric expansion on the standard fundamental region and all three window identities independently of that input.
 
-[KernelModel.from_inversion](Maass/FubiniK.lean#L223) uses the [single-profile calculation](#a-single-profile-for-the-window) to specialize [KernelModel.from_plancherel](Maass/Plancherel.lean#L316) in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for the completed $L$-functions remain separate.
+[KernelModel.spectral_density](Maass/OrbitalWindow.lean#L289) uses this trace formula in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for the completed $L$-functions remain separate.
 
 ## The geometric calculation
 
@@ -65,7 +65,9 @@ For fixed $n$, the proved bound $|S(1,n;c)|/c\ll c^{-1/8}$ gives a summable majo
 
 **Global spectral theory.** [Plancherel](Maass/Plancherel.lean#L242) asks for a linear isometry from the actual quotient $L^2$ space into the sum of the cusp space, $L^2(\mathbb R,dt)$ and the constant line. The constant coordinate must vanish for mean-zero vectors. The other coordinates must come from integration against continuous invariant waves, with the Eisenstein integral required only on vectors of bounded height. The positive Fourier modes must have the indicated $\sqrt y K_{it}(2\pi ny)$ shape, with Hecke coefficients and the normalized Eisenstein amplitude. Neither the compact operator theorem nor the geometric calculation constructs this isometry or these waves.
 
-**Local analysis.** [Transforms](Maass/Archimedean.lean#L270) asks for a pair $G,F$ at each sufficiently large $T$ with
+## The three local identities
+
+[Transforms](Maass/Archimedean.lean#L270) asks for a pair $G,F$ at each sufficiently large $T$ with
 
 $$
 \begin{aligned}
@@ -76,7 +78,7 @@ H_T(v)&=\frac{2}{\pi^2}\int_\mathbb R t w(t/T)\tanh(\pi t)\cos(2tv)\,dt.
 \end{aligned}
 $$
 
-The last line defines $H_T$. Existence of such profiles, including the required bounds, still needs proof for the paper's windows. These conditions involve no arithmetic moduli, spectral enumeration or automorphic forms. A possible route is Kontorovich–Lebedev inversion followed by the local Bessel transform. For comparison of conventions see [Liu–Qi, Appendix A](https://arxiv.org/pdf/1908.06348v2#page=19) and [Streipel, Section 2.1](https://arxiv.org/pdf/2202.01911#page=5).
+The last line defines $H_T$. Lean proves the first two identities for $G=F$ for every $T\ge1$. The [orbital identity](#the-orbital-identity) holds for all sufficiently large $T$. For comparison of conventions see [Liu–Qi, Appendix A](https://arxiv.org/pdf/1908.06348v2#page=19) and [Streipel, Section 2.1](https://arxiv.org/pdf/2202.01911#page=5).
 
 The [dependency checker](CheckDependencies.lean) follows the compiled proof terms. It checks that the geometric theorems do not depend on spectral assumptions, the local approximation does not use the spectrum, and the final conditional result uses all three parts of the calculation. Logical axioms and mathematical hypotheses are checked separately by inspecting the axiom list and the theorem types.
 
@@ -96,7 +98,7 @@ $$
 T^2\,\mathrm{diagonal}(w,T).
 $$
 
-To choose $G=F$ in the preceding argument, the candidate height function is specified by the adjoint integral
+To choose $G=F$ in the preceding argument, we define the height function by the adjoint integral
 
 $$
 \overline{F(y)}=\frac{\sqrt y}{\pi^2}
@@ -105,7 +107,7 @@ $$
 
 The [inversion conditions](Maass/WindowFactor.lean#L93) require this equation, $A_F=A$, and absolute integrability of the integrand after multiplication by $F(y)/y^2$ on the product of the positive height axis and the spectral line. [InversePair.parseval](Maass/WindowFactor.lean#L100) then proves the height-side diagonal by Fubini. The [separate convergence proof](#absolute-convergence-of-the-inverse-integral) supplies the two-dimensional bound for every profile with the prescribed growth.
 
-[one_profile](Maass/WindowFactor.lean#L165) combines these steps with the remaining orbital identity. In that identity one can use $t\sinh(\pi t)A(t)^2$ in the cosine transform. The theorem returns the precise local input accepted by the density proof.
+[one_profile](Maass/WindowFactor.lean#L165) combines these steps with the orbital identity. In that identity one can use $t\sinh(\pi t)A(t)^2$ in the cosine transform. The theorem returns the precise local input accepted by the density proof.
 
 ## Absolute convergence of the inverse integral
 
@@ -130,4 +132,87 @@ $$
 
 The spectral factor is integrable for each fixed $T$. The height factor has finite integral by [absolute Mellin convergence](Maass/MellinK.lean#L173). This proves the [Fubini estimate](Maass/FubiniK.lean#L124) without assuming any inversion theorem.
 
-The remaining [local condition](Maass/FubiniK.lean#L181) asks whether that specific inverse integral defines a continuous height profile with the required bounds and weighted moment, whether its forward transform equals $A$, and whether its orbital pairing equals the cosine kernel. The proof of absolute convergence does not give the required cancellation as $y$ approaches zero.
+## The height estimate
+
+Absolute convergence at each height leaves a separate problem as $y$ tends to zero. Put $p=\pi y$ and
+
+$$
+J_p(z)=\int_{\mathbb R} \exp\big(-p(e^u+e^{-u})+(1-iz)u\big)\,du.
+$$
+
+[Integration by parts](Maass/KLExpansion.lean) gives
+$tK_{it}(2p)=ip(J_p(t)-J_p(-t))/2$. This includes $t=0$. Since $\sinh(\pi t)A(t)$ is odd, the two terms in the inverse integral become equal upon reflection. We can move the contour for $J_p(t)$ in a single direction.
+
+For this shift set $b=\pi/2-1/(8T)$. Translating the $u$ contour and then the real variable by $\log p$ gives the [uniform bound](Maass/KLBound.lean)
+
+$$
+ |J_p(t+iv)|\ll_b p^{-(1+v)} e^{-p\cos b-b|t|},
+ \qquad -1/2\le v\le0.
+$$
+
+The [extension of the amplitude](Maass/KLAmplitude.lean) takes the square roots of $q(z/T)$ and $\cosh(\pi z)$ separately. Both avoid the branch cut for $|\mathrm{Im}\,z|\le31/64$. The product of the amplitude with $J_p$ retains exponential decay $e^{-|t|/(8T)}$. A [second contour shift](Maass/KLDeform.lean#L116) to $v=-31/64$ gives
+
+$$
+ |F(y)|\le C_T y^{63/64}e^{-c_Ty},\qquad c_T=\pi\cos b>0.
+$$
+
+The moment integrand $|F(y)|/y^{1+31/32}$ is therefore $O_T(y^{-63/64})$ near zero. [KLProfile](Maass/KLProfile.lean#L113) proves the moment condition, both power bounds and continuity after extending $F$ by zero to nonpositive heights.
+
+## Pointwise inversion
+
+Define the Abel integral
+
+$$
+ U(x)=\int_0^\infty \overline{F(y)}e^{-2\pi y\cosh x}\,\frac{dy}{y\sqrt y}.
+$$
+
+[KLAbel](Maass/KLAbel.lean) proves integrability of $U$, its limit zero at infinity and a formula for its derivative. Differentiation cancels the factor $1/y$. We can then insert the synthesis integral and [exchange the integrations](Maass/KLMixed.lean). The key [Laplace transform](Maass/KLLaplace.lean) is
+
+$$
+ 2\sinh(\pi t)\sinh x\int_0^\infty K_{it}(2\pi y)e^{-2\pi y\cosh x}\,dy
+ =\sin(tx).
+$$
+
+To prove it, write $\sinh x/(\cosh u+\cosh x)=\sigma(u+x)-\sigma(u-x)$ with $\sigma(u)=(1+e^{-u})^{-1}$. The [substitution](Maass/KLBeta.lean) $v=\sigma(u)$ turns the Fourier transform of $\sigma'$ into the beta integral with arguments $1-it,1+it$. Gamma reflection and integration by parts give the displayed identity, including the zero cases.
+
+It follows that $U'(x)=-\pi^{-1}\int tA(t)\sin(tx)\,dt$. The cosine transform of $A$ tends to zero by Riemann–Lebesgue, so [the common derivative and limit](Maass/KLForward.lean#L120) give
+
+$$
+ U(x)=\frac1\pi\int_{\mathbb R} A(t)\cos(tx)\,dt.
+$$
+
+On the other hand, the [Schläfli integral and absolute convergence](Maass/KLForward.lean#L175) give $2A_F(t)=\int e^{-itx}\overline{U(x)}\,dx$. Fourier inversion now [recovers $A_F(t)=A(t)$](Maass/KLForward.lean#L232) for every real $t$. The [spectral product and diagonal](Maass/KLForward.lean#L245) follow without any orbital or spectral hypotheses.
+
+## The orbital identity
+
+[OrbitalWindow](Maass/OrbitalWindow.lean#L233) proves the equality $B(F,F;r)=\int H_T(v)\cos(4\pi\sqrt r\cosh v)\,dv$ for every $r>0$ at sufficiently large $T$. The proof applies the same Gaussian integral to both sides. For $d>0$ write
+
+$$
+ \mathcal G_d(B)=\int_{\mathbb R} B(q^2)e^{-dq^2}\,dq,\qquad
+ z=\frac{\pi}{d},\qquad C_d=\sqrt{\frac\pi d}\,e^{-2\pi^2/d}.
+$$
+
+**The cosine side.** [HeatK](Maass/HeatK.lean) integrates the outer cosine against the Gaussian. Using $2\cosh^2 v=1+\cosh(2v)$ leaves $C_d \exp(-2\pi z\cosh(2v))$. The inner cosine of frequency $2t$ then gives $K_{it}(2\pi z)$ by the Schläfli integral. The result is
+
+$$
+ C_d \frac{2}{\pi^2}\int_{\mathbb R} t\sinh(\pi t) A(t)^2 K_{it}(2\pi z)\,dt.
+$$
+
+**The geometric side.** In [HeatOrbit](Maass/HeatOrbit.lean), put $r=q^2$, $u=x/y$ and then $v=r/(y(1+u^2))$. The profile estimates give an integrable product bound before the substitutions and the proof tracks absolute integrability through them. The Gaussian integral in $u$ gives the same factor $C_d$. With $J(y)=F(y)/\sqrt y$ the conjugate of the geometric mean becomes
+
+$$
+ C_d\int_0^\infty J(y)\int_0^\infty
+ \overline{J(v)}\,e^{-\pi v(y/z+z/y)-\pi yz/v}\,\frac{dv}{v}\,\frac{dy}{y}.
+$$
+
+[Macdonald’s product formula](Maass/Macdonald.lean#L107) in this normalization is
+
+$$
+ \int_0^\infty e^{-\pi v(y/z+z/y)-\pi yz/v}
+ K_{it}(2\pi v)\,\frac{dv}{v}
+ =2 K_{it}(2\pi y)K_{it}(2\pi z).
+$$
+
+Its proof uses two translations in logarithmic coordinates. [MacPair](Maass/MacPair.lean) inserts the inverse integral for $\overline{J(v)}$ and applies this product formula. The remaining height transform is $A_F(t)=A(t)$ by pointwise inversion. This reproduces the cosine-side expression, which is real.
+
+**Recovery at every radius.** The change $r=q^2$ identifies $\mathcal G_d(B)$ with the Laplace transform of $B(r)/\sqrt r$. [Uniqueness](Maass/OrbitalWindow.lean#L138) follows by continuing to the right half-plane and applying Fourier inversion on the vertical line through 1. Both functions are continuous at each positive radius, so the equality applies at every $r=n/c^2$ used in the geometric sum. [window_transforms](Maass/OrbitalWindow.lean#L260) now supplies the full local input for Kuznetsov.

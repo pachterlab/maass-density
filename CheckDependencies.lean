@@ -45,7 +45,7 @@ private def check (env : Environment) (root : Name) (required excluded : List Na
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{module := `Maass.FubiniK}] {}
+  let env ← importModules #[{module := `Maass.OrbitalWindow}] {}
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
     `Maass.Dirichlet.mean_square, `Maass.OneLine.reciprocal_bound,
     `Maass.Density.PaleyWiener.strip_bounds]
@@ -152,4 +152,66 @@ def main : IO Unit := do
     (`Maass.Density.Cuspidal.KernelModel.from_plancherel ::
       `Maass.Kuz.transforms_of_inversion :: `Maass.Kuz.one_profile ::
       `Maass.Kuz.signed_factor :: kuz :: basis :: formula :: fubini ++ shift)
+    (`Maass.Density.LocalFactors :: oldRoute)
+  let contourK := [`Maass.Kuz.wave_split, `Maass.Kuz.branchK_diff, `Maass.Kuz.branchK_shift,
+    `Maass.Kuz.branchK_bound, `Maass.Kuz.amplitude_diff, `Maass.Kuz.amplitude_real,
+    `Maass.Kuz.amplitude_bound, `Maass.Kuz.integrandK_shift, `Maass.Kuz.inverse_shift,
+    `Maass.Kuz.inverse_bound, `Maass.Density.contour]
+  check env `Maass.Kuz.inverse_profile
+    (`Maass.Kuz.inverse_cont :: `Maass.Kuz.inverse_converges :: contourK ++ shift)
+    (`Maass.Kuz.KernelIdentities :: `Maass.Kuz.LocalInversion :: spectralInputs ++ spectral)
+  check env `Maass.Density.Cuspidal.KernelModel.from_identities
+    (`Maass.Density.Cuspidal.KernelModel.from_inversion :: `Maass.Kuz.inversion_of_identities ::
+      `Maass.Kuz.inverse_profile :: kuz :: basis :: formula :: contourK ++ fubini ++ shift)
+    (`Maass.Density.LocalFactors :: oldRoute)
+  let inverse := [`Maass.Kuz.logistic_beta, `Maass.Kuz.logistic_reflection,
+    `Maass.Kuz.gap_transform, `Maass.Kuz.laplaceTerm_int, `Maass.Kuz.laplace_transform,
+    `Maass.Kuz.crossK_int, `Maass.Kuz.crossK_integral, `Maass.Kuz.abelK_deriv,
+    `Maass.Kuz.abelK_zero, `Maass.Kuz.abel_eq_cosine, `Maass.Kuz.abel_joint,
+    `Maass.Kuz.hat_abel, `Maass.Kuz.cosine_fourier, `Maass.Kuz.fourier_twice_scaled,
+    `Maass.Kuz.forward_of_profile, `Maass.Kuz.inverse_profile]
+  let noOrbital := [`Maass.Kuz.OrbitalFor, `Maass.Kuz.KernelIdentities,
+    `Maass.Kuz.LocalInversion, `Maass.Kuz.inverseOrbit] ++ spectralInputs ++ spectral
+  check env `Maass.Kuz.forward_inverse (inverse ++ contourK) (`Maass.Kuz.InversePair :: noOrbital)
+  check env `Maass.Kuz.window_pair
+    (`Maass.Kuz.forward_inverse :: `Maass.Kuz.InversePair.parseval :: inverse ++ fubini) noOrbital
+  let localProof := [`Maass.Kuz.identities_of_orbital, `Maass.Kuz.forward_inverse,
+    `Maass.Kuz.inversion_of_identities, `Maass.Kuz.transforms_of_inversion]
+  check env `Maass.Kuz.Plancherel.from_orbital
+    (kuz :: localProof ++ inverse ++ contourK ++ fubini ++ orbit)
+    (formula :: basis :: oldRoute)
+  check env `Maass.Density.Cuspidal.KernelModel.from_orbital
+    (`Maass.Density.Cuspidal.KernelModel.from_identities :: basis :: formula ::
+      kuz :: localProof ++ inverse ++ contourK ++ fubini ++ orbit ++ direct)
+    (`Maass.Density.LocalFactors :: oldRoute)
+  check env `Maass.Kuz.macdonald
+    [`Maass.Kuz.mac_joint, `Maass.Kuz.mac_integral, `Maass.Kuz.mac_split,
+      `Maass.Kuz.shear_int, `Maass.Kuz.wave_integral, `Maass.Kuz.exp_change]
+    (`Maass.Kuz.forward_inverse :: noOrbital)
+  check env `Maass.Kuz.heat_geometry [`Maass.Kuz.gaussian_phase] noOrbital
+  check env `Maass.Kuz.gaussian_macPair
+    [`Maass.Kuz.macdonald, `Maass.Kuz.macTest_int, `Maass.Kuz.macMix_int,
+      `Maass.Kuz.macPair_eq, `Maass.Kuz.window_pair, `Maass.Kuz.forward_inverse,
+      `Maass.Kuz.gaussian_window, `Maass.Kuz.heat_wave, `Maass.Kuz.heat_cos,
+      `Maass.Kuz.cosine_interchange] noOrbital
+  let geometricHeat := [`Maass.Kuz.integral_sq_full, `Maass.Kuz.orbitHeat_swap,
+    `Maass.Kuz.orbitScaled_int, `Maass.Kuz.heat_geometry, `Maass.Kuz.orbitHeat_reduce]
+  check env `Maass.Kuz.orbitHeat_reduce geometricHeat
+    (`Maass.Kuz.macdonald :: `Maass.Kuz.gaussian_window :: noOrbital)
+  let uniqueness := [`Maass.Kuz.lap_analytic, `Maass.Kuz.lap_fourier, `Maass.Kuz.lap_unique,
+    `Maass.Kuz.gaussian_unique]
+  check env `Maass.Kuz.gaussian_unique uniqueness
+    (`Maass.Kuz.heat_geometry :: `Maass.Kuz.gaussian_macPair :: noOrbital)
+  let windowProof := [`Maass.Kuz.gaussian_pair, `Maass.Kuz.gaussian_macPair,
+    `Maass.Kuz.macdonald, `Maass.Kuz.forward_inverse, `Maass.Kuz.pair_ready,
+    `Maass.Kuz.local_ready, `Maass.Kuz.orbital_window] ++ geometricHeat ++ uniqueness
+  check env `Maass.Kuz.orbital_window windowProof (spectralInputs ++ spectral)
+  check env `Maass.Kuz.window_transforms (windowProof ++ localProof ++ inverse)
+    (`Maass.Kuz.Plancherel :: `Maass.Kuz.Resolution :: spectral)
+  let windowKuz := `Maass.Kuz.Plancherel.window_kuznetsov
+  check env windowKuz (kuz :: `Maass.Kuz.window_transforms :: windowProof ++ cells ++ orbit ++ limits)
+    (formula :: basis :: oldRoute)
+  check env `Maass.Density.Cuspidal.KernelModel.spectral_density
+    (windowKuz :: basis :: formula :: `Maass.Density.Cuspidal.KernelModel.from_mellin ::
+      windowProof ++ localProof ++ inverse ++ contourK ++ shift ++ fubini ++ direct ++ mellin)
     (`Maass.Density.LocalFactors :: oldRoute)
