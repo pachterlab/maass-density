@@ -58,7 +58,7 @@ private def checkRoot (edges : Edges) (env : Environment) (root : Name) (require
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.FirstMode},
-    {module := `Maass.AxisInversion}] {}
+    {module := `Maass.BoundedModes}] {}
   let edges : Edges ← IO.mkRef {}
   let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
@@ -443,3 +443,15 @@ def main : IO Unit := do
   check env `Maass.Kuz.mode_density
     (firstKuz :: primePair :: pairing :: basis :: formula :: law :: firstNZ :: heights ::
       zeroList :: primeLog :: primeAbs :: axisProfile :: absolute :: direct) noExpansion
+  let stripBudget := `Maass.Kuz.StripWeight.modes_int_le
+  check env stripBudget [`Maass.Kuz.StripWeight.major_sum, `Maass.Kuz.StripWeight.strip_integrable,
+    `Maass.Kuz.StripWeight.bessel, `Maass.Kuz.fundamental] seriesInputs
+  let unboundedRight := `Maass.Kuz.StripWeight.right
+  check env unboundedRight [stripBudget, `Maass.Kuz.JointHecke.scale]
+    (absolute :: `Maass.Kuz.CuspEigen :: seriesInputs)
+  let geoBound := `Maass.Kuz.GeometricMode.bound
+  check env geoBound [unboundedRight, firstNZ, besselH, `Maass.Kuz.Wave.reduce,
+    `Maass.Kuz.StripWeight.uniform_coeff] (absolute :: `Maass.Kuz.CuspEigen :: seriesInputs)
+  check env `Maass.Kuz.geometric_density
+    (geoBound :: firstKuz :: basis :: formula :: heights :: zeroList :: axisProfile :: direct)
+    noExpansion

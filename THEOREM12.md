@@ -1,6 +1,6 @@
 # The harmonic one-level density
 
-The target is [Alpoge–Miller, Theorem 1.2](https://arxiv.org/pdf/1301.5702v2#page=6), with the harmonic normalization on [page 4 of the review](review/Alpoge.pdf#page=4). The [level-one reduction](Maass/AxisInversion.lean#L135) uses [both proved incomplete Eisenstein pairings](KUZNETSOV.md#incomplete-eisenstein-pairings). An alternative, [`KernelModel.scalar_density`](Maass/ScalarParseval.lean#L146), builds a global isometry from [bounded-height tests](KUZNETSOV.md#building-the-global-isometry). Like [`KernelModel.spectral_density`](Maass/OrbitalWindow.lean#L289), it uses [all three local identities](Maass/OrbitalWindow.lean#L260) proved for the signed window. The more general [`KernelModel.from_plancherel`](Maass/Plancherel.lean#L316) applies [`KernelModel.from_mellin`](Maass/MellinCompletion.lean#L191) after deriving the [prime-power trace formula](KUZNETSOV.md). The result is **conditional**. Its arguments display the outstanding inputs. Constructing them for the level-one Maass spectrum remains open in this project.
+The target is [Alpoge–Miller, Theorem 1.2](https://arxiv.org/pdf/1301.5702v2#page=6), with the harmonic normalization on [page 4 of the review](review/Alpoge.pdf#page=4). The [level-one reduction](Maass/BoundedModes.lean#L142) uses [both proved incomplete Eisenstein pairings](KUZNETSOV.md#incomplete-eisenstein-pairings). An alternative, [`KernelModel.scalar_density`](Maass/ScalarParseval.lean#L146), builds a global isometry from [bounded-height tests](KUZNETSOV.md#building-the-global-isometry). Like [`KernelModel.spectral_density`](Maass/OrbitalWindow.lean#L289), it uses [all three local identities](Maass/OrbitalWindow.lean#L260) proved for the signed window. The more general [`KernelModel.from_plancherel`](Maass/Plancherel.lean#L316) applies [`KernelModel.from_mellin`](Maass/MellinCompletion.lean#L191) after deriving the [prime-power trace formula](KUZNETSOV.md). The result is **conditional**. Its arguments display the outstanding inputs. Constructing them for the level-one Maass spectrum remains open in this project.
 
 ## Statement and conventions
 
@@ -37,7 +37,7 @@ The quantities here are given by explicit sums and integrals. This arithmetic re
 | Input | Work that remains |
 |---|---|
 | [Cuspidal operators](Maass/OddCusp.lean#L228) | Construct the kernel and verify positivity, injectivity, the norm bound, symmetry of the Hecke operators and commutation. |
-| [Joint eigenvectors](Maass/ProfileZeros.lean#L63) | Obtain bounded continuous automorphic representatives of definite reflection parity. Prove the first Bessel mode and the pointwise [Hecke eigenrelations](KUZNETSOV.md#recovering-the-positive-fourier-coefficients) on the same basis. |
+| [Joint eigenvectors](Maass/BoundedModes.lean#L114) | Obtain continuous automorphic representatives of definite reflection parity. Prove the first Bessel mode and the pointwise [Hecke eigenrelations](KUZNETSOV.md#recovering-the-positive-fourier-coefficients) on the same basis. |
 
 Lean then derives the [prime-power trace formula](Maass/FirstMode.lean#L56) and the [analytic data for the explicit formula](Maass/ProfileZeros.lean#L19), including the zero lists.
 
@@ -54,7 +54,7 @@ Lean [constructs the cusp space](KUZNETSOV.md#the-level-one-cusp-space) and prov
 3. Choose an orthonormal basis of every joint eigenspace. At each $\epsilon>0$ the images of distinct basis vectors with $|z|\ge\epsilon$ under $R$ are at least $\epsilon$ apart. Compactness makes this set [finite](Maass/Cuspidal.lean#L23), counting multiplicity. The union over $\epsilon=1/(n+1)$ is countable, and infinite dimension makes it infinite. [Enumeration](Maass/Cuspidal.lean#L86) produces a Hilbert basis without assuming separability or a counting law.
 4. For $R=(1+\Delta)^{-1}$ and an eigenvalue $z$ of $R$, [put](Maass/Cuspidal.lean#L165) $t=\sqrt{1/z-5/4}$. Positivity, injectivity and the norm bound give $0<z\le4/5$. The same finiteness argument gives $t_n\to\infty$ in any enumeration. The squared norms equal one and $|\lambda_n(m)|\le\|T_m\|$.
 
-The [combined reduction](Maass/AxisInversion.lean#L135) chooses the first coefficients and the zero lists after choosing the basis. The conclusion includes the first-mode identities and Mellin data for that same spectrum, along with both density limits. What remains is to realize the resolvent by such a kernel and verify positivity, injectivity, the spectral gap and the Hecke operator properties. The bound $4/5$ encodes $\Delta\ge1/4$. No lower bound for the modular Laplacian follows from compactness alone. A factorization on the cuspidal space suffices, so this approach makes no compactness assumption on the continuous spectrum.
+The [combined reduction](Maass/BoundedModes.lean#L142) chooses the first coefficients and the zero lists after choosing the basis. The conclusion includes the first-mode identities and Mellin data for that same spectrum, along with both density limits. What remains is to realize the resolvent by such a kernel and verify positivity, injectivity, the spectral gap and the Hecke operator properties. The bound $4/5$ encodes $\Delta\ge1/4$. No lower bound for the modular Laplacian follows from compactness alone. A factorization on the cuspidal space suffices, so this approach makes no compactness assumption on the continuous spectrum.
 
 ### The explicit formula
 
@@ -151,6 +151,16 @@ $$
 This proves [absolute convergence](Maass/HeckeMean.lean#L194). The recurrence gives inverse Euler factors $1-g(p)p^{-s}+p^{-2s}$. Their [convergent product](Maass/HeckeProduct.lean#L79) times the Dirichlet series equals one. [CuspEigen.profile](Maass/HeckeParity.lean#L140) supplies these two analytic facts to the Mellin construction from the stated geometric hypotheses.
 
 [PrimeLog](Maass/PrimeLogSeries.lean#L148) proves absolute convergence of the logarithmically weighted prime-power series on $\Re s>1$. It separates the leading term from the shifted recurrence term and bounds both by ordinary Dirichlet series. [Differentiation of the product](Maass/EulerDerivative.lean#L124) gives the logarithmic derivative on every such line.
+
+### Obtaining boundedness from the quotient norm
+
+The upper bound on $W$ used above follows from the geometry. Let $z=x+iy$ lie in the fundamental region. For every nonidentity cell with lower row $(c,d)$ indexed by $c\ge1$, a unit modulo $c$ and $k\in\mathbb Z$, [the translated height](Maass/StripWeight.lean) is at most $8/(c^2(1+|k|))$. Raising this to a power $\sigma>1$ gives a summable majorant since there are at most $c$ units modulo $c$. Truncating the identity cell at height $b$ and unfolding therefore gives
+
+$$
+\int_0^b y^{\sigma-2}\int_0^1 |W(y,x)|^2\,dx\,dy < \infty .
+$$
+
+Bessel's inequality and the first-mode scaling now give [absolute convergence on the right half-plane](Maass/SquareModes.lean) from square integrability alone for a joint Hecke eigenfunction with nonzero first mode. On $y\ge1/2$, the decay of $K_{it}(2\pi ny)$ and absolute convergence at $s=2$ bound the sum of the absolute values of the Fourier coefficients uniformly. Every orbit meets this region. [Modular reduction](Maass/BoundedModes.lean#L122) thus gives a bounded representative on the whole upper half-plane.
 
 ### Zero counts and contours
 
@@ -367,4 +377,4 @@ The [averaging argument](Maass/TracePowers.lean#L235) proves summability of the 
 
 ## Checking the result
 
-Run `lake build` from the repository root, followed by `lake env lean --run CheckDependencies.lean`. The [dependency check](CheckDependencies.lean) follows project declarations in the compiled terms and tests which route each theorem uses. The output of `#print axioms` identifies the logical dependencies of each proof. The checker also verifies the three expected logical axioms for each target. The hypotheses remain in the types of `mode_density`, `first_density`, `packet_density`, `KernelModel.scalar_density`, `KernelModel.spectral_density` and `KernelModel.from_plancherel`. The intermediate results `KernelModel.from_completion` and `KernelModel.from_mellin` take Kuznetsov directly. The analytic constructions in the table still have to be supplied to obtain an unconditional result.
+Run `lake build` from the repository root, followed by `lake env lean --run CheckDependencies.lean`. The [dependency check](CheckDependencies.lean) follows project declarations in the compiled terms and tests which route each theorem uses. The output of `#print axioms` identifies the logical dependencies of each proof. The checker also verifies the three expected logical axioms for each target. The hypotheses remain in the types of `geometric_density`, `mode_density`, `first_density`, `packet_density`, `KernelModel.scalar_density`, `KernelModel.spectral_density` and `KernelModel.from_plancherel`. The intermediate results `KernelModel.from_completion` and `KernelModel.from_mellin` take Kuznetsov directly. The analytic constructions in the table still have to be supplied to obtain an unconditional result.
