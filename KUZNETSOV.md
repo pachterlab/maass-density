@@ -1,8 +1,8 @@
 # Kuznetsov on the modular surface
 
-[Plancherel.window_kuznetsov](Maass/OrbitalWindow.lean#L267) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper’s windows and an orthonormal discrete spectrum. **The result is conditional.** It requires a spectral decomposition of the modular surface with normalized Fourier coefficients. Lean proves the geometric expansion on the standard fundamental region and all three window identities independently of that input.
+[ScalarParseval.window_kuznetsov](Maass/ScalarParseval.lean#L126) derives [PrimePowerKuznetsov](Maass/TracePowers.lean#L481) for the paper's windows and an orthonormal discrete spectrum. **The result is conditional.** The spectral input consists of the cusp space embedding, the modular waves with their Fourier expansions, and a scalar norm identity with square integrability on bounded-height functions. Lean proves the geometric expansion on the standard fundamental region and all three window identities independently of this input.
 
-[KernelModel.spectral_density](Maass/OrbitalWindow.lean#L289) uses this trace formula in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for the completed $L$-functions remain separate.
+[KernelModel.scalar_density](Maass/ScalarParseval.lean#L146) uses this trace formula in the [density theorem](THEOREM12.md). Its operator model supplies the discreteness conditions and unit norms. The analytic hypotheses for completed $L$-functions remain separate.
 
 ## The geometric calculation
 
@@ -61,9 +61,58 @@ $$
 
 For fixed $n$, the proved bound $|S(1,n;c)|/c\ll c^{-1/8}$ gives a summable majorant $O_n(c^{-17/16})$. [PairLimit.geo](Maass/Kuznetsov.lean) passes through the geometric sum. Mixed inner products at $n=1$ now imply that the vectors are Cauchy. [StrongLimit](Maass/StrongLimit.lean) propagates this to any fixed $p^j$ using the bounded Hecke eigenvalues at that index and the elementary bound $j+1$ on the divisor sum. The proof identifies continuous coordinates by an almost-everywhere convergent subsequence in $L^2$. It requires no Weyl law or assumed interchange with the cuspidal series.
 
+## The level-one cusp space
+
+For a continuous $F$ supported on a compact subinterval of $(0,\infty)$, define the incomplete Eisenstein series
+
+$$
+E_F(z)=\sum_{\gamma\in\Gamma_\infty\backslash\Gamma} F(\mathrm{Im}(\gamma z)).
+$$
+
+[Incomplete](Maass/Incomplete.lean#L58) proves a uniform finite bound on the set of contributing cosets over the fundamental region. It constructs $E_F$ as a bounded-height $L^2$ vector. For each continuous automorphic wave $W$, [unfolding](Maass/Incomplete.lean#L135) gives
+
+$$
+\int_X E_F(z)\overline{W(z)}\,d\mu(z)
+ =\int_0^\infty F(y)\left(\int_0^1 \overline{W(x+iy)}\,dx\right)\frac{dy}{y^2}.
+$$
+
+Define $H$ as the orthogonal complement of the span of the $E_F$. [The cusp criterion](Maass/Incomplete.lean#L232) proves both directions for continuous automorphic representatives of $L^2$ vectors. In the reverse direction, smooth compactly supported tests show that the constant mode vanishes almost everywhere. Continuity promotes this to every positive height.
+
+[OddCusp](Maass/OddCusp.lean#L84) proves that reflection $x+iy\mapsto -x+iy$ preserves area and leaves every $E_F$ fixed, by reindexing the cosets. Hence all odd vectors belong to $H$. For $n\ge0$, take the indicator of $n+2<y<n+3$, $0<x<1/2$ and subtract its reflection. The bands have positive area and are disjoint. This gives an [infinite orthogonal family](Maass/OddCusp.lean#L204) in $H$. The argument concerns the dimension of the space and gives no eigenvalue estimates.
+
+## Building the global isometry
+
+Write $X$ for the quotient, $\iota:H\to L^2(X)$ for an isometric inclusion of the cusp space and $E_t$ for the Eisenstein wave divided by $\sqrt{4\pi}$. A function $v$ has bounded height if it vanishes almost everywhere above some $B$. This allows an arbitrary $L^2$ function below $B$. For these tests, [ScalarParseval](Maass/ScalarParseval.lean#L22) asks for $Qv(t)=\int_X v\,\overline{E_t}\,d\mu$ to belong to $L^2(\mathbb R,dt)$ and for
+
+$$
+\|v\|^2 = \|\iota^*v\|^2 + \int_{\mathbb R} |Qv(t)|^2\,dt
+  + \left|\sqrt{3/\pi}\int_X v\,d\mu\right|^2 .
+$$
+
+[HeightTests](Maass/HeightTests.lean#L55) proves density by cutting off each vector above height $N$ and applying dominated convergence to the squared error. On these tests the integral against every continuous invariant wave exists and is linear, even if the wave has infinite global norm. The proof uses the folded strip $1/2\le y\le B$, $0\le x\le1$. Comparison with the strip up to infinite height proves finiteness of the quotient area and allows the constant coordinate on all of $L^2(X)$.
+
+The norm identity implies $\|Qv\|\le\|v\|$. [Continuous extension](Maass/ScalarParseval.lean#L71) gives $Q$ on the whole space. Density propagates the norm identity and makes $v\mapsto(\iota^*v,Qv,\langle\sqrt{3/\pi},v\rangle)$ a linear isometry. The adjoint recovers the cusp coordinates from representatives of the basis. The Eisenstein integral is used only on bounded-height vectors.
+
+### Fourier coefficients
+
+For a Fourier expansion $\sum_k c_k(y)e(kx)$, the pairing in the trace formula extracts $\overline{c_n(y)}$. [Eisenstein](Maass/Eisenstein.lean#L121) proves this by orthogonality and termwise integration. Lean proves [absolute convergence](Maass/Eisenstein.lean#L190) for polynomially bounded coefficients multiplying $\sqrt y K_{it}(2\pi |k|y)$, since for $n\ge 1$ the integral representation gives
+
+$$
+|K_{it}(2\pi n y)|\le e^{-\pi n y}|K_0(\pi y)|.
+$$
+
+The [assumed Eisenstein expansion](Maass/Eisenstein.lean#L218) has positive coefficients multiplying $\sqrt y K_{it}(2\pi ny)$ equal to
+
+$$
+\frac{n^{it}\sum_{d\mid n}d^{-2it}}{\sqrt{\pi}\,\Lambda(1+2it)},
+\qquad \Lambda(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s).
+$$
+
+At $n=p^j$, [reversing the divisor index](Maass/Eisenstein.lean#L64) gives the finite wave $\sum_{k=0}^j p^{(2k-j)it}$. [Gamma reflection](Maass/Eisenstein.lean#L55) gives the squared amplitude $\cosh(\pi t)/(\pi|\zeta(1+2it)|^2)$ away from the pole. The hypothesis on the waves is almost everywhere in $t$, so no value at the pole is needed. The constant term drops out at every positive frequency. [Cusp coefficient extraction](Maass/Eisenstein.lean#L244) uses the same bound on both signs of the frequency.
+
 ## What remains
 
-**Global spectral theory.** [Plancherel](Maass/Plancherel.lean#L242) asks for a linear isometry from the actual quotient $L^2$ space into the sum of the cusp space, $L^2(\mathbb R,dt)$ and the constant line. The constant coordinate must vanish for mean-zero vectors. The other coordinates must come from integration against continuous invariant waves, with the Eisenstein integral required only on vectors of bounded height. The positive Fourier modes must have the indicated $\sqrt y K_{it}(2\pi ny)$ shape, with Hecke coefficients and the normalized Eisenstein amplitude. Neither the compact operator theorem nor the geometric calculation constructs this isometry or these waves.
+The [constructed analysis map](Maass/ScalarParseval.lean#L99) meets the [Plancherel interface](Maass/Plancherel.lean#L242) used in [the window theorem](Maass/OrbitalWindow.lean#L267). For the concrete inclusion of the cusp space, we must still produce the modular waves representing the basis and the Eisenstein spectrum, prove their Fourier expansions, and establish bounded-height square integrability and the norm identity. The norm identity is the central global spectral assertion.
 
 ## The three local identities
 

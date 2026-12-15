@@ -13,7 +13,20 @@ private def localName (n : Name) : Bool :=
   (`Maass).isPrefixOf n || n.toString.startsWith "_private.Maass." ||
   (`Spectra).isPrefixOf n || n.toString.startsWith "_private.Spectra."
 
-private def dependencies (env : Environment) (root : Name) : IO NameSet := do
+/- Each root has its own traversal and its own axiom check. Cache only
+the direct project references of a declaration in the fixed environment. -/
+private abbrev Edges := IO.Ref (Std.HashMap Name (List Name))
+
+private def children (env : Environment) (edges : Edges) (n : Name) : IO (List Name) := do
+  if let some known := (← edges.get)[n]? then return known
+  let some info := env.find? n | throw <| IO.userError s!"Missing declaration {n}"
+  let mut names := []
+  for next in info.getUsedConstantsAsSet do
+    if localName next then names := next :: names
+  edges.modify fun cache => cache.insert n names
+  return names
+
+private def dependencies (env : Environment) (edges : Edges) (root : Name) : IO NameSet := do
   let mut seen : NameSet := {}
   let mut pending := [root]
   while !pending.isEmpty do
@@ -21,9 +34,7 @@ private def dependencies (env : Environment) (root : Name) : IO NameSet := do
     pending := pending.tail!
     if seen.contains n then continue
     seen := seen.insert n
-    let some info := env.find? n | throw <| IO.userError s!"Missing declaration {n}"
-    for next in info.getUsedConstantsAsSet do
-      if localName next then pending := next :: pending
+    pending := (← children env edges n) ++ pending
   return seen
 
 private def verify (env : Environment) (root : Name) : IO Unit := do
@@ -32,20 +43,23 @@ private def verify (env : Environment) (root : Name) : IO Unit := do
   unless axs.size == 3 && [``propext, ``Classical.choice, ``Quot.sound].all axs.contains do
     throw <| IO.userError s!"Unexpected axioms for {root}: {axs}"
 
-private def check (env : Environment) (root : Name) (required excluded : List Name) :
+private def checkRoot (edges : Edges) (env : Environment) (root : Name) (required excluded : List Name) :
     IO Unit := do
   verify env root
-  let used ← dependencies env root
+  let used ← dependencies env edges root
   for n in required do
     unless used.contains n do throw <| IO.userError s!"{root} does not use {n}"
   for n in excluded do
     unless env.contains n do throw <| IO.userError s!"Unknown exclusion {n}"
     if used.contains n then throw <| IO.userError s!"{root} still depends on {n}"
   IO.println s!"Passed {root}"
+  (← IO.getStdout).flush
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{module := `Maass.OrbitalWindow}] {}
+  let env ← importModules #[{module := `Maass.ScalarParseval}, {module := `Maass.OddCusp}] {}
+  let edges : Edges ← IO.mkRef {}
+  let check := checkRoot edges
   let direct := [`Maass.Density.prime_eisenstein, `Maass.Dirichlet.twisted_mean,
     `Maass.Dirichlet.mean_square, `Maass.OneLine.reciprocal_bound,
     `Maass.Density.PaleyWiener.strip_bounds]
@@ -215,3 +229,45 @@ def main : IO Unit := do
     (windowKuz :: basis :: formula :: `Maass.Density.Cuspidal.KernelModel.from_mellin ::
       windowProof ++ localProof ++ inverse ++ contourK ++ shift ++ fubini ++ direct ++ mellin)
     (`Maass.Density.LocalFactors :: oldRoute)
+  let extraction := [`Maass.Kuz.Wave.expands.coeff, `Maass.Kuz.mode_orthogonal,
+    `Maass.Kuz.fourierMode_summable, `Maass.Kuz.waveK_mode_le]
+  let modes := `Maass.Kuz.waveK_real :: extraction
+  let eisen := [`Maass.Kuz.divisorRatio_prime, `Maass.Kuz.divisorRatio_le] ++ modes
+  let cuspCoeff := `Maass.Kuz.Wave.CuspExpansion.coeff
+  let eisCoeff := `Maass.Kuz.Wave.EisensteinExpansion.coeff
+  let densityFactor := [`Maass.Kuz.completedZeta_norm, `Maass.Kuz.arch_gamma_half]
+  check env `Maass.Kuz.eisAmp_sq densityFactor (spectralInputs ++ spectral)
+  check env eisCoeff eisen (spectralInputs ++ spectral)
+  check env cuspCoeff modes spectralInputs
+  check env `Maass.Kuz.heightTests_dense [`Maass.Kuz.heightCut_tendsto] (spectralInputs ++ spectral)
+  let extension := [`Maass.Kuz.heightTests_dense, `Maass.Kuz.probeMap,
+    `Maass.Kuz.Wave.probe_integrable, `Maass.Kuz.ScalarParseval.contraction,
+    `Maass.Kuz.ScalarParseval.transform_eq, `Maass.Kuz.ScalarParseval.full_norm]
+  let construct := `Maass.Kuz.ScalarParseval.plancherel
+  check env construct
+    (cuspCoeff :: eisCoeff :: `Maass.Kuz.eisAmp_sq :: `Maass.Kuz.constantVector_inner ::
+      extension ++ eisen ++ densityFactor)
+    [windowKuz, kuz, `Maass.Kuz.Resolution, basis, formula]
+  let scalarKuz := `Maass.Kuz.ScalarParseval.window_kuznetsov
+  check env scalarKuz (construct :: windowKuz :: extension ++ windowProof)
+    (formula :: basis :: oldRoute)
+  check env `Maass.Density.Cuspidal.KernelModel.scalar_density
+    (scalarKuz :: construct :: basis :: formula :: cuspCoeff :: eisCoeff ::
+      extension ++ windowProof ++ mellin ++ direct)
+    (`Maass.Density.LocalFactors :: oldRoute)
+  let zeroMode := [`Maass.Kuz.incomplete_finite, `Maass.Kuz.incomplete_mem,
+    `Maass.Kuz.unfold_incomplete, `Maass.Kuz.vanishing_height_test,
+    `Maass.Kuz.Wave.constant_cont, `Maass.Kuz.levelCusp_iff]
+  check env `Maass.Kuz.incomplete_height [`Maass.Kuz.incomplete_finite]
+    (spectralInputs ++ spectral)
+  check env `Maass.Kuz.levelCusp_iff_zero zeroMode (spectralInputs ++ spectral)
+  check env `Maass.Kuz.inclusion_cuspidal
+    (`Maass.Kuz.levelCusp_iff_zero :: `Maass.Kuz.Wave.CuspExpansion.zero :: extraction ++ zeroMode)
+    (`Maass.Kuz.ScalarParseval :: spectralInputs)
+  let odd := [`Maass.Kuz.mirror_preserving, `Maass.Kuz.incomplete_even,
+    `Maass.Kuz.odd_mem_levelCusp, `Maass.Kuz.halfBand_pos, `Maass.Kuz.oddBand_orthogonal,
+    `Maass.Kuz.cuspBand_independent, `Maass.Kuz.quotientArea_finite]
+  check env `Maass.Kuz.levelCusp_infinite odd (kernel :: basis :: spectralInputs ++ spectral)
+  check env `Maass.Kuz.cuspOperator_basis
+    (`Maass.Kuz.levelCusp_infinite :: basis :: kernel :: odd)
+    (formula :: `Maass.Kuz.ScalarParseval :: spectralInputs)
